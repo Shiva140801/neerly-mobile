@@ -92,6 +92,7 @@ class DriverHomeViewModel @Inject constructor(
 
     private var sendJob: Job? = null
     private var offerJob: Job? = null
+    private var jobWatch: Job? = null
     private var visible = false
     private var locationPermitted = false
     /** The offer we last showed, to tell "it ran out" from "I accepted/passed it". */
@@ -103,7 +104,7 @@ class DriverHomeViewModel @Inject constructor(
     /** Polling runs only while the screen is on screen — not for a backgrounded app. */
     fun setVisible(isVisible: Boolean) {
         visible = isVisible
-        if (isVisible) refresh() else syncOfferLoop()
+        if (isVisible) refresh() else { syncOfferLoop(); syncJobWatch() }
     }
 
     /** The screen reports the runtime-permission result; nothing is sent without it. */
@@ -165,7 +166,15 @@ class DriverHomeViewModel @Inject constructor(
                 val lastShift = if (!onDuty) runCatching { platform.lastShift().body() }.getOrNull() else null
                 Snapshot(shift, list, today, shops, shiftState, lastShift)
             }.onSuccess { s ->
+                // The drop on screen vanished from the server's list without this phone
+                // finishing it: the customer cancelled or the shop took it back. Say so —
+                // before, the driver kept seeing (and riding to) a cancelled order.
+                val prev = _state.value.activeAssignment
+                val gone = prev?.takeIf { p -> s.jobs.none { it.orderId == p.orderId } &&
+                    _state.value.done == null && _state.value.failed == null }
+                    ?.let { JobGone(it.orderNumber, jobs.isLoaded(it.orderId)) }
                 jobs.keepOnly(s.jobs.map { it.orderId }.toSet())
+                if (gone != null) _state.value = _state.value.copy(jobGone = gone)
                 _state.value = _state.value.copy(
                     loading = false, shift = s.shift, assignments = s.jobs, today = s.today ?: _state.value.today,
                     shops = s.shops, loadedOrders = s.jobs.map { it.orderId }.filter(jobs::isLoaded).toSet(), error = null,
@@ -174,6 +183,7 @@ class DriverHomeViewModel @Inject constructor(
                 publishDutyCard()
                 syncLocationLoop()
                 syncOfferLoop()
+                syncJobWatch()
             }.onFailure { _state.value = _state.value.copy(loading = false, error = it.say("driver home")) }
         }
     }
@@ -417,6 +427,21 @@ class DriverHomeViewModel @Inject constructor(
 
     // ---- Task offers (D03 / D20) -------------------------------------------------------
 
+    /**
+     * While a drop is active the offer poll is off, so nothing re-read the job list: a
+     * cancel or reassignment never reached this phone (push isn't guaranteed). Re-read it.
+     */
+    private fun syncJobWatch() {
+        val shouldWatch = visible && _state.value.isOnDuty && _state.value.activeAssignment != null
+        if (!shouldWatch) { jobWatch?.cancel(); jobWatch = null; return }
+        if (jobWatch?.isActive == true) return
+        jobWatch = viewModelScope.launch {
+            while (isActive) { delay(JOB_WATCH_MS); refresh() }
+        }
+    }
+
+    fun dismissJobGone() { _state.value = _state.value.copy(jobGone = null) }
+
     private fun syncOfferLoop() {
         val shouldPoll = visible && _state.value.isOnDuty && !_state.value.onBreak && _state.value.activeAssignment == null
         if (!shouldPoll) { offerJob?.cancel(); offerJob = null; _state.value = _state.value.copy(offer = null); return }
@@ -513,6 +538,8 @@ class DriverHomeViewModel @Inject constructor(
 
     companion object {
         const val OFFER_POLL_MS = 5_000L
+        /** How often an active drop re-checks it still exists (cancel / reassignment). */
+        const val JOB_WATCH_MS = 15_000L
         /** The server issues 6-digit delivery codes (the boards draw 4; the server is the source of truth). */
         const val CODE_LENGTH = 6
         val SETTLEMENTS = setOf("CASH", "UPI_AT_DOOR", "PARTIAL", "NOT_COLLECTED")
@@ -542,6 +569,8 @@ data class DriverHomeUiState(
     val offerFees: Map<String, BigDecimal> = emptyMap(),
     val photo: DoorPhoto = DoorPhoto.None,
     val missed: MissedTask? = null,
+    /** The active drop was cancelled or taken back while this phone had it. */
+    val jobGone: JobGone? = null,
     val done: DropDone? = null,
     val shiftState: DriverShiftState? = null,
     /** The last finished shift, loaded while off duty. */
@@ -591,3 +620,6 @@ fun kmBetween(a: Pair<Double, Double>, b: Pair<Double, Double>): Double {
         Math.cos(Math.toRadians(a.first)) * Math.cos(Math.toRadians(b.first)) * Math.sin(dLng / 2).let { it * it }
     return 2 * r * Math.asin(Math.sqrt(h))
 }
+
+/** A drop that disappeared from the driver's list mid-way; [loaded] = jars are in the vehicle. */
+data class JobGone(val orderNumber: String, val loaded: Boolean)

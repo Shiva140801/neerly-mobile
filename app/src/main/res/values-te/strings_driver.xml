@@ -454,4 +454,9 @@
     <string name="drv_signal_calls_work">ఇంటర్నెట్ లేకపోయినా ఫోన్ కాల్స్ పనిచేస్తాయి. ఎప్పటిలాగే కోడ్ అడగండి — ఆన్‌లైన్‌కు రాగానే డెలివరీ పంపబడుతుంది.</string>
     <string name="drv_route_away">%1$s కి.మీ · %2$d నిమి దూరం</string>
     <string name="drv_route_here">మీరు తలుపు దగ్గర ఉన్నారు</string>
+    <string name="drv_gone_title">%1$s రద్దయింది</string>
+    <string name="drv_gone_sub">మీ దగ్గర ఉండగానే రద్దయింది — తలుపు దగ్గరికి వెళ్లకండి.</string>
+    <string name="drv_gone_take_back">మీరు లోడ్ చేశారు — జార్లను షాప్‌కి తిరిగి తీసుకెళ్లండి.</string>
+    <string name="drv_gone_nothing">తిరిగి తీసుకెళ్లాల్సింది ఏమీ లేదు.</string>
+    <string name="drv_gone_ok">సరే</string>
 </resources>

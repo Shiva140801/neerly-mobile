@@ -162,6 +162,7 @@ private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () ->
         s.loading -> LoadState(true, null, {})
         s.failed != null -> FailedDropScreen(s.failed, vm)
         s.done != null -> DoneScreen(s.done, s, vm)
+        s.jobGone != null -> JobGoneScreen(s.jobGone, vm::dismissJobGone)
         s.notHome != null && job != null -> NotHomeScreen(job, s.notHome, vm, onSos)
         s.offer != null -> OfferScreen(s, vm)
         s.missed != null -> MissedScreen(s.missed, vm::dismissMissed)
@@ -539,6 +540,16 @@ private fun MissedScreen(m: MissedTask, onOk: () -> Unit) {
         subtitle = stringResource(R.string.drv_missed_sub, m.fee.rupees(), splitAddress(m.where).first, m.shop),
         footer = { PrimaryButton(stringResource(R.string.drv_missed_ok), onOk, modifier = BIG) }) {
         item { Notice(stringResource(R.string.drv_missed_note), Tone.Info) }
+    }
+}
+
+/** The drop on screen was cancelled (or taken back by the shop) while the driver had it. */
+@Composable
+private fun JobGoneScreen(g: JobGone, onOk: () -> Unit) {
+    BoondhPage(title = stringResource(R.string.drv_gone_title, g.orderNumber),
+        subtitle = stringResource(R.string.drv_gone_sub),
+        footer = { PrimaryButton(stringResource(R.string.drv_gone_ok), onOk, modifier = BIG) }) {
+        item { Notice(if (g.loaded) stringResource(R.string.drv_gone_take_back) else stringResource(R.string.drv_gone_nothing), Tone.Warn) }
     }
 }
 

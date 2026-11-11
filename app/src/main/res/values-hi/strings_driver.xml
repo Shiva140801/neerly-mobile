@@ -454,4 +454,9 @@
     <string name="drv_signal_calls_work">इंटरनेट के बिना भी फ़ोन कॉल चलती है। हमेशा की तरह कोड माँगें — ऑनलाइन होते ही डिलीवरी भेज दी जाएगी।</string>
     <string name="drv_route_away">%1$s किमी · %2$d मिनट दूर</string>
     <string name="drv_route_here">आप दरवाज़े पर हैं</string>
+    <string name="drv_gone_title">%1$s रद्द हो गया</string>
+    <string name="drv_gone_sub">आपके पास रहते हुए ही रद्द हो गया — दरवाज़े पर न जाएँ।</string>
+    <string name="drv_gone_take_back">आपने लोड कर लिया था — जार दुकान पर वापस ले जाएँ।</string>
+    <string name="drv_gone_nothing">वापस ले जाने को कुछ नहीं।</string>
+    <string name="drv_gone_ok">ठीक है</string>
 </resources>

@@ -91,6 +91,24 @@ class DriverHomeViewModelTest {
     }
 
     @Test
+    fun activeDropCancelled_showsJobGone_andClearsTheDrop() = runTest(dispatcher) {
+        coEvery { repo.currentShift() } returns activeShift()
+        coEvery { repo.assignments() } returnsMany listOf(listOf(assignment("DISPATCHED")), emptyList())
+        val vm = vm()
+        advanceUntilIdle()
+        jobs.markLoaded("o1")
+        assertNotNull(vm.state.value.activeAssignment)
+
+        vm.refresh()   // the job watch does this every JOB_WATCH_MS while a drop is active
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.activeAssignment)
+        assertEquals(JobGone("NEE-26115-0001", loaded = true), vm.state.value.jobGone)
+        vm.dismissJobGone()
+        assertNull(vm.state.value.jobGone)
+    }
+
+    @Test
     fun activeAssignment_onlyNonTerminalStates() = runTest(dispatcher) {
         coEvery { repo.currentShift() } returns activeShift()
         coEvery { repo.assignments() } returns listOf(

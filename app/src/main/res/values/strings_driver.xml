@@ -463,4 +463,9 @@
     <string name="drv_signal_calls_work">Phone calls work without internet. Ask for the code as usual — the delivery is sent the moment you\'re back online.</string>
     <string name="drv_route_away">%1$s km · %2$d min away</string>
     <string name="drv_route_here">You\'re at the door</string>
+    <string name="drv_gone_title">%1$s was cancelled</string>
+    <string name="drv_gone_sub">It was cancelled while you had it — don\'t go to the door.</string>
+    <string name="drv_gone_take_back">You loaded it — take the jars back to the shop.</string>
+    <string name="drv_gone_nothing">Nothing to carry back.</string>
+    <string name="drv_gone_ok">OK</string>
 </resources>
