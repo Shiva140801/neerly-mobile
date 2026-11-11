@@ -76,8 +76,11 @@ fun BellButton(label: String, unread: Int, onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Icon(Icons.Outlined.Notifications, null, tint = NeerlyColors.Ink900, modifier = Modifier.size(22.dp))
-        if (unread > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 11.dp, end = 12.dp).size(9.dp)
-            .background(NeerlyColors.Err, RoundedCornerShape(2.dp)))
+        // A round dot with a canvas-coloured ring so it reads against the bell. The board draws a
+        // small square, which looked like a rendering glitch on a phone (user report).
+        if (unread > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 11.dp).size(11.dp)
+            .background(NeerlyColors.Canvas, CircleShape).padding(2.dp)
+            .background(NeerlyColors.Err, CircleShape))
     }
 }
 
