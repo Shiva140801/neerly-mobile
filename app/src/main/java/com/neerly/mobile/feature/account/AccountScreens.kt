@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.neerly.mobile.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -142,6 +145,15 @@ class RefundDetailViewModel @Inject constructor(private val api: NeerlyApi, save
     } }
 }
 
+/** "Fri 6 Nov · 6:12 PM" in IST, in the app's language. */
+private fun dayClock(iso: String?): String = istTime(iso)?.format(
+    java.time.format.DateTimeFormatter.ofPattern("EEE d MMM · h:mm a", com.neerly.mobile.core.util.AppLocale.locale)) ?: ""
+
+/**
+ * Board RefundDetail: what it's for and the order, the amount large, where it goes, then
+ * three steps (started → sent → shows in your account) with times and the bank ref, the
+ * UPI-is-slow tip, and "Not in your account by <date>?" at the foot.
+ */
 @Composable
 fun RefundDetailScreen(onBack: () -> Unit, onSetting: () -> Unit, onHelp: () -> Unit, vm: RefundDetailViewModel = hiltViewModel()) {
     val s by vm.state.collectAsState()
@@ -150,25 +162,79 @@ fun RefundDetailScreen(onBack: () -> Unit, onSetting: () -> Unit, onHelp: () -> 
     com.neerly.mobile.core.util.LivePoll(s.refund?.let { refundMoving(it.status) } == true, LIVE_RECHECK_MS, vm::refresh)
     val cfg = LocalAppConfig.current
     val r = s.refund
-    BoondhPage(r?.let { refundTitle(it) } ?: stringResource(R.string.acct_refund), onBack = onBack, backLabel = stringResource(R.string.acct_profile_refunds)) {
+    val wallet = r?.refundMode == "WALLET"
+    // The last day the bank should take: started + the slowest working-day count.
+    val byDay = r?.let { istTime(it.approvedAt ?: it.requestedAt)?.toLocalDate()?.let { d ->
+        var day = d; var left = cfg.refundDaysMax
+        while (left > 0) { day = day.plusDays(1); if (day.dayOfWeek.value < 6) left-- }
+        day.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", com.neerly.mobile.core.util.AppLocale.locale)) } }
+    BoondhPage(if (r == null) stringResource(R.string.acct_refund) else "", onBack = onBack, backLabel = stringResource(R.string.acct_profile_refunds),
+        footer = if (r == null) null else ({
+            if (wallet) SecondaryButton(stringResource(R.string.acct_refunds_change_dest), onSetting)
+            else SecondaryButton(byDay?.let { stringResource(R.string.acct_refund_not_by, it) } ?: stringResource(R.string.acct_refund_help, cfg.refundDaysMax), onHelp)
+        })) {
         if (r == null) { item { LoadState(s.loading, s.error, vm::load) }; return@BoondhPage }
-        item { PageTitle(stringResource(R.string.acct_refund_amount_to, r.amount.rupees(), refundTo(r.refundMode)), 24) }
-        item { BoondhCard {
-            InfoRow(stringResource(R.string.acct_refund_started), shortDay(r.requestedAt))
-            InfoRow(if (refundDone(r)) stringResource(R.string.acct_refund_sent) else stringResource(R.string.acct_refund_being_sent),
-                (r.completedAt ?: r.approvedAt)?.let(::shortDay) ?: stringResource(R.string.acct_refund_in_progress))
-            InfoRow(stringResource(R.string.acct_refund_shows),
-                if (r.refundMode == "WALLET") stringResource(R.string.acct_refund_instantly) else stringResource(R.string.acct_working_days, cfg.refundDaysMin, cfg.refundDaysMax))
-        } }
-        when {
-            r.status == "FAILED" -> item { Notice(stringResource(R.string.acct_refund_failed, r.failureReason ?: stringResource(R.string.acct_refund_bank_declined)), Tone.Bad) }
-            r.refundMode != "WALLET" -> item {
-                Notice(stringResource(R.string.acct_refund_bank_slow), Tone.Info)
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(r.orderNumber?.let { stringResource(R.string.acct_refund_for_order, refundTitle(r).lowercase(com.neerly.mobile.core.util.AppLocale.locale), it) }
+                    ?: refundTitle(r), fontSize = 15.sp, color = NeerlyColors.Ink600)
+                Text(r.amount.rupees(), fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 56.sp, lineHeight = 62.sp,
+                    color = NeerlyColors.Ink900, modifier = Modifier.semantics { heading() })
+                Text(stringResource(R.string.acct_refund_to_dest, refundTo(r.refundMode)), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
             }
         }
-        item { SecondaryButton(stringResource(R.string.acct_refunds_change_dest), onSetting) }
-        item { TextButton(onClick = onHelp, contentPadding = PaddingValues(0.dp)) {
-            Text(stringResource(R.string.acct_refund_help, cfg.refundDaysMax), color = NeerlyColors.CustomerPrimary) } }
+        item {
+            val done = refundDone(r)
+            val sent = r.status in setOf("PROCESSING", "COMPLETED") || r.completedAt != null
+            Column {
+                RefundStep(refundStartTitle(r), dayClock(r.requestedAt), filled = true, last = false)
+                RefundStep(if (wallet) stringResource(R.string.acct_refund_step_wallet) else stringResource(R.string.acct_refund_step_bank),
+                    listOfNotNull(dayClock(r.completedAt ?: r.approvedAt).takeIf { sent && it.isNotEmpty() },
+                        r.razorpayRefundId?.let { stringResource(R.string.acct_refund_ref, it) }).joinToString(" · ")
+                        .ifEmpty { stringResource(R.string.acct_refund_in_progress) }, filled = sent, last = false)
+                RefundStep(stringResource(R.string.acct_refund_shows),
+                    if (wallet) stringResource(R.string.acct_refund_instantly)
+                    else listOfNotNull(stringResource(R.string.acct_working_days, cfg.refundDaysMin, cfg.refundDaysMax),
+                        byDay?.let { stringResource(R.string.acct_refund_by, it) }).joinToString(" · "),
+                    filled = done && wallet, last = true)
+            }
+        }
+        when {
+            r.status == "FAILED" -> item { Notice(stringResource(R.string.acct_refund_failed, r.failureReason ?: stringResource(R.string.acct_refund_bank_declined)), Tone.Bad) }
+            !wallet -> item {
+                Text(androidx.compose.ui.text.buildAnnotatedString {
+                    append(stringResource(R.string.acct_refund_tip)); append(" ")
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.Bold))
+                    append(stringResource(R.string.acct_refund_tip_link)); pop(); append(".")
+                }, fontSize = 15.sp, lineHeight = 22.sp, color = NeerlyColors.Ink900,
+                    modifier = Modifier.fillMaxWidth().background(NeerlyColors.CustomerSofter, RoundedCornerShape(16.dp))
+                        .clickable(role = Role.Button, onClick = onSetting).padding(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun refundStartTitle(r: RefundResponse) = when {
+    r.reason.startsWith("Automatic: order cancelled") -> stringResource(R.string.acct_refund_step_cancelled)
+    r.reason.startsWith("Automatic") -> stringResource(R.string.acct_refund_step_undelivered)
+    else -> stringResource(R.string.acct_refund_started)
+}
+
+/** One dot on the refund timeline: green when done, a navy ring while waiting. */
+@Composable
+private fun RefundStep(title: String, sub: String, filled: Boolean, last: Boolean) {
+    Row(Modifier.height(IntrinsicSize.Min)) {
+        Column(Modifier.width(28.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(22.dp).then(if (filled) Modifier.background(NeerlyColors.Ok, androidx.compose.foundation.shape.CircleShape)
+                else Modifier.border(3.dp, NeerlyColors.CustomerPrimary, androidx.compose.foundation.shape.CircleShape)))
+            if (!last) Box(Modifier.width(2.dp).weight(1f).background(if (filled) NeerlyColors.Ok else NeerlyColors.Ink200))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.padding(bottom = if (last) 0.dp else 14.dp)) {
+            Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+            if (sub.isNotBlank()) Text(sub, fontSize = 15.sp, color = NeerlyColors.Ink600)
+        }
     }
 }
 
@@ -337,52 +403,181 @@ fun ChangePhoneScreen(onBack: () -> Unit, vm: ChangePhoneViewModel = hiltViewMod
 
 // ============================== Delete account (60) ==============================
 
+enum class DeleteStep { Summary, Code, Scheduled }
+
+/**
+ * Board DeleteAccount: the customer's real figures first (jars to return, wallet money to
+ * withdraw — both must be settled; refunds still on the way and subscriptions that will end
+ * just happen), the 30-day cooling-off, then a code to the customer's own number before the
+ * account is scheduled for deletion, with Undo.
+ */
 @HiltViewModel
-class DeleteAccountViewModel @Inject constructor(private val api: NeerlyApi, private val moshi: com.squareup.moshi.Moshi, private val strings: com.neerly.mobile.core.util.Strings) : ViewModel() {
-    val blocks = MutableStateFlow<List<String>>(emptyList())
+class DeleteAccountViewModel @Inject constructor(
+    private val api: NeerlyApi,
+    private val strings: com.neerly.mobile.core.util.Strings,
+    private val mode: com.neerly.mobile.feature.auth.AuthMode,
+    private val phoneAuth: com.neerly.mobile.feature.auth.PhoneAuthGateway,
+    private val tokens: com.neerly.mobile.data.auth.TokenStore
+) : ViewModel() {
+    val summary = MutableStateFlow<com.neerly.mobile.data.dto.DeletionSummaryDto?>(null)
+    val step = MutableStateFlow(DeleteStep.Summary)
     val busy = MutableStateFlow(false)
-    val deleted = MutableStateFlow(false)
     val message = MutableStateFlow<String?>(null)
-    fun delete() { viewModelScope.launch {
-        busy.value = true; message.value = null; blocks.value = emptyList()
-        runCatching { api.deleteAccount() }
-            .onSuccess { busy.value = false; deleted.value = true }
-            .onFailure { e -> busy.value = false
-                // The server lists what must be settled first; show each as a line.
-                val body = (e as? HttpException)?.response()?.errorBody()?.string()
-                val parsed = body?.let { runCatching { org.json.JSONObject(it).getJSONObject("error") }.getOrNull() }
-                val list = parsed?.optJSONObject("details")?.optJSONArray("blocks")
-                if (list != null) blocks.value = (0 until list.length()).map { list.getJSONObject(it).optString("message") }
-                else message.value = e.userMessage("delete account", R.string.acct_delete_failed, strings)
-            }
+    val phone = MutableStateFlow<String?>(null)
+    init { load() }
+    fun load() { viewModelScope.launch {
+        runCatching { api.deletionSummary() }
+            .onSuccess { summary.value = it; if (it.status == "DELETION_PENDING") step.value = DeleteStep.Scheduled }
+            .onFailure { message.value = it.userMessage("deletion summary", R.string.acct_delete_failed, strings) }
+        phone.value = runCatching { api.me().phoneNumber }.getOrNull()
+    } }
+
+    /** "Delete account · send me an OTP". */
+    fun sendCode(resend: Boolean = false) {
+        val p = phone.value ?: run { message.value = strings.get(R.string.acct_del_no_phone); return }
+        busy.value = true; message.value = null
+        viewModelScope.launch {
+            runCatching {
+                if (mode == com.neerly.mobile.feature.auth.AuthMode.FIREBASE) {
+                    when (val o = phoneAuth.sendCode(p, resend)) {
+                        is com.neerly.mobile.feature.auth.SendOutcome.Failed -> error(o.error.name)
+                        else -> Unit
+                    }
+                } else api.devSendOtp(com.neerly.mobile.data.dto.DevSendOtpRequest(p.removePrefix("+91"), "CUSTOMER"))
+            }.onSuccess { busy.value = false; step.value = DeleteStep.Code }
+             .onFailure { busy.value = false; message.value = it.userMessage("deletion code", R.string.acct_del_code_failed, strings) }
+        }
+    }
+
+    /** "Verify and delete my account": the code proves it's them, then the server schedules it. */
+    fun verifyAndDelete(code: String) {
+        val p = phone.value ?: return
+        busy.value = true; message.value = null
+        viewModelScope.launch {
+            runCatching {
+                if (mode == com.neerly.mobile.feature.auth.AuthMode.FIREBASE) phoneAuth.verifyCode(code).getOrThrow()
+                else api.devVerifyOtp(com.neerly.mobile.data.dto.DevVerifyOtpRequest(p.removePrefix("+91"), code, "CUSTOMER", tokens.deviceId()))
+                api.deleteAccount()
+                api.deletionSummary()
+            }.onSuccess { summary.value = it; busy.value = false; step.value = DeleteStep.Scheduled }
+             .onFailure { busy.value = false; message.value = it.userMessage("delete account", R.string.acct_del_verify_failed, strings) }
+        }
+    }
+
+    /** "Undo · keep my account". */
+    fun undo(onDone: () -> Unit) { viewModelScope.launch {
+        busy.value = true
+        runCatching { api.reactivateAccount() }
+            .onSuccess { busy.value = false; onDone() }
+            .onFailure { busy.value = false; message.value = it.userMessage("reactivate", R.string.acct_delete_failed, strings) }
     } }
 }
 
+private fun Map<String, Any?>.num(k: String): java.math.BigDecimal? = (this[k] as? Number)?.toString()?.toBigDecimalOrNull()
+
 @Composable
-fun DeleteAccountScreen(onBack: () -> Unit, onDeleted: () -> Unit, vm: DeleteAccountViewModel = hiltViewModel()) {
-    val blocks by vm.blocks.collectAsState(); val busy by vm.busy.collectAsState()
-    val deleted by vm.deleted.collectAsState(); val msg by vm.message.collectAsState()
-    var sure by remember { mutableStateOf(false) }
-    BoondhPage(if (deleted) stringResource(R.string.acct_delete_done_title) else stringResource(R.string.acct_delete_title), onBack = onBack,
-        subtitle = if (deleted) null else stringResource(R.string.acct_delete_sub),
-        footer = { if (deleted) PrimaryButton(stringResource(R.string.acct_ok), onDeleted) else {
-            PrimaryButton(if (busy) stringResource(R.string.acct_checking) else stringResource(R.string.acct_delete_cta), vm::delete, enabled = sure && !busy, color = NeerlyColors.Err)
-            SecondaryButton(stringResource(R.string.acct_delete_keep), onBack)
-        } }) {
-        if (deleted) { item { Notice(stringResource(R.string.acct_delete_done_body), Tone.Ok) }; return@BoondhPage }
-        item { BoondhCard {
-            InfoRow(stringResource(R.string.acct_delete_orders), stringResource(R.string.acct_delete_orders_sub))
-            InfoRow(stringResource(R.string.acct_delete_jars), stringResource(R.string.acct_delete_jars_sub))
-            InfoRow(stringResource(R.string.acct_delete_wallet), stringResource(R.string.acct_delete_wallet_sub))
-            InfoRow(stringResource(R.string.acct_profile_subs), stringResource(R.string.acct_delete_subs_sub))
-        } }
-        if (blocks.isNotEmpty()) { item { SectionLabel(stringResource(R.string.acct_delete_still)) }; items(blocks) { Notice(it, Tone.Warn) } }
-        msg?.let { m -> item { Notice(m, Tone.Bad) } }
-        item { Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = sure, onClick = { sure = !sure }, role = Role.Checkbox),
-            verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = sure, onCheckedChange = null)
-            Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.acct_delete_confirm), fontSize = 14.sp, color = NeerlyColors.Ink700)
-        } }
+fun DeleteAccountScreen(
+    onBack: () -> Unit, onDeleted: () -> Unit,
+    onJars: () -> Unit = {}, onWallet: () -> Unit = {}, onRefunds: () -> Unit = {}, onSubscriptions: () -> Unit = {}, onOrders: () -> Unit = {},
+    vm: DeleteAccountViewModel = hiltViewModel()
+) {
+    val sum by vm.summary.collectAsState(); val step by vm.step.collectAsState()
+    val busy by vm.busy.collectAsState(); val msg by vm.message.collectAsState(); val phone by vm.phone.collectAsState()
+    var code by remember { mutableStateOf("") }
+    com.neerly.mobile.core.design.OnReturn(vm::load)
+    val dayFmt = remember { java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", com.neerly.mobile.core.util.AppLocale.locale) }
+    val blocked = sum?.blocks?.isNotEmpty() == true
+    BoondhPage(
+        title = when (step) { DeleteStep.Scheduled -> stringResource(R.string.acct_del_scheduled_title,
+                sum?.scheduledFor?.let { runCatching { java.time.Instant.parse(it).atZone(java.time.ZoneId.of("Asia/Kolkata")).format(dayFmt) }.getOrNull() } ?: "")
+            else -> stringResource(R.string.acct_del_title) },
+        onBack = onBack,
+        footer = {
+            msg?.let { Notice(it, Tone.Bad) }
+            when (step) {
+                DeleteStep.Summary -> {
+                    if (blocked) Text(stringResource(R.string.acct_del_settle_first), fontSize = 13.sp, color = NeerlyColors.Ink600)
+                    PrimaryButton(if (busy) stringResource(R.string.acct_checking) else stringResource(R.string.acct_del_send_otp),
+                        { vm.sendCode() }, enabled = !busy && !blocked && sum != null, color = NeerlyColors.Err)
+                    TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.acct_delete_keep), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                }
+                DeleteStep.Code -> {
+                    PrimaryButton(if (busy) stringResource(R.string.acct_checking) else stringResource(R.string.acct_del_verify),
+                        { vm.verifyAndDelete(code) }, enabled = !busy && code.length == 6, color = NeerlyColors.Err)
+                    TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.acct_delete_keep), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                }
+                DeleteStep.Scheduled -> {
+                    PrimaryButton(stringResource(R.string.acct_del_undo), { vm.undo(onBack) }, enabled = !busy)
+                    TextButton(onClick = onDeleted, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.acct_del_done), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                }
+            }
+        }
+    ) {
+        val s = sum ?: run { item { LoadState(msg == null, msg, vm::load) }; return@BoondhPage }
+        if (step == DeleteStep.Scheduled) {
+            item { Text(stringResource(R.string.acct_del_scheduled_body), fontSize = 16.sp, lineHeight = 23.sp, color = NeerlyColors.Ink700) }
+            return@BoondhPage
+        }
+        s.blocks.forEach { b -> item { SettleCard(b, settle = b.code == "JARS_OUT", onClick = when (b.code) {
+            "JARS_OUT" -> onJars; "WALLET_BALANCE" -> onWallet; "ACTIVE_ORDERS" -> onOrders; else -> null }) } }
+        s.notices.forEach { n -> item { SettleCard(n, settle = false, onClick = when (n.code) {
+            "REFUNDS_ON_THE_WAY" -> onRefunds; "SUBSCRIPTIONS_END" -> onSubscriptions; else -> null }) } }
+        if (s.blocks.isEmpty() && s.notices.isEmpty()) item { Notice(stringResource(R.string.acct_del_nothing), Tone.Ok) }
+        item {
+            val body = stringResource(R.string.acct_del_cooling, s.coolingOffDays)
+            val bold = stringResource(R.string.acct_del_days, s.coolingOffDays)
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                val at = body.indexOf(bold)
+                if (at < 0) append(body) else { append(body.substring(0, at))
+                    pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)); append(bold); pop()
+                    append(body.substring(at + bold.length)) }
+            }, fontSize = 15.sp, lineHeight = 22.sp, color = NeerlyColors.Ink600)
+        }
+        if (step == DeleteStep.Code) item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.acct_del_code_sent, phone ?: ""), fontSize = 15.sp, color = NeerlyColors.Ink700)
+                OutlinedTextField(code, { v -> code = v.filter(Char::isDigit).take(6) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    placeholder = { Text(stringResource(R.string.acct_del_code_ph)) }, modifier = Modifier.fillMaxWidth())
+                TextButton(onClick = { vm.sendCode(resend = true) }, enabled = !busy, contentPadding = PaddingValues(0.dp)) {
+                    Text(stringResource(R.string.acct_del_resend), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold) }
+            }
+        }
+    }
+}
+
+/** One settle-first (amber) or will-happen (paper) card with a chevron, per board DeleteAccount. */
+@Composable
+private fun SettleCard(item: com.neerly.mobile.data.dto.DeletionItemDto, settle: Boolean, onClick: (() -> Unit)?) {
+    val d = item.details
+    val (title, sub) = when (item.code) {
+        "JARS_OUT" -> { val n = d.num("jars")?.toInt() ?: 0; val dep = d.num("deposit")
+            pluralStringResource(R.plurals.acct_del_jars, n, n) to (if (dep != null && dep.signum() > 0)
+                stringResource(R.string.acct_del_jars_deposit, dep.rupees()) else stringResource(R.string.acct_del_jars_sub)) }
+        "WALLET_BALANCE" -> { val w = d.num("withdrawable") ?: java.math.BigDecimal.ZERO; val promo = d.num("promoForfeited") ?: java.math.BigDecimal.ZERO
+            stringResource(R.string.acct_del_wallet, w.rupees()) to (if (promo.signum() > 0) stringResource(R.string.acct_del_wallet_promo, promo.rupees(), (w + promo).rupees())
+                else stringResource(R.string.acct_del_wallet_sub)) }
+        "ACTIVE_ORDERS" -> { val n = d.num("count")?.toInt() ?: 1
+            pluralStringResource(R.plurals.acct_del_orders, n, n) to stringResource(R.string.acct_del_orders_sub) }
+        "REFUNDS_ON_THE_WAY" -> stringResource(R.string.acct_del_refund, (d.num("amount") ?: java.math.BigDecimal.ZERO).rupees()) to stringResource(R.string.acct_del_refund_sub)
+        "SUBSCRIPTIONS_END" -> { val n = d.num("count")?.toInt() ?: 1
+            val shops = (d["shops"] as? List<*>)?.joinToString(stringResource(R.string.acct_del_and)) { it.toString() }.orEmpty()
+            pluralStringResource(R.plurals.acct_del_subs, n, n) to stringResource(R.string.acct_del_subs_told, shops) }
+        else -> item.message to ""
+    }
+    Row(Modifier.fillMaxWidth()
+        .background(if (settle) NeerlyColors.WarnSoft else NeerlyColors.Paper, RoundedCornerShape(16.dp))
+        .then(if (settle) Modifier else Modifier.border(1.dp, NeerlyColors.Ink200, RoundedCornerShape(16.dp)))
+        .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+        .padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+            if (sub.isNotBlank()) Text(sub, fontSize = 15.sp, lineHeight = 21.sp, color = if (settle) NeerlyColors.Warn else NeerlyColors.Ink600)
+        }
+        if (onClick != null) Text("›", fontSize = 24.sp, color = NeerlyColors.Ink600)
     }
 }
 

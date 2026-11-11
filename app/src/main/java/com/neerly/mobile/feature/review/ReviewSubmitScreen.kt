@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -52,9 +53,17 @@ fun ReviewSubmitScreen(
     val isOrderNumber = Regex("^[A-Z]{3}-\\d").containsMatchIn(vendorName)
     val shop = vendorName.takeUnless { isOrderNumber }
 
+    LaunchedEffect(orderId) { vm.loadOrder(orderId) }
+    val o by vm.order.collectAsState()
+    val driver = o?.driverName?.substringBefore(' ')?.takeIf { it.isNotBlank() }
+    // Board RateOrder eyebrow: "Delivered Fri 6 Nov, 7:24 AM · BND-26-04194".
+    val eyebrow = o?.let { t -> listOfNotNull(
+        com.neerly.mobile.core.design.istTime(t.deliveredAt)?.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM, h:mm a", com.neerly.mobile.core.util.AppLocale.locale))
+            ?.let { stringResource(R.string.cust_rv_delivered_at, it) }, t.orderNumber).joinToString(" · ") }
+
     BoondhPage(
-        title = stringResource(R.string.cust_rv_title),
-        subtitle = if (isOrderNumber) stringResource(R.string.cust_co_payment_desc, vendorName) else stringResource(R.string.cust_rv_from, vendorName),
+        title = if (driver != null) "" else stringResource(R.string.cust_rv_title),
+        subtitle = if (driver != null) null else if (isOrderNumber) stringResource(R.string.cust_co_payment_desc, vendorName) else stringResource(R.string.cust_rv_from, vendorName),
         onBack = onBack, backLabel = stringResource(R.string.cust_skip),
         // Board RateOrder: "Skip" on the top row.
         topAction = { androidx.compose.material3.TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -66,6 +75,18 @@ fun ReviewSubmitScreen(
             }, enabled = vendorStars in 1..5 && waterStars in 1..5 && !state.submitting)
         }
     ) {
+        if (driver != null) item {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                eyebrow?.let { Text(it, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink600) }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    // Round initial tile, amber like the board.
+                    Box(Modifier.size(72.dp).background(NeerlyColors.WarnSoft, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                        Text(driver.take(1).uppercase(), fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontWeight = FontWeight.Bold,
+                            fontSize = 30.sp, color = NeerlyColors.Warn) }
+                    PageTitle(stringResource(R.string.cust_rv_how_was, driver), 30)
+                }
+            }
+        }
         item { StarRow(stringResource(R.string.cust_rv_delivery), stringResource(R.string.cust_rv_delivery_hint), vendorStars) { vendorStars = it } }
         item { StarRow(stringResource(R.string.cust_rv_water), stringResource(R.string.cust_rv_water_hint), waterStars) { waterStars = it } }
         item {
@@ -89,7 +110,8 @@ fun ReviewSubmitScreen(
         }
         item {
             val optional = stringResource(R.string.cust_rv_optional)
-            val label = if (shop != null) stringResource(R.string.cust_rv_anything_for, shop) else stringResource(R.string.cust_rv_anything_else)
+            val shopLabel = shop
+            val label = if (shopLabel != null) stringResource(R.string.cust_rv_anything_for, shopLabel) else stringResource(R.string.cust_rv_anything_else)
             Text(androidx.compose.ui.text.buildAnnotatedString {
                 val cut = label.indexOf(optional).takeIf { it >= 0 } ?: label.length
                 append(label.substring(0, cut))

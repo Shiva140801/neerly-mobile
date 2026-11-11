@@ -81,7 +81,8 @@ fun BoondhPage(
                     topAction?.invoke()
                 }
             }
-            item {
+            // An empty title lets a screen draw its own header (board RefundDetail: eyebrow over a big amount).
+            if (title.isNotEmpty() || inline || titleAction != null) item {
                 Row(verticalAlignment = if (inline) Alignment.CenterVertically else Alignment.Top) {
                     if (inline) { BackChevron(onBack!!, backLabel); Spacer(Modifier.width(4.dp)) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (inline) 2.dp else 6.dp)) {

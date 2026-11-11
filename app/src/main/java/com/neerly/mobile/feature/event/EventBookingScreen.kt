@@ -1,236 +1,172 @@
 package com.neerly.mobile.feature.event
 
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.pluralStringResource
-import com.neerly.mobile.R
-
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.neerly.mobile.R
 import com.neerly.mobile.core.design.*
 import com.neerly.mobile.data.config.LocalAppConfig
-import com.neerly.mobile.data.dto.ProductResponse
-import java.math.BigDecimal
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-private val IST = ZoneId.of("Asia/Kolkata")
-private val DAY get() = DateTimeFormatter.ofPattern("EEE d MMM", com.neerly.mobile.core.util.AppLocale.locale).withZone(IST)
-private val TIME get() = DateTimeFormatter.ofPattern("h:mm a", com.neerly.mobile.core.util.AppLocale.locale).withZone(IST)
-
-/** Rough guide from the board: about one 20L jar per 15 guests. A hint only — the customer sets quantities. */
-private const val GUESTS_PER_JAR = 15
 
 /**
- * Boards 48 (water for a function) and 73 (request sent). The server books one shop the
- * customer picks; the shop confirms in its app and the advance is asked for then.
+ * Board EventBooking — "Water for a function". One page: kind of event, date and arrive-by,
+ * guests (with the suggested jars), the venue, then "Ask shops for a price".
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun EventBookingScreen(
     onCreated: (String) -> Unit,
     onBack: () -> Unit,
+    onTerms: () -> Unit = {},
     vm: EventBookingViewModel = hiltViewModel()
 ) {
     val s by vm.state.collectAsState()
     val cfg = LocalAppConfig.current
-    LaunchedEffect(cfg.eventMinAdvanceHours) { vm.applyMinAdvance(cfg.eventMinAdvanceHours) }
-    val back = { if (s.step == 0) onBack() else vm.back() }
-    val title = when (s.step) {
-        0 -> stringResource(R.string.acct_evt_t0)
-        1 -> stringResource(R.string.acct_evt_t1)
-        2 -> stringResource(R.string.acct_evt_t2)
-        3 -> stringResource(R.string.acct_evt_t3)
-        else -> stringResource(R.string.acct_evt_t4)
-    }
-    val subtitle = when (s.step) {
-        0 -> stringResource(R.string.acct_evt_s0)
-        1 -> s.selectedVendor?.businessName
-        2 -> (cfg.eventMinAdvanceHours / 24).let { pluralStringResource(R.plurals.acct_evt_s2, it, it) }
-        else -> null
-    }
+    val ctx = LocalContext.current
+    val locale = com.neerly.mobile.core.util.AppLocale.locale
+    val dayFmt = remember(locale) { DateTimeFormatter.ofPattern("EEE d MMM", locale) }
+    val timeFmt = remember(locale) { DateTimeFormatter.ofPattern("h:mm a", locale) }
+    val jars = EventBookingViewModel.suggestedJars(s.guests, cfg.eventGuestsPerJar)
+    val askBy = s.date.minusDays(((cfg.eventMinAdvanceHours + 23) / 24).toLong())
+    var pickAddress by remember { mutableStateOf(false) }
+
     BoondhPage(
-        title = title, onBack = back, subtitle = subtitle,
-        footer = footer@{
+        title = stringResource(R.string.cust_ev_title),
+        subtitle = stringResource(R.string.cust_ev_sub),
+        onBack = onBack,
+        footer = {
             s.error?.let { Notice(it, Tone.Bad) }
-            when (s.step) {
-                1 -> PrimaryButton(if (s.itemQty.isEmpty()) stringResource(R.string.acct_evt_add_water) else s.itemQty.values.sum().let { pluralStringResource(R.plurals.acct_evt_continue_items, it, it) },
-                    vm::goToDetails, enabled = s.itemQty.isNotEmpty())
-                2 -> PrimaryButton(stringResource(R.string.acct_evt_continue), vm::goToAddress,
-                    enabled = s.eventEnd.isAfter(s.eventStart) && (s.minStart == null || !s.eventStart.isBefore(s.minStart)))
-                4 -> PrimaryButton(if (s.submitting) stringResource(R.string.acct_evt_sending) else stringResource(R.string.acct_evt_send_to, s.selectedVendor?.businessName ?: stringResource(R.string.acct_evt_the_shop)),
-                    { vm.submit(onCreated) }, enabled = !s.submitting)
-                else -> {}
-            }
+            PrimaryButton(if (s.submitting) stringResource(R.string.cust_ev_sending) else stringResource(R.string.cust_ev_ask),
+                { vm.submit(cfg.eventGuestsPerJar, onCreated) }, enabled = !s.submitting && s.address != null)
         }
     ) {
-        item { StepBar(s.step, 5) }
         if (s.loading) { item { LoadState(true, null, {}) }; return@BoondhPage }
-        when (s.step) {
-            0 -> if (s.vendors.isEmpty()) item {
-                LoadState(false, null, {}, stringResource(R.string.acct_evt_no_shops),
-                    if (s.addresses.isEmpty()) stringResource(R.string.acct_evt_no_shops_addr)
-                    else stringResource(R.string.acct_evt_no_shops_area))
-            } else items(s.vendors.size, key = { s.vendors[it].id }) { i ->
-                val v = s.vendors[i]
-                BoondhCard(onClick = { vm.pickVendor(v) }) {
-                    InfoRow(v.businessName, listOfNotNull(v.avgRating?.let { "${it.setScale(1, java.math.RoundingMode.HALF_UP)} ★" },
-                        pluralStringResource(R.plurals.acct_new_orders_count, v.totalOrders.toInt(), v.totalOrders.toInt()), v.businessCity).joinToString(" · "))
+        item {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                EventKind.entries.forEach { k -> BoondhChip(stringResource(k.label), s.kind == k) { vm.kind(k) } }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PickField(stringResource(R.string.cust_ev_date), s.date.format(dayFmt), Modifier.weight(1f)) {
+                    android.app.DatePickerDialog(ctx, { _, y, m, d -> vm.date(java.time.LocalDate.of(y, m + 1, d)) },
+                        s.date.year, s.date.monthValue - 1, s.date.dayOfMonth).apply {
+                        datePicker.minDate = System.currentTimeMillis() + cfg.eventMinAdvanceHours * 3_600_000L
+                    }.show()
+                }
+                PickField(stringResource(R.string.cust_ev_arrive_by), s.arriveBy.format(timeFmt), Modifier.weight(1f)) {
+                    android.app.TimePickerDialog(ctx, { _, h, min -> vm.arriveBy(java.time.LocalTime.of(h, min)) },
+                        s.arriveBy.hour, s.arriveBy.minute, false).show()
                 }
             }
-            1 -> {
-                item { GuestsCard(s.expectedGuests, vm::setExpectedGuests, s.products, onSuggest = { p, n -> vm.setQty(p.id, n) }) }
-                if (s.loadingProducts) item { LoadState(true, null, {}) }
-                else if (s.products.isEmpty()) item { LoadState(false, null, {}, stringResource(R.string.acct_evt_nothing), stringResource(R.string.acct_evt_nothing_body)) }
-                else items(s.products.size, key = { s.products[it].id }) { i ->
-                    val p = s.products[i]
-                    BoondhCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(listOfNotNull(p.brand, p.name).joinToString(" "), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900)
-                                Text(p.depositAmount?.let { stringResource(R.string.acct_evt_price_deposit, p.price.rupees(), it.rupees()) } ?: stringResource(R.string.acct_sub_price_each, p.price.rupees()),
-                                    fontSize = 13.sp, color = NeerlyColors.Ink600)
-                            }
-                            Stepper(s.itemQty[p.id] ?: 0) { vm.setQty(p.id, it) }
-                        }
+        }
+        item {
+            Column(Modifier.fillMaxWidth().background(NeerlyColors.Paper, RoundedCornerShape(16.dp))
+                .border(1.dp, NeerlyColors.Ink200, RoundedCornerShape(16.dp)).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.cust_ev_guests), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                        Text(stringResource(R.string.cust_ev_guests_hint, cfg.eventGuestsPerJar), fontSize = 14.sp, lineHeight = 19.sp, color = NeerlyColors.Ink600)
+                    }
+                    Stepper(s.guests, { vm.guests(s.guests - EventBookingViewModel.GUEST_STEP) }, { vm.guests(s.guests + EventBookingViewModel.GUEST_STEP) })
+                }
+                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(1.dp)) {
+                    drawLine(NeerlyColors.Ink300, Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 2f,
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f)))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.cust_ev_suggested), Modifier.weight(1f), fontSize = 16.sp, color = NeerlyColors.Ink900)
+                    Text(pluralStringResource(R.plurals.cust_ev_jars_dispensers, jars, jars), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.cust_ev_venue), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink600)
+                OutlinedTextField(s.venue, vm::venue, Modifier.fillMaxWidth(), singleLine = true,
+                    placeholder = { Text(stringResource(R.string.cust_ev_venue_hint)) }, shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = NeerlyColors.Paper, focusedContainerColor = NeerlyColors.Paper,
+                        unfocusedBorderColor = NeerlyColors.Ink300))
+                // Shops are found by the delivery area; the board only shows the venue name.
+                s.address?.let { a ->
+                    Text(stringResource(R.string.cust_ev_area, com.neerly.mobile.feature.address.addressLabel(a.label), a.street, a.pincode),
+                        fontSize = 14.sp, color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable(role = Role.Button) { pickAddress = true }.padding(vertical = 6.dp))
+                } ?: Notice(stringResource(R.string.cust_ev_no_address), Tone.Warn)
+            }
+        }
+        item {
+            Text(buildAnnotatedString {
+                append(stringResource(R.string.cust_ev_note_collect)); append(" ")
+                val ask = stringResource(R.string.cust_ev_note_ask_by, "\u0001", s.date.format(dayFmt))
+                append(ask.substringBefore("\u0001"))
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)) { append(askBy.format(dayFmt)) }
+                append(ask.substringAfter("\u0001")); append(" ")
+            }, fontSize = 14.sp, lineHeight = 20.sp, color = NeerlyColors.Ink600)
+            TextButton(onClick = onTerms, contentPadding = PaddingValues(0.dp)) {
+                Text(stringResource(R.string.cust_ev_terms), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            }
+        }
+    }
+
+    if (pickAddress) {
+        AlertDialog(onDismissRequest = { pickAddress = false },
+            title = { Text(stringResource(R.string.cust_ev_area_pick)) },
+            text = {
+                Column {
+                    s.addresses.forEach { a ->
+                        ChoiceRow("${com.neerly.mobile.feature.address.addressLabel(a.label)} · ${a.street}", s.address?.id == a.id,
+                            onClick = { vm.address(a); pickAddress = false })
                     }
                 }
-            }
-            2 -> {
-                item { BoondhCard {
-                    SectionLabel(stringResource(R.string.acct_evt_arrive))
-                    DateTimeRow(s.eventStart) { vm.setStart(it) }
-                    SectionLabel(stringResource(R.string.acct_evt_collect_after))
-                    DateTimeRow(s.eventEnd) { vm.setEnd(it) }
-                    if (!s.eventEnd.isAfter(s.eventStart)) Notice(stringResource(R.string.acct_evt_end_after_start), Tone.Warn)
-                } }
-                item { SectionLabel(stringResource(R.string.acct_evt_chilled_water)) }
-                item { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0, 4, 6, 12).forEach { h ->
-                        FilterChip(selected = s.chillingLeadHours == h, onClick = { vm.setChillingHours(h) },
-                            label = { Text(if (h == 0) stringResource(R.string.acct_evt_chill_none) else stringResource(R.string.acct_evt_chill_h, h)) }, modifier = Modifier.heightIn(min = 44.dp))
-                    }
-                } }
-                item { Field(stringResource(R.string.acct_evt_occasion), s.eventName, vm::setEventName) }
-                item { Field(stringResource(R.string.acct_evt_notes), s.customerNotes, vm::setNotes, singleLine = false) }
-            }
-            3 -> if (s.addresses.isEmpty()) item {
-                LoadState(false, null, {}, stringResource(R.string.acct_evt_no_addr), stringResource(R.string.acct_evt_no_addr_body))
-            } else items(s.addresses.size, key = { s.addresses[it].id }) { i ->
-                val a = s.addresses[i]
-                BoondhCard(onClick = { vm.pickAddress(a) }) {
-                    InfoRow(a.label, "${a.flatNumber}, ${a.buildingName}, ${a.street} · ${a.pincode}",
-                        if (s.selectedAddress?.id == a.id) "✓" else null)
-                }
-            }
-            else -> {
-                val chosen = s.products.filter { it.id in s.itemQty }
-                val water = chosen.fold(BigDecimal.ZERO) { a, p -> a + p.price * BigDecimal(s.itemQty[p.id] ?: 0) }
-                val deposit = chosen.fold(BigDecimal.ZERO) { a, p -> a + (p.depositAmount ?: BigDecimal.ZERO) * BigDecimal(s.itemQty[p.id] ?: 0) }
-                item { BoondhCard {
-                    Text(s.eventName.ifBlank { stringResource(R.string.acct_evt_event) }, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
-                    InfoRow(stringResource(R.string.acct_evt_shop), trailing = s.selectedVendor?.businessName ?: "—")
-                    InfoRow(stringResource(R.string.acct_evt_arrive), trailing = "${DAY.format(s.eventStart)}, ${TIME.format(s.eventStart)}")
-                    InfoRow(stringResource(R.string.acct_evt_collected), trailing = "${DAY.format(s.eventEnd)}, ${TIME.format(s.eventEnd)}")
-                    s.expectedGuests?.let { InfoRow(stringResource(R.string.acct_evt_guests), trailing = "$it") }
-                    if (s.chillingLeadHours > 0) InfoRow(stringResource(R.string.acct_evt_chilled), trailing = stringResource(R.string.acct_evt_h_ahead, s.chillingLeadHours))
-                    s.selectedAddress?.let { InfoRow(stringResource(R.string.acct_evt_venue), "${it.flatNumber}, ${it.buildingName}, ${it.street}") }
-                } }
-                item { BoondhCard {
-                    chosen.forEach { p -> InfoRow("${s.itemQty[p.id]} × ${p.name}", trailing = (p.price * BigDecimal(s.itemQty[p.id] ?: 0)).rupees()) }
-                    InfoRow(stringResource(R.string.acct_evt_list_price), trailing = water.rupees())
-                    if (deposit.signum() > 0) InfoRow(stringResource(R.string.acct_evt_deposit), trailing = deposit.rupees())
-                } }
-                item { Text(stringResource(R.string.acct_evt_pay_note, s.selectedVendor?.businessName ?: stringResource(R.string.acct_dep_the_shop)),
-                    fontSize = 13.sp, lineHeight = 19.sp, color = NeerlyColors.Ink600) }
-            }
+            },
+            confirmButton = { TextButton(onClick = { pickAddress = false }) { Text(stringResource(R.string.cust_ev_close)) } })
+    }
+}
+
+@Composable
+private fun PickField(label: String, value: String, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink600)
+        Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).background(NeerlyColors.Paper, RoundedCornerShape(14.dp))
+            .border(1.dp, NeerlyColors.Ink300, RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = "$label $value" }, contentAlignment = Alignment.Center) {
+            Text(value, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
         }
     }
 }
 
 @Composable
-private fun StepBar(current: Int, total: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        repeat(total) { i -> LinearProgressIndicator(progress = { if (i <= current) 1f else 0f }, modifier = Modifier.weight(1f).height(4.dp),
-            color = NeerlyColors.CustomerPrimary, trackColor = NeerlyColors.Ink200) }
-    }
-}
-
-@Composable
-private fun GuestsCard(guests: Int?, onGuests: (String) -> Unit, products: List<ProductResponse>, onSuggest: (ProductResponse, Int) -> Unit) {
-    BoondhCard {
-        Field(stringResource(R.string.acct_evt_how_many), guests?.toString() ?: "", { onGuests(it.filter(Char::isDigit).take(5)) }, KeyboardType.Number)
-        val jar = products.firstOrNull { it.template.sizeLabel?.contains("20") == true } ?: products.firstOrNull()
-        if (guests != null && jar != null) {
-            val n = (guests + GUESTS_PER_JAR - 1) / GUESTS_PER_JAR
-            Text(stringResource(R.string.acct_evt_suggest, GUESTS_PER_JAR, n, jar.name), fontSize = 14.sp, color = NeerlyColors.Ink700)
-            SecondaryButton(pluralStringResource(R.plurals.acct_evt_use_jars, n, n), { onSuggest(jar, n) })
-        }
-    }
-}
-
-@Composable
-private fun Stepper(value: Int, onChange: (Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(onClick = { onChange(value - 1) }, enabled = value > 0, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(0.dp)) { Text("−", fontSize = 18.sp) }
-        Text("$value", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 36.dp).padding(horizontal = 4.dp),
+private fun Stepper(value: Int, onMinus: () -> Unit, onPlus: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        OutlinedIconButton(onClick = onMinus, modifier = Modifier.size(48.dp), border = BorderStroke(1.dp, NeerlyColors.Ink300)) {
+            Text("−", fontSize = 22.sp, color = NeerlyColors.Ink900) }
+        Text("$value", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900, modifier = Modifier.widthIn(min = 44.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        OutlinedButton(onClick = { onChange(value + 1) }, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(0.dp)) { Text("+", fontSize = 18.sp) }
+        OutlinedIconButton(onClick = onPlus, modifier = Modifier.size(48.dp), border = BorderStroke(1.dp, NeerlyColors.Ink300)) {
+            Text("+", fontSize = 22.sp, color = NeerlyColors.Ink900) }
     }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateTimeRow(value: Instant, onChange: (Instant) -> Unit) {
-    var pickDate by remember { mutableStateOf(false) }
-    var pickTime by remember { mutableStateOf(false) }
-    val local = value.atZone(IST)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { pickDate = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(DAY.format(value)) }
-        OutlinedButton(onClick = { pickTime = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(TIME.format(value)) }
-    }
-    if (pickDate) {
-        val st = rememberDatePickerState(initialSelectedDateMillis = local.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-        DatePickerDialog(onDismissRequest = { pickDate = false },
-            confirmButton = { TextButton(onClick = {
-                st.selectedDateMillis?.let { ms ->
-                    val d = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
-                    onChange(d.atTime(local.toLocalTime()).atZone(IST).toInstant())
-                }
-                pickDate = false
-            }) { Text(stringResource(R.string.acct_ok)) } },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text(stringResource(R.string.acct_evt_cancel)) } }) { DatePicker(state = st) }
-    }
-    if (pickTime) {
-        val st = rememberTimePickerState(initialHour = local.hour, initialMinute = local.minute, is24Hour = false)
-        AlertDialog(onDismissRequest = { pickTime = false },
-            confirmButton = { TextButton(onClick = {
-                onChange(local.toLocalDate().atTime(LocalTime.of(st.hour, st.minute)).atZone(IST).toInstant()); pickTime = false
-            }) { Text(stringResource(R.string.acct_ok)) } },
-            dismissButton = { TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.acct_evt_cancel)) } },
-            text = { TimePicker(state = st) })
-    }
-}
-
-@Composable
-private fun Field(label: String, value: String, onChange: (String) -> Unit, keyboardType: KeyboardType = KeyboardType.Text, singleLine: Boolean = true) {
-    Column {
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink700)
-        Spacer(Modifier.height(4.dp))
-        OutlinedTextField(value = value, onValueChange = onChange, modifier = Modifier.fillMaxWidth(), singleLine = singleLine,
-            minLines = if (singleLine) 1 else 3, keyboardOptions = KeyboardOptions(keyboardType = keyboardType))
-    }
-}
-

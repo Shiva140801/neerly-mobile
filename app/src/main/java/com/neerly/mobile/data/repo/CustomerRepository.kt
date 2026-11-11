@@ -103,6 +103,8 @@ class CustomerRepository @Inject constructor(private val api: NeerlyApi) {
     suspend fun withdrawComplaint(id: String): ComplaintResponse = api.withdrawComplaint(id)
 
     // Event bookings
+    suspend fun requestEventQuote(req: com.neerly.mobile.data.dto.OpenEventRequest): EventBookingResponse = api.requestEventQuote(req)
+
     suspend fun createEventBooking(req: CreateEventBookingRequest): EventBookingResponse =
         api.createEventBooking(req)
     suspend fun eventBooking(id: String): EventBookingResponse = api.eventBooking(id)

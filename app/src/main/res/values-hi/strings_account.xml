@@ -643,4 +643,55 @@
     <string name="acct_wallet_pay_from">UPI या कार्ड</string>
     <string name="acct_wallet_pay_from_sub">Razorpay से भुगतान · अगले कदम में ऐप चुनें</string>
     <string name="acct_wallet_add_amount">%1$s जोड़ें</string>
+    <string name="acct_del_title">जाने से पहले, कुछ बातें निपटा लें</string>
+    <string name="acct_del_scheduled_title">हटाना तय हो गया · %1$s</string>
+    <string name="acct_del_scheduled_body">आपका खाता अब ऑर्डर के लिए बंद है। उससे पहले अपने नंबर से लॉग इन करें तो सब वापस आ जाएगा।</string>
+    <string name="acct_del_settle_first">पहले ऊपर के कार्ड निपटाएँ — फिर हटा सकते हैं।</string>
+    <string name="acct_del_send_otp">खाता हटाएँ · मुझे OTP भेजें</string>
+    <string name="acct_del_verify">पुष्टि करके मेरा खाता हटाएँ</string>
+    <string name="acct_del_undo">वापस लें · मेरा खाता रखें</string>
+    <string name="acct_del_done">हो गया</string>
+    <string name="acct_del_nothing">निपटाने को कुछ नहीं — कोई जार, वॉलेट पैसा या खुला ऑर्डर नहीं।</string>
+    <string name="acct_del_cooling">मन बदलने के लिए आपके पास %1$d दिन हैं — अपने नंबर से लॉग इन करें और सब वापस आ जाएगा। उसके बाद आपकी जानकारी हटा दी जाएगी; टैक्स क़ानून के अनुसार बिल 8 साल रखे जाते हैं।</string>
+    <string name="acct_del_days">%1$d दिन</string>
+    <string name="acct_del_code_sent">यह आप ही हैं, यह पक्का करने के लिए %1$s पर भेजा गया 6 अंकों का कोड डालें।</string>
+    <string name="acct_del_code_ph">6 अंकों का कोड</string>
+    <string name="acct_del_resend">कोड फिर भेजें</string>
+    <string name="acct_del_no_phone">आपका नंबर नहीं मिला। थोड़ी देर बाद फिर कोशिश करें।</string>
+    <string name="acct_del_code_failed">कोड नहीं भेज पाए। फिर कोशिश करें।</string>
+    <string name="acct_del_verify_failed">वह कोड नहीं चला, या खाता नहीं हट पाया। फिर कोशिश करें।</string>
+    <string name="acct_del_jars_sub">जार लौटाने पर डिपॉज़िट उसी तरीक़े से वापस आता है जिससे आपने चुकाया।</string>
+    <string name="acct_del_wallet">वॉलेट से %1$s निकालें</string>
+    <string name="acct_del_wallet_promo">%2$s में से %1$s रेफ़रल क्रेडिट है — इसे निकाला नहीं जा सकता, यह खाते के साथ ख़त्म होता है।</string>
+    <string name="acct_del_wallet_sub">खाता बंद होने से पहले असली पैसा निकालना होगा।</string>
+    <string name="acct_del_orders_sub">उनके आने तक रुकें, या पहले रद्द करें।</string>
+    <string name="acct_del_refund">%1$s रिफ़ंड अभी रास्ते में है</string>
+    <string name="acct_del_refund_sub">खाता हटाने पर भी यह आप तक पहुँचेगा।</string>
+    <string name="acct_del_subs_told">%1$s को बताया जाएगा</string>
+    <string name="acct_del_and"> और </string>
+    <plurals name="acct_del_jars">
+        <item quantity="one">पहले %1$d जार लौटाएँ</item>
+        <item quantity="other">पहले %1$d जार लौटाएँ</item>
+    </plurals>
+    <plurals name="acct_del_orders">
+        <item quantity="one">%1$d ऑर्डर अभी रास्ते में है</item>
+        <item quantity="other">%1$d ऑर्डर अभी रास्ते में हैं</item>
+    </plurals>
+    <plurals name="acct_del_subs">
+        <item quantity="one">%1$d सब्सक्रिप्शन ख़त्म होगा</item>
+        <item quantity="other">%1$d सब्सक्रिप्शन ख़त्म होंगे</item>
+    </plurals>
+    <string name="acct_evtd_open_progress">आस-पास की ज़्यादा से ज़्यादा %2$d दुकानों में से %1$d से पूछा — यह न कर पाए तो अगली से पूछेंगे।</string>
+    <string name="acct_del_jars_deposit">जार लौटाने पर %1$s डिपॉज़िट उसी तरीक़े से वापस आता है जिससे आपने चुकाया।</string>
+    <string name="acct_refund_for_order">%2$s %1$s का रिफ़ंड</string>
+    <string name="acct_refund_to_dest">%1$s में</string>
+    <string name="acct_refund_step_cancelled">आपने रद्द किया</string>
+    <string name="acct_refund_step_undelivered">डिलीवर नहीं हुआ</string>
+    <string name="acct_refund_step_bank">Boondh ने आपके बैंक को भेजा</string>
+    <string name="acct_refund_step_wallet">आपके Boondh वॉलेट में जुड़ गया</string>
+    <string name="acct_refund_ref">रेफ़ %1$s</string>
+    <string name="acct_refund_by">%1$s तक</string>
+    <string name="acct_refund_not_by">%1$s तक आपके खाते में नहीं आया?</string>
+    <string name="acct_refund_tip">UPI रिफ़ंड में बैंक समय लेते हैं। अगली बार तुरंत चाहिए?</string>
+    <string name="acct_refund_tip_link">रिफ़ंड वॉलेट में भेजें</string>
 </resources>

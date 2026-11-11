@@ -643,4 +643,55 @@
     <string name="acct_wallet_pay_from">UPI or card</string>
     <string name="acct_wallet_pay_from_sub">Paid through Razorpay · pick the app next</string>
     <string name="acct_wallet_add_amount">Add %1$s</string>
+    <string name="acct_del_title">Before you go, a few things to settle</string>
+    <string name="acct_del_scheduled_title">Deletion scheduled · %1$s</string>
+    <string name="acct_del_scheduled_body">Your account is closed for orders now. Log in with your number before then and it all comes back.</string>
+    <string name="acct_del_settle_first">Settle the cards above first — then you can delete.</string>
+    <string name="acct_del_send_otp">Delete account · send me an OTP</string>
+    <string name="acct_del_verify">Verify and delete my account</string>
+    <string name="acct_del_undo">Undo · keep my account</string>
+    <string name="acct_del_done">Done</string>
+    <string name="acct_del_nothing">Nothing to settle — no jars out, no wallet money, no open orders.</string>
+    <string name="acct_del_cooling">You have %1$d days to change your mind — log in with your number and it all comes back. After that your details are removed; invoices are kept 8 years, as tax law requires.</string>
+    <string name="acct_del_days">%1$d days</string>
+    <string name="acct_del_code_sent">To make sure it\'s you, enter the 6-digit code we just sent to %1$s.</string>
+    <string name="acct_del_code_ph">6-digit code</string>
+    <string name="acct_del_resend">Send the code again</string>
+    <string name="acct_del_no_phone">We couldn\'t find your number. Try again in a moment.</string>
+    <string name="acct_del_code_failed">Couldn\'t send the code. Try again.</string>
+    <string name="acct_del_verify_failed">That code didn\'t work, or the account couldn\'t be deleted. Try again.</string>
+    <string name="acct_del_jars_sub">The deposit comes back when they do, back to how you paid.</string>
+    <string name="acct_del_wallet">Withdraw %1$s from the wallet</string>
+    <string name="acct_del_wallet_promo">%1$s of the %2$s is referral credit — it can\'t be withdrawn and ends with the account.</string>
+    <string name="acct_del_wallet_sub">Real money has to come out before the account goes.</string>
+    <string name="acct_del_orders_sub">Wait for them to arrive, or cancel first.</string>
+    <string name="acct_del_refund">%1$s refund still on its way</string>
+    <string name="acct_del_refund_sub">It reaches you even if you delete.</string>
+    <string name="acct_del_subs_told">%1$s told</string>
+    <string name="acct_del_and"> and </string>
+    <plurals name="acct_del_jars">
+        <item quantity="one">Return %1$d jar first</item>
+        <item quantity="other">Return %1$d jars first</item>
+    </plurals>
+    <plurals name="acct_del_orders">
+        <item quantity="one">%1$d order still on its way</item>
+        <item quantity="other">%1$d orders still on their way</item>
+    </plurals>
+    <plurals name="acct_del_subs">
+        <item quantity="one">%1$d subscription will end</item>
+        <item quantity="other">%1$d subscriptions will end</item>
+    </plurals>
+    <string name="acct_evtd_open_progress">Asked %1$d of up to %2$d nearby shops — if this one can\'t, the next is asked.</string>
+    <string name="acct_del_jars_deposit">%1$s deposit comes back when they do, back to how you paid.</string>
+    <string name="acct_refund_for_order">Refund for %1$s %2$s</string>
+    <string name="acct_refund_to_dest">to %1$s</string>
+    <string name="acct_refund_step_cancelled">You cancelled</string>
+    <string name="acct_refund_step_undelivered">Not delivered</string>
+    <string name="acct_refund_step_bank">Boondh sent it to your bank</string>
+    <string name="acct_refund_step_wallet">Added to your Boondh wallet</string>
+    <string name="acct_refund_ref">ref %1$s</string>
+    <string name="acct_refund_by">by %1$s</string>
+    <string name="acct_refund_not_by">Not in your account by %1$s?</string>
+    <string name="acct_refund_tip">Banks take time on UPI refunds. Want it instantly next time?</string>
+    <string name="acct_refund_tip_link">Send refunds to the wallet</string>
 </resources>

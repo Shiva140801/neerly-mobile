@@ -769,6 +769,10 @@
     </plurals>
     <string name="cust_shop2_after_hours">Closed now · opens %1$s. You can still book a slot for later.</string>
     <string name="cust_shop2_after_hours_plain">Closed now. You can still book a slot for later.</string>
+    <string name="cust_language_eyebrow">Before we start</string>
+    <string name="cust_placed_slot_today">Today, %1$s</string>
+    <string name="cust_placed_slot_tomorrow">Tomorrow, %1$s</string>
+    <string name="cust_placed_slot_day">%1$s, %2$s</string>
     <string name="cust_oh_nothing_charged">Nothing charged</string>
     <string name="cust_oh_refund_line">Refund on its way</string>
     <string name="cust_money_refunded_wallet">Refunded %1$s to your wallet</string>
@@ -776,10 +780,6 @@
     <string name="cust_money_refunded">Refunded</string>
     <string name="cust_money_refund_failed">Refund didn\'t go through — we\'re on it</string>
     <string name="cust_tr_failed_next">%1$s. Try again in a little while, or pick another shop.</string>
-    <string name="cust_language_eyebrow">Before we start</string>
-    <string name="cust_placed_slot_today">Today, %1$s</string>
-    <string name="cust_placed_slot_tomorrow">Tomorrow, %1$s</string>
-    <string name="cust_placed_slot_day">%1$s, %2$s</string>
     <string name="cust_oh_not_delivered">Not delivered</string>
     <string name="cust_oh_delivered">Delivered</string>
     <string name="cust_oh_see_refund">See refund</string>
@@ -806,7 +806,6 @@
     <string name="cust_rd_delivers">%1$s delivers here</string>
     <string name="cust_rd_outside">Outside %1$s\'s area</string>
     <string name="cust_rd_failed_here_line">Tried here today</string>
-    <string name="cust_rv_optional">(optional)</string>
     <string name="cust_cxd_order_again">Order again</string>
     <string name="cust_cxd_see_wallet">See wallet</string>
     <string name="cust_cxd_cancelled">Cancelled</string>
@@ -827,6 +826,7 @@
     <string name="cust_cxd_fee">Cancellation fee</string>
     <string name="cust_cxd_to_pay">To pay</string>
     <string name="cust_cxd_your_reason">Your reason: “%1$s”</string>
+    <string name="cust_rv_optional">(optional)</string>
     <string name="cust_wait_cancel_free">Cancel · free</string>
     <string name="cust_wait_help">Need help?</string>
     <string name="cust_wait_title">Waiting for %1$s to accept</string>
@@ -887,7 +887,6 @@
     <string name="cust_map_km_left">%1$s km to go</string>
     <string name="cust_map_km_left_about">About %1$s km to go</string>
     <string name="cust_tr_driver_arriving_now">%1$s is arriving now</string>
-    <string name="cust_map_right_outside">Right outside your door</string>
     <plurals name="cust_map_arriving_in">
         <item quantity="one">Arriving in %1$d min</item>
         <item quantity="other">Arriving in %1$d min</item>
@@ -896,4 +895,35 @@
         <item quantity="one">%2$s is %1$d min away</item>
         <item quantity="other">%2$s is %1$d min away</item>
     </plurals>
+    <string name="cust_map_right_outside">Right outside your door</string>
+    <string name="cust_ev_kind_wedding">Wedding</string>
+    <string name="cust_ev_kind_puja">Puja / gruhapravesam</string>
+    <string name="cust_ev_kind_office">Office event</string>
+    <string name="cust_ev_kind_other">Other</string>
+    <string name="cust_ev_load_failed">Couldn\'t load your addresses. Try again.</string>
+    <string name="cust_ev_send_failed">Couldn\'t send the request. Try again.</string>
+    <string name="cust_ev_title">Water for a function</string>
+    <string name="cust_ev_sub">Weddings, pujas, office events. Tell us the basics and nearby shops send you a price.</string>
+    <string name="cust_ev_sending">Sending…</string>
+    <string name="cust_ev_ask">Ask shops for a price</string>
+    <string name="cust_ev_date">Date</string>
+    <string name="cust_ev_arrive_by">Arrive by</string>
+    <string name="cust_ev_guests">Guests</string>
+    <string name="cust_ev_guests_hint">We suggest about 1 jar per %1$d people</string>
+    <string name="cust_ev_suggested">Suggested</string>
+    <string name="cust_ev_venue">Venue</string>
+    <string name="cust_ev_venue_hint">Name of the hall or house</string>
+    <string name="cust_ev_area">Shops near %1$s · %2$s · %3$s ›</string>
+    <string name="cust_ev_no_address">Add a delivery address first — shops are found by area.</string>
+    <string name="cust_ev_note_collect">Jars are collected the next morning.</string>
+    <string name="cust_ev_note_ask_by">Ask by %1$s for a %2$s event.</string>
+    <string name="cust_ev_terms">Event terms</string>
+    <string name="cust_ev_area_pick">Which area is the venue in?</string>
+    <string name="cust_ev_close">Close</string>
+    <plurals name="cust_ev_jars_dispensers">
+        <item quantity="one">%1$d × 20L jar + dispensers</item>
+        <item quantity="other">%1$d × 20L jars + dispensers</item>
+    </plurals>
+    <string name="cust_rv_delivered_at">Delivered %1$s</string>
+    <string name="cust_rv_how_was">How was %1$s today?</string>
 </resources>

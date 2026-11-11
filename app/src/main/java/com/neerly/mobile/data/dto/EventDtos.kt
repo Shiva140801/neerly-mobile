@@ -21,6 +21,20 @@ data class CreateEventBookingRequest(
     val customerNotes: String? = null
 )
 
+/** Board EventBooking "Ask shops for a price": no shop picked — nearby shops are asked in turn. */
+@JsonClass(generateAdapter = true)
+data class OpenEventRequest(
+    val addressId: String,
+    /** WEDDING / PUJA / OFFICE / OTHER */
+    val eventType: String,
+    val eventStart: String,                 // ISO instant ("arrive by")
+    val expectedGuests: Int,
+    val jars: Int? = null,
+    val dispensers: Int? = null,
+    val venue: String? = null,
+    val customerNotes: String? = null
+)
+
 @JsonClass(generateAdapter = true)
 data class EventItemInput(
     val productId: String,
@@ -66,7 +80,13 @@ data class EventBookingResponse(
     val vendorName: String? = null,
     /** When an unanswered request expires (ISO instant). */
     val answerBy: String? = null,
-    val cancellationReason: String? = null
+    val cancellationReason: String? = null,
+    val eventType: String? = null,
+    val venue: String? = null,
+    val dispensers: Int? = null,
+    /** Open requests: shops asked so far / the most that will be asked. */
+    val shopsAsked: Int = 0,
+    val maxShops: Int = 0
 )
 
 @JsonClass(generateAdapter = true)

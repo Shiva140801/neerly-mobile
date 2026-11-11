@@ -28,7 +28,10 @@ data class RefundResponse(
     val approvedAt: String? = null,
     val completedAt: String? = null,
     val rejectionReason: String? = null,
-    val failureReason: String? = null
+    val failureReason: String? = null,
+    /** Bank/UPI reference once sent (board RefundDetail "ref …"). */
+    val razorpayRefundId: String? = null,
+    val orderNumber: String? = null
 )
 
 @JsonClass(generateAdapter = true)

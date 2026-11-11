@@ -11,6 +11,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
@@ -87,10 +90,14 @@ fun OrderTrackingScreen(
         // No shop took it (failed before any driver) keeps the existing "See other shops" state.
         val noShop = order.status == "FAILED" && order.driverId == null
         if (order.status in OrderTrackingViewModel.TERMINAL && !awaitingChoice && !noShop) {
+            var photo by remember { mutableStateOf<String?>(null) }
             EndedOrderPage(order, state.timeline, state.reviewed, onBack,
                 onOrderAgain = { if (vm.reorder()) onOrderAgain() }, onWallet = onWallet, onRefunds = onRefunds,
                 onHelp = { onFileComplaint(order.id) }, onIWasHome = { onFileComplaint(order.id) },
-                onRate = { onRateOrder(order.id, order.orderNumber) }, onInvoice = { onInvoice(order.id) }, onPhoto = onPhoto)
+                onRate = { onRateOrder(order.id, order.vendorName ?: order.orderNumber) }, onInvoice = { onInvoice(order.id) },
+                onPhoto = { key -> photo = key; onPhoto(key) })
+            // The driver's gate/door photo from the timeline, full screen.
+            photo?.let { com.neerly.mobile.core.design.MediaPhotoViewer(it) { photo = null } }
             return
         }
     }
@@ -132,7 +139,7 @@ fun OrderTrackingScreen(
             when (order.status) {
                 "DELIVERED" -> item {
                     if (state.reviewed) Text(stringResource(R.string.cust_tr_rated), fontSize = 14.sp, color = NeerlyColors.Ink600)
-                    else com.neerly.mobile.core.design.PrimaryButton(stringResource(R.string.cust_tr_rate), { onRateOrder(order.id, order.orderNumber) })
+                    else com.neerly.mobile.core.design.PrimaryButton(stringResource(R.string.cust_tr_rate), { onRateOrder(order.id, order.vendorName ?: order.orderNumber) })
                 }
                 "FAILED", "CANCELLED" -> item {
                     val failed = order.failedDelivery

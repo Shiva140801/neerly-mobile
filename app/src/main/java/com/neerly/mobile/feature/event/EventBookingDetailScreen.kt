@@ -139,7 +139,7 @@ fun EventBookingDetailScreen(onBack: () -> Unit, onAskAnother: () -> Unit, vm: E
                         EventStage.WITHDRAWN -> stringResource(R.string.acct_evtd_title_withdrawn)
                         EventStage.EXPIRED -> stringResource(R.string.acct_evtd_title_expired)
                     }, size = 32)
-                    val what = listOfNotNull(b.eventName?.takeIf { it.isNotBlank() }, eventWhen(b.eventStart),
+                    val what = listOfNotNull(b.eventName?.takeIf { it.isNotBlank() }, eventWhen(b.eventStart), b.venue,
                         pluralStringResource(R.plurals.acct_evtd_jars, jars, jars)).joinToString(" · ")
                     Text(if (stage == EventStage.WAITING) stringResource(R.string.acct_evtd_summary_unpaid, what) else what,
                         fontSize = 16.sp, lineHeight = 23.sp, color = NeerlyColors.Ink600)
@@ -154,6 +154,11 @@ fun EventBookingDetailScreen(onBack: () -> Unit, onAskAnother: () -> Unit, vm: E
                             style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
                     }.padding(18.dp)) {
                         Text(stringResource(R.string.acct_evtd_still_pricing, shop), fontSize = 16.sp, color = NeerlyColors.Ink600)
+                    }
+                    // Open request (board EventBooking): say it moves on if this shop can't take it.
+                    if (b.maxShops > 1) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.acct_evtd_open_progress, b.shopsAsked, b.maxShops), fontSize = 14.sp, color = NeerlyColors.Ink600)
                     }
                 }
                 EventStage.BOOKED, EventStage.DONE -> item { PriceCard(b, shop) }

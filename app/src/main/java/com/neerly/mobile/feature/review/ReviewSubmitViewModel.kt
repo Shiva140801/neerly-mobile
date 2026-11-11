@@ -24,8 +24,16 @@ import javax.inject.Inject
 class ReviewSubmitViewModel @Inject constructor(
     private val repo: TrustRepository,
     private val orderStore: com.neerly.mobile.data.order.OrderLocalStore,
-    private val strings: com.neerly.mobile.core.util.Strings
+    private val strings: com.neerly.mobile.core.util.Strings,
+    private val api: com.neerly.mobile.data.api.NeerlyApi
 ) : ViewModel() {
+
+    /** Board RateOrder header: who delivered, when, and the order number. */
+    val order = MutableStateFlow<com.neerly.mobile.data.dto.OrderTrackingResponse?>(null)
+    fun loadOrder(orderId: String) {
+        if (order.value?.orderId == orderId) return
+        viewModelScope.launch { order.value = runCatching { api.orderTracking(orderId) }.getOrNull() }
+    }
 
     private val _state = MutableStateFlow(ReviewSubmitUiState())
     val state: StateFlow<ReviewSubmitUiState> = _state.asStateFlow()

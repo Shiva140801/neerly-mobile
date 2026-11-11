@@ -769,6 +769,10 @@
     </plurals>
     <string name="cust_shop2_after_hours">ఇప్పుడు మూసి ఉంది · %1$s కి తెరుస్తారు. తర్వాతి సమయానికి స్లాట్ బుక్ చేసుకోవచ్చు.</string>
     <string name="cust_shop2_after_hours_plain">ఇప్పుడు మూసి ఉంది. తర్వాతి సమయానికి స్లాట్ బుక్ చేసుకోవచ్చు.</string>
+    <string name="cust_language_eyebrow">మొదలుపెట్టే ముందు</string>
+    <string name="cust_placed_slot_today">ఈరోజు, %1$s</string>
+    <string name="cust_placed_slot_tomorrow">రేపు, %1$s</string>
+    <string name="cust_placed_slot_day">%1$s, %2$s</string>
     <string name="cust_oh_nothing_charged">ఏమీ వసూలు చేయలేదు</string>
     <string name="cust_oh_refund_line">రీఫండ్ వస్తోంది</string>
     <string name="cust_money_refunded_wallet">%1$s మీ వాలెట్‌కు తిరిగి ఇచ్చాం</string>
@@ -776,10 +780,6 @@
     <string name="cust_money_refunded">తిరిగి ఇచ్చాం</string>
     <string name="cust_money_refund_failed">రీఫండ్ జరగలేదు — మేము చూస్తున్నాం</string>
     <string name="cust_tr_failed_next">%1$s. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి, లేదా మరో షాప్‌ను ఎంచుకోండి.</string>
-    <string name="cust_language_eyebrow">మొదలుపెట్టే ముందు</string>
-    <string name="cust_placed_slot_today">ఈరోజు, %1$s</string>
-    <string name="cust_placed_slot_tomorrow">రేపు, %1$s</string>
-    <string name="cust_placed_slot_day">%1$s, %2$s</string>
     <string name="cust_oh_not_delivered">డెలివరీ కాలేదు</string>
     <string name="cust_oh_delivered">డెలివరీ అయింది</string>
     <string name="cust_oh_see_refund">రీఫండ్ చూడండి</string>
@@ -806,7 +806,6 @@
     <string name="cust_rd_delivers">%1$s ఇక్కడ డెలివరీ చేస్తుంది</string>
     <string name="cust_rd_outside">%1$s పరిధి బయట</string>
     <string name="cust_rd_failed_here_line">ఈరోజు ఇక్కడ ప్రయత్నించారు</string>
-    <string name="cust_rv_optional">(ఐచ్ఛికం)</string>
     <string name="cust_cxd_order_again">మళ్లీ ఆర్డర్ చేయండి</string>
     <string name="cust_cxd_see_wallet">వాలెట్ చూడండి</string>
     <string name="cust_cxd_cancelled">రద్దయింది</string>
@@ -827,6 +826,7 @@
     <string name="cust_cxd_fee">రద్దు ఫీజు</string>
     <string name="cust_cxd_to_pay">చెల్లించాల్సింది</string>
     <string name="cust_cxd_your_reason">మీ కారణం: “%1$s”</string>
+    <string name="cust_rv_optional">(ఐచ్ఛికం)</string>
     <string name="cust_wait_cancel_free">రద్దు · ఉచితం</string>
     <string name="cust_wait_help">సహాయం కావాలా?</string>
     <string name="cust_wait_title">%1$s అంగీకరించే వరకు వేచి ఉన్నాం</string>
@@ -887,7 +887,6 @@
     <string name="cust_map_km_left">ఇంకా %1$s కి.మీ</string>
     <string name="cust_map_km_left_about">ఇంకా సుమారు %1$s కి.మీ</string>
     <string name="cust_tr_driver_arriving_now">%1$s ఇప్పుడే వస్తున్నారు</string>
-    <string name="cust_map_right_outside">మీ తలుపు బయటే ఉన్నారు</string>
     <plurals name="cust_map_arriving_in">
         <item quantity="one">%1$d నిమిషంలో వస్తారు</item>
         <item quantity="other">%1$d నిమిషాల్లో వస్తారు</item>
@@ -896,4 +895,35 @@
         <item quantity="one">%2$s %1$d నిమిషం దూరంలో ఉన్నారు</item>
         <item quantity="other">%2$s %1$d నిమిషాల దూరంలో ఉన్నారు</item>
     </plurals>
+    <string name="cust_map_right_outside">మీ తలుపు బయటే ఉన్నారు</string>
+    <string name="cust_ev_kind_wedding">పెళ్లి</string>
+    <string name="cust_ev_kind_puja">పూజ / గృహప్రవేశం</string>
+    <string name="cust_ev_kind_office">ఆఫీస్ ఈవెంట్</string>
+    <string name="cust_ev_kind_other">ఇతర</string>
+    <string name="cust_ev_load_failed">మీ చిరునామాలు లోడ్ కాలేదు. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="cust_ev_send_failed">అభ్యర్థన పంపలేకపోయాం. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="cust_ev_title">ఫంక్షన్‌కి నీళ్లు</string>
+    <string name="cust_ev_sub">పెళ్లిళ్లు, పూజలు, ఆఫీస్ ఈవెంట్లు. వివరాలు చెప్పండి, దగ్గరి షాపులు ధర పంపుతాయి.</string>
+    <string name="cust_ev_sending">పంపుతున్నాం…</string>
+    <string name="cust_ev_ask">షాపులను ధర అడగండి</string>
+    <string name="cust_ev_date">తేదీ</string>
+    <string name="cust_ev_arrive_by">చేరాల్సిన సమయం</string>
+    <string name="cust_ev_guests">అతిథులు</string>
+    <string name="cust_ev_guests_hint">ప్రతి %1$d మందికి సుమారు 1 జార్ సూచిస్తాం</string>
+    <string name="cust_ev_suggested">సూచన</string>
+    <string name="cust_ev_venue">వేదిక</string>
+    <string name="cust_ev_venue_hint">హాల్ లేదా ఇంటి పేరు</string>
+    <string name="cust_ev_area">%1$s · %2$s · %3$s దగ్గరి షాపులు ›</string>
+    <string name="cust_ev_no_address">ముందు డెలివరీ చిరునామా జోడించండి — షాపులను ప్రాంతం బట్టి కనుగొంటాం.</string>
+    <string name="cust_ev_note_collect">జార్లను మరుసటి ఉదయం తీసుకెళ్తారు.</string>
+    <string name="cust_ev_note_ask_by">%2$s ఈవెంట్‌కి %1$s లోపు అడగండి.</string>
+    <string name="cust_ev_terms">ఈవెంట్ నిబంధనలు</string>
+    <string name="cust_ev_area_pick">వేదిక ఏ ప్రాంతంలో ఉంది?</string>
+    <string name="cust_ev_close">మూసివేయి</string>
+    <plurals name="cust_ev_jars_dispensers">
+        <item quantity="one">%1$d × 20L జార్ + డిస్పెన్సర్లు</item>
+        <item quantity="other">%1$d × 20L జార్లు + డిస్పెన్సర్లు</item>
+    </plurals>
+    <string name="cust_rv_delivered_at">%1$s న డెలివరీ అయింది</string>
+    <string name="cust_rv_how_was">ఈరోజు %1$s ఎలా ఉన్నారు?</string>
 </resources>

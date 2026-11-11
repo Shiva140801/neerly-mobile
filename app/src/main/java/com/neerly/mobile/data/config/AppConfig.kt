@@ -93,6 +93,8 @@ data class AppConfig(
     val referrerReward get() = decimal("referrals.referrer_reward", "100")
     val refereeReward get() = decimal("referrals.referee_reward", "50")
     val eventMinAdvanceHours get() = int("events.min_advance_hours", 72)
+    /** Board EventBooking: "We suggest about 1 jar per 15 people". */
+    val eventGuestsPerJar get() = int("events.guests_per_jar", 15)
     val topupMin get() = decimal("wallet.topup_min", "10")
     val topupMax get() = decimal("wallet.topup_max", "9999")
 

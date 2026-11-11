@@ -127,6 +127,9 @@ interface NeerlyApi {
     @HTTP(method = "DELETE", path = "api/v1/customer/account", hasBody = false)
     suspend fun deleteAccount()
 
+    @GET("api/v1/customer/account/deletion-summary")
+    suspend fun deletionSummary(): com.neerly.mobile.data.dto.DeletionSummaryDto
+
     @POST("api/v1/customer/account/reactivate")
     suspend fun reactivateAccount()
 
@@ -393,6 +396,9 @@ interface NeerlyApi {
     suspend fun createEventBooking(@Body body: CreateEventBookingRequest): EventBookingResponse
 
     /** The customer's own event requests, newest event first. */
+    @POST("api/v1/customer/events/request")
+    suspend fun requestEventQuote(@Body body: com.neerly.mobile.data.dto.OpenEventRequest): EventBookingResponse
+
     @GET("api/v1/customer/events")
     suspend fun eventBookings(@Query("page") page: Int = 0, @Query("size") size: Int = 20): List<EventBookingResponse>
 

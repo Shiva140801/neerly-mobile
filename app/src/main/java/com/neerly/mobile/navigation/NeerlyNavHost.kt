@@ -627,7 +627,8 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
             EventBookingScreen(
                 // Straight to where the request stands (board EventRequestSent), not Home.
                 onCreated = { id -> nav.navigate(Routes.eventBookingDetail(id)) { popUpTo(Routes.EventBookingNew) { inclusive = true } } },
-                onBack = { nav.popBackStack() }
+                onBack = { nav.popBackStack() },
+                onTerms = { nav.navigate(Routes.legal(com.neerly.mobile.feature.legal.LegalDoc.Terms)) }
             )
         }
         composable(Routes.EventBookings) {
@@ -690,7 +691,12 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
         composable(Routes.DeleteAccount) {
             com.neerly.mobile.feature.account.DeleteAccountScreen(
                 onBack = { nav.popBackStack() },
-                onDeleted = { nav.navigate(Routes.Welcome) { popUpTo(0) } })
+                onDeleted = { nav.navigate(Routes.Welcome) { popUpTo(0) } },
+                onJars = { nav.navigate(Routes.Deposits) },
+                onWallet = { nav.switchTab(CustomerTab.Wallet) },
+                onRefunds = { nav.navigate(Routes.Refunds) },
+                onSubscriptions = { nav.switchTab(CustomerTab.Subs) },
+                onOrders = { nav.switchTab(CustomerTab.Orders) })
         }
         composable(Routes.ReferEarn) { com.neerly.mobile.feature.account.ReferEarnScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.Invoice) { com.neerly.mobile.feature.account.InvoiceScreen(onBack = { nav.popBackStack() }) }

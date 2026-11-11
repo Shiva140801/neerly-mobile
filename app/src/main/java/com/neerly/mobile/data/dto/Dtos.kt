@@ -151,3 +151,18 @@ data class PromoQuoteResponse(
 /** `POST /notifications/mark-all-read` → how many were marked. */
 @JsonClass(generateAdapter = true)
 data class MarkAllReadResponse(val marked: Int = 0)
+
+
+/** Board DeleteAccount: one thing to settle first (block) or that will just happen (notice). */
+@com.squareup.moshi.JsonClass(generateAdapter = true)
+data class DeletionItemDto(val code: String, val message: String, val details: Map<String, Any?> = emptyMap())
+
+@com.squareup.moshi.JsonClass(generateAdapter = true)
+data class DeletionSummaryDto(
+    val blocks: List<DeletionItemDto> = emptyList(),
+    val notices: List<DeletionItemDto> = emptyList(),
+    val coolingOffDays: Int = 30,
+    val status: String = "ACTIVE",
+    val deletionRequestedAt: String? = null,
+    val scheduledFor: String? = null
+)

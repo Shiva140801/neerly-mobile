@@ -38,7 +38,9 @@ data class UserSummary(
     val preferredLanguage: String,
     val status: String,
     val referralCode: String? = null,
-    val refundDestination: String? = null
+    val refundDestination: String? = null,
+    /** Own number (E.164), e.g. to re-confirm with a code before deleting the account. */
+    val phoneNumber: String? = null
 )
 
 @JsonClass(generateAdapter = true)
