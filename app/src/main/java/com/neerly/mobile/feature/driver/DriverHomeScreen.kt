@@ -592,6 +592,12 @@ private fun PickupScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driver
 private fun RideScreen(job: DriverAssignment, s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () -> Unit) {
     val context = LocalContext.current
     val km = s.here?.let { kmBetween(it, job.deliveryLat to job.deliveryLng) }
+    // Road distance/time from the server's route (same one the customer's map draws),
+    // refreshed every 20 s while riding; the phone's own distance is only a fallback.
+    androidx.compose.runtime.LaunchedEffect(job.orderId) {
+        while (true) { vm.refreshRoute(job.orderId); kotlinx.coroutines.delay(20_000) }
+    }
+    val road = s.route?.takeIf { s.routeFor == job.orderId }
     val index = s.assignments.indexOf(job) + 1
     val who = if (job.paymentMethod == "COD") stringResource(R.string.drv_cash_suffix, job.customerFirstName, (job.codAmount ?: BigDecimal.ZERO).rupees())
         else job.customerFirstName
@@ -613,7 +619,13 @@ private fun RideScreen(job: DriverAssignment, s: DriverHomeUiState, vm: DriverHo
             BoondhCard {
                 Text(job.emptiesExpected.takeIf { it > 0 }?.let { stringResource(R.string.drv_join2, job.product, pluralStringResource(R.plurals.drv_empties_back, it, it)) } ?: job.product,
                     fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900)
-                Text(km?.let { stringResource(R.string.drv_km_from_you, "%.1f".format(it)) } ?: stringResource(R.string.drv_location_to_see),
+                Text(when {
+                        road != null && road.distanceMeters < 80 -> stringResource(R.string.drv_route_here)
+                        road != null && road.source == "GOOGLE" -> stringResource(R.string.drv_route_away,
+                            "%.1f".format(road.distanceMeters / 1000.0), maxOf(1, ((road.etaSeconds + 59) / 60).toInt()))
+                        road != null -> stringResource(R.string.drv_km_from_you, "%.1f".format(road.distanceMeters / 1000.0))
+                        km != null -> stringResource(R.string.drv_km_from_you, "%.1f".format(km))
+                        else -> stringResource(R.string.drv_location_to_see) },
                     fontSize = 15.sp, color = NeerlyColors.Ink600)
             }
         }

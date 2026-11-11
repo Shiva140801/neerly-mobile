@@ -68,7 +68,7 @@
     <string name="drv_open_maps">Open in Google Maps</string>
     <string name="drv_telling">Telling them…</string>
     <string name="drv_at_door">I\'m at the door</string>
-    <string name="drv_km_from_you">About %1$s km from you (straight line)</string>
+    <string name="drv_km_from_you">About %1$s km away</string>
     <string name="drv_location_to_see">Turn on location to see how far</string>
     <string name="drv_customer_call">Customer %1$s · can\'t find the door? Call them or the shop.</string>
     <string name="drv_ask_code_title">Ask %1$s for the code</string>
@@ -390,7 +390,7 @@
     <string name="drv_got_part">Got part · report the rest</string>
     <string name="drv_round_next">Next: %1$s, %2$s</string>
     <string name="drv_round_stop">%1$s km · about %2$d min</string>
-    <string name="drv_round_eta_note">Times are a guide: straight-line distance at the shop’s usual speed.</string>
+    <string name="drv_round_eta_note">Times are a guide, at the shop’s usual speed.</string>
     <string name="drv_short_pays_later">Pays later</string>
     <string name="drv_short_gave_less">Gave less by mistake</string>
     <string name="drv_short_disputes">Says bill is wrong</string>
@@ -461,4 +461,6 @@
     <string name="drv_signal_net_ok">On · tasks and updates come through</string>
     <string name="drv_signal_net_off">No internet · your current drop is saved on the phone</string>
     <string name="drv_signal_calls_work">Phone calls work without internet. Ask for the code as usual — the delivery is sent the moment you\'re back online.</string>
+    <string name="drv_route_away">%1$s km · %2$d min away</string>
+    <string name="drv_route_here">You\'re at the door</string>
 </resources>

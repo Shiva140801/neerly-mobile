@@ -883,4 +883,17 @@
         <item quantity="one">%d खाली लिया</item>
         <item quantity="other">%d खाली लिए</item>
     </plurals>
+    <string name="cust_map_arriving_now">बस पहुँच रहे हैं</string>
+    <string name="cust_map_km_left">%1$s किमी बाकी</string>
+    <string name="cust_map_km_left_about">लगभग %1$s किमी बाकी</string>
+    <string name="cust_tr_driver_arriving_now">%1$s बस पहुँच रहे हैं</string>
+    <string name="cust_map_right_outside">आपके दरवाज़े के बाहर</string>
+    <plurals name="cust_map_arriving_in">
+        <item quantity="one">%1$d मिनट में पहुँचेंगे</item>
+        <item quantity="other">%1$d मिनट में पहुँचेंगे</item>
+    </plurals>
+    <plurals name="cust_tr_driver_min_away">
+        <item quantity="one">%2$s %1$d मिनट दूर हैं</item>
+        <item quantity="other">%2$s %1$d मिनट दूर हैं</item>
+    </plurals>
 </resources>

@@ -81,6 +81,15 @@ class DriverHomeViewModel @Inject constructor(
     private val _state = MutableStateFlow(DriverHomeUiState())
     val state: StateFlow<DriverHomeUiState> = _state.asStateFlow()
 
+    /** Ask the server for the road distance/time from this phone to [orderId]'s door. */
+    fun refreshRoute(orderId: String) {
+        val fix = ticker.freshFix() ?: return
+        viewModelScope.launch {
+            runCatching { ops.route(orderId, fix.latitude, fix.longitude) }
+                .onSuccess { r -> _state.value = _state.value.copy(route = r, routeFor = orderId) }
+        }
+    }
+
     private var sendJob: Job? = null
     private var offerJob: Job? = null
     private var visible = false
@@ -547,7 +556,10 @@ data class DriverHomeUiState(
     val failed: FailedDrop? = null,
     val gps: GpsProblem? = null,
     /** Last GPS fix, for "how far" on the ride screen. */
-    val here: Pair<Double, Double>? = null
+    val here: Pair<Double, Double>? = null,
+    /** Road distance/time to the current drop ("1.9 km · 7 min away"), when known. */
+    val route: DriverRoute? = null,
+    val routeFor: String? = null
 ) {
     val isOnDuty: Boolean get() = shift != null && shift.endedAt == null
     val onBreak: Boolean get() = isOnDuty && shiftState?.onBreak == true

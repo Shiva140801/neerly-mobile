@@ -68,7 +68,7 @@
     <string name="drv_open_maps">Google Maps లో తెరవండి</string>
     <string name="drv_telling">తెలియజేస్తోంది…</string>
     <string name="drv_at_door">నేను తలుపు దగ్గర ఉన్నాను</string>
-    <string name="drv_km_from_you">మీ నుండి సుమారు %1$s కి.మీ (సరళ రేఖ)</string>
+    <string name="drv_km_from_you">సుమారు %1$s కి.మీ దూరం</string>
     <string name="drv_location_to_see">ఎంత దూరమో చూడాలంటే లొకేషన్ ఆన్ చేయండి</string>
     <string name="drv_customer_call">కస్టమర్ %1$s · తలుపు దొరకకపోతే వాళ్ళకి లేదా షాప్‌కు కాల్ చేయండి.</string>
     <string name="drv_ask_code_title">%1$s ను కోడ్ అడగండి</string>
@@ -381,7 +381,7 @@
     <string name="drv_got_part">కొంత వచ్చింది · మిగతాది తెలియజేయండి</string>
     <string name="drv_round_next">తదుపరి: %1$s, %2$s</string>
     <string name="drv_round_stop">%1$s కి.మీ · సుమారు %2$d నిమి</string>
-    <string name="drv_round_eta_note">సమయాలు అంచనా మాత్రమే: నేరుగా దూరం, సాధారణ వేగంతో.</string>
+    <string name="drv_round_eta_note">సమయాలు అంచనా మాత్రమే, షాప్ సాధారణ వేగంతో.</string>
     <string name="drv_short_pays_later">తర్వాత ఇస్తారు</string>
     <string name="drv_short_gave_less">పొరపాటున తక్కువ ఇచ్చారు</string>
     <string name="drv_short_disputes">బిల్లు తప్పు అంటున్నారు</string>
@@ -452,4 +452,6 @@
     <string name="drv_signal_net_ok">ఆన్ · పనులు, అప్‌డేట్‌లు వస్తాయి</string>
     <string name="drv_signal_net_off">ఇంటర్నెట్ లేదు · ప్రస్తుత డెలివరీ ఫోన్‌లో సేవ్ అయింది</string>
     <string name="drv_signal_calls_work">ఇంటర్నెట్ లేకపోయినా ఫోన్ కాల్స్ పనిచేస్తాయి. ఎప్పటిలాగే కోడ్ అడగండి — ఆన్‌లైన్‌కు రాగానే డెలివరీ పంపబడుతుంది.</string>
+    <string name="drv_route_away">%1$s కి.మీ · %2$d నిమి దూరం</string>
+    <string name="drv_route_here">మీరు తలుపు దగ్గర ఉన్నారు</string>
 </resources>

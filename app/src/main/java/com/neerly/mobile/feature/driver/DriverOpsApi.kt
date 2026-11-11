@@ -81,7 +81,15 @@ interface DriverOpsApi {
 
     @GET("api/v1/driver/earnings/order/{id}")
     suspend fun dropEarning(@Path("id") orderId: String): DriverDropEarning
+
+    /** Road distance and time from the phone to this drop (shares the customer map's route). */
+    @GET("api/v1/driver/orders/{id}/route")
+    suspend fun route(@Path("id") orderId: String, @retrofit2.http.Query("lat") lat: Double,
+                      @retrofit2.http.Query("lng") lng: Double): DriverRoute
 }
+
+/** GOOGLE = road route; ESTIMATE = no route available (distance estimated). */
+data class DriverRoute(val distanceMeters: Int, val etaSeconds: Long, val source: String, val routePolyline: String? = null)
 
 @Module
 @InstallIn(SingletonComponent::class)

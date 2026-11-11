@@ -63,7 +63,15 @@ fun OrderTrackingScreen(
         null -> stringResource(R.string.cust_tr_your_order)
         "PLACED", "VENDOR_ASSIGNED", "VENDOR_REJECTED" -> stringResource(R.string.cust_home_finding_shop)
         "VENDOR_ACCEPTED", "PREPARING" -> stringResource(R.string.cust_tr_getting_ready)
-        "DISPATCHED", "ARRIVING" -> t?.driverName?.let { stringResource(R.string.cust_tr_driver_on_way, it.substringBefore(' ')) } ?: stringResource(R.string.cust_home_on_the_way)
+        // Ride-hailing header: "Ravi is 6 min away" once the road ETA is known.
+        "DISPATCHED", "ARRIVING" -> t?.driverName?.substringBefore(' ')?.let { name ->
+            val eta = t.etaSeconds
+            when {
+                eta == null -> stringResource(R.string.cust_tr_driver_on_way, name)
+                eta < 60 || (t.routeDistanceMeters ?: Int.MAX_VALUE) < 80 -> stringResource(R.string.cust_tr_driver_arriving_now, name)
+                else -> ((eta + 59) / 60).toInt().let { m -> androidx.compose.ui.res.pluralStringResource(R.plurals.cust_tr_driver_min_away, m, m, name) }
+            }
+        } ?: stringResource(R.string.cust_home_on_the_way)
         "DELIVERED" -> stringResource(R.string.cust_tr_delivered)
         "CANCELLED" -> stringResource(R.string.cust_tr_cancelled)
         else -> stringResource(R.string.cust_tr_failed)

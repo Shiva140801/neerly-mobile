@@ -883,4 +883,17 @@
         <item quantity="one">%d ఖాళీ తీసుకున్నారు</item>
         <item quantity="other">%d ఖాళీలు తీసుకున్నారు</item>
     </plurals>
+    <string name="cust_map_arriving_now">ఇప్పుడే వస్తున్నారు</string>
+    <string name="cust_map_km_left">ఇంకా %1$s కి.మీ</string>
+    <string name="cust_map_km_left_about">ఇంకా సుమారు %1$s కి.మీ</string>
+    <string name="cust_tr_driver_arriving_now">%1$s ఇప్పుడే వస్తున్నారు</string>
+    <string name="cust_map_right_outside">మీ తలుపు బయటే ఉన్నారు</string>
+    <plurals name="cust_map_arriving_in">
+        <item quantity="one">%1$d నిమిషంలో వస్తారు</item>
+        <item quantity="other">%1$d నిమిషాల్లో వస్తారు</item>
+    </plurals>
+    <plurals name="cust_tr_driver_min_away">
+        <item quantity="one">%2$s %1$d నిమిషం దూరంలో ఉన్నారు</item>
+        <item quantity="other">%2$s %1$d నిమిషాల దూరంలో ఉన్నారు</item>
+    </plurals>
 </resources>

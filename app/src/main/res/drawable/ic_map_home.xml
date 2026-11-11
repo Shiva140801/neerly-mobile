@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live-map drop pin: indigo teardrop with a white house. Anchor at the bottom tip. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp" android:height="46dp" android:viewportWidth="36" android:viewportHeight="46">
+    <path android:fillColor="#233580" android:pathData="M18,1C8.6,1 1,8.6 1,18c0,12.5 17,27 17,27s17,-14.5 17,-27C35,8.6 27.4,1 18,1z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M18,9 L27,16.5 L24.5,16.5 L24.5,25 L20.5,25 L20.5,20 L15.5,20 L15.5,25 L11.5,25 L11.5,16.5 L9,16.5 Z"/>
+</vector>

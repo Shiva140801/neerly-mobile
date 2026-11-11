@@ -148,7 +148,14 @@ data class OrderTrackingResponse(
     val dropLat: Double? = null,
     val dropLng: Double? = null,
     /** Earlier orders this driver delivered to this customer. */
-    val deliveriesWithCustomer: Int? = null
+    val deliveriesWithCustomer: Int? = null,
+    /** Live road route while on the road: encoded polyline of the road still to drive. */
+    val routePolyline: String? = null,
+    val routeDistanceMeters: Int? = null,
+    val etaSeconds: Long? = null,
+    val etaAt: String? = null,
+    /** GOOGLE = road route; ESTIMATE = distance/time estimated. */
+    val routeSource: String? = null
 )
 
 /** GET /customer/orders/{id}/timeline — the order page's story (see backend OrderTimeline). */

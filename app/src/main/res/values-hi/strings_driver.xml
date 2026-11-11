@@ -68,7 +68,7 @@
     <string name="drv_open_maps">Google Maps में खोलें</string>
     <string name="drv_telling">बता रहे हैं…</string>
     <string name="drv_at_door">मैं दरवाज़े पर हूँ</string>
-    <string name="drv_km_from_you">आपसे लगभग %1$s किमी (सीधी दूरी)</string>
+    <string name="drv_km_from_you">लगभग %1$s किमी दूर</string>
     <string name="drv_location_to_see">दूरी देखने के लिए लोकेशन चालू करें</string>
     <string name="drv_customer_call">ग्राहक %1$s · दरवाज़ा न मिले तो उन्हें या दुकान को कॉल करें।</string>
     <string name="drv_ask_code_title">%1$s से कोड पूछें</string>
@@ -381,7 +381,7 @@
     <string name="drv_got_part">कुछ मिला · बाकी की जानकारी दें</string>
     <string name="drv_round_next">अगला: %1$s, %2$s</string>
     <string name="drv_round_stop">%1$s किमी · लगभग %2$d मिनट</string>
-    <string name="drv_round_eta_note">समय सिर्फ़ अंदाज़ा है: सीधी दूरी, सामान्य रफ़्तार से।</string>
+    <string name="drv_round_eta_note">समय सिर्फ़ अंदाज़ा है, दुकान की सामान्य रफ़्तार से।</string>
     <string name="drv_short_pays_later">बाद में देंगे</string>
     <string name="drv_short_gave_less">गलती से कम दिए</string>
     <string name="drv_short_disputes">कहते हैं बिल गलत है</string>
@@ -452,4 +452,6 @@
     <string name="drv_signal_net_ok">चालू · काम और अपडेट आ रहे हैं</string>
     <string name="drv_signal_net_off">इंटरनेट नहीं · आपकी मौजूदा डिलीवरी फ़ोन में सेव है</string>
     <string name="drv_signal_calls_work">इंटरनेट के बिना भी फ़ोन कॉल चलती है। हमेशा की तरह कोड माँगें — ऑनलाइन होते ही डिलीवरी भेज दी जाएगी।</string>
+    <string name="drv_route_away">%1$s किमी · %2$d मिनट दूर</string>
+    <string name="drv_route_here">आप दरवाज़े पर हैं</string>
 </resources>
