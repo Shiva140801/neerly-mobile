@@ -42,8 +42,13 @@ class DriverLocationTicker @Inject constructor(
             }
         }
         callback = cb
+        // No distance filter: with one, a driver standing still (at the shop, the gate, in a
+        // jam) got no new fixes, the last one aged past FIX_MAX_AGE_MS and the app stopped
+        // sending location at all — the customer lost the rider and the road route.
+        // The send cadence (10 s moving / 30 s parked) is set by the caller, not here.
         val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, UPDATE_INTERVAL_MS)
-            .setMinUpdateDistanceMeters(MIN_MOVE_METERS)
+            .setMinUpdateDistanceMeters(0f)
+            .setWaitForAccurateLocation(false)
             .build()
         runCatching { fused.requestLocationUpdates(request, cb, Looper.getMainLooper()) }
             .onFailure { Timber.w(it, "Could not start location updates") }
@@ -76,7 +81,6 @@ class DriverLocationTicker @Inject constructor(
 
     companion object {
         const val UPDATE_INTERVAL_MS = 5_000L
-        const val MIN_MOVE_METERS = 5f
         const val FIX_MAX_AGE_MS = 30_000L
         const val PARKED_SPEED_MPS = 0.42f // ~1.5 km/h
 
