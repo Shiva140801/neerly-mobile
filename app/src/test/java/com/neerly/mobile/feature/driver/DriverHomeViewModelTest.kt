@@ -13,6 +13,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -106,6 +107,24 @@ class DriverHomeViewModelTest {
         assertEquals(JobGone("NEE-26115-0001", loaded = true), vm.state.value.jobGone)
         vm.dismissJobGone()
         assertNull(vm.state.value.jobGone)
+    }
+
+    @Test
+    fun idleOnDuty_jobWatchPicksUpADispatchedJob() = runTest(dispatcher) {
+        coEvery { repo.currentShift() } returns activeShift()
+        coEvery { repo.assignments() } returnsMany listOf(emptyList(), emptyList(), listOf(assignment("DISPATCHED")))
+        val vm = vm()
+        advanceUntilIdle()           // init refresh: nothing assigned
+        vm.setVisible(true)          // refresh again + start the watch (loops run forever: step, don't idle)
+        runCurrent()
+        assertNull(vm.state.value.activeAssignment)
+
+        advanceTimeBy(DriverHomeViewModel.JOB_WATCH_MS + 1)
+        runCurrent()
+
+        assertNotNull(vm.state.value.activeAssignment)
+        vm.setVisible(false)
+        runCurrent()
     }
 
     @Test
@@ -260,9 +279,11 @@ class DriverHomeViewModelTest {
         coEvery { repo.currentShift() } returns activeShift()
         coEvery { repo.assignments() } returns emptyList()
         coEvery { platform.shiftState() } returns DriverShiftState("shift-1", state = "ON_BREAK")
-        val vm = vm(); vm.setVisible(true); advanceUntilIdle()
+        // The on-duty job watch keeps running while visible, so step the clock instead of idling.
+        val vm = vm(); advanceUntilIdle(); vm.setVisible(true); runCurrent()
         assertTrue(vm.state.value.onBreak)
         coVerify(exactly = 0) { repo.pendingOffer() }
+        vm.setVisible(false); runCurrent()
     }
 
     @Test

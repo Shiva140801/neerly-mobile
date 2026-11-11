@@ -428,11 +428,13 @@ class DriverHomeViewModel @Inject constructor(
     // ---- Task offers (D03 / D20) -------------------------------------------------------
 
     /**
-     * While a drop is active the offer poll is off, so nothing re-read the job list: a
-     * cancel or reassignment never reached this phone (push isn't guaranteed). Re-read it.
+     * Re-read the driver's day while on duty. Only offers were polled, so a job the shop
+     * assigned directly, a cancel or reassignment of the active drop, and the shop's cash
+     * count ("cash with you") never reached this phone without a push. Seen in the
+     * 3-phone test: a dispatched order never appeared and ₹305 stayed after the count.
      */
     private fun syncJobWatch() {
-        val shouldWatch = visible && _state.value.isOnDuty && _state.value.activeAssignment != null
+        val shouldWatch = visible && _state.value.isOnDuty
         if (!shouldWatch) { jobWatch?.cancel(); jobWatch = null; return }
         if (jobWatch?.isActive == true) return
         jobWatch = viewModelScope.launch {
@@ -538,7 +540,7 @@ class DriverHomeViewModel @Inject constructor(
 
     companion object {
         const val OFFER_POLL_MS = 5_000L
-        /** How often an active drop re-checks it still exists (cancel / reassignment). */
+        /** How often the on-duty screen re-reads jobs, cash and the active drop. */
         const val JOB_WATCH_MS = 15_000L
         /** The server issues 6-digit delivery codes (the boards draw 4; the server is the source of truth). */
         const val CODE_LENGTH = 6
