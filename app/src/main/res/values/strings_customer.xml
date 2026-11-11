@@ -926,4 +926,6 @@
     </plurals>
     <string name="cust_rv_delivered_at">Delivered %1$s</string>
     <string name="cust_rv_how_was">How was %1$s today?</string>
+    <string name="cust_home_night">Hello.</string>
+    <string name="cust_home_night_name">Hello, %1$s.</string>
 </resources>

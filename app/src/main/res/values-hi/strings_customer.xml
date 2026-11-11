@@ -926,4 +926,6 @@
     </plurals>
     <string name="cust_rv_delivered_at">%1$s को डिलीवर हुआ</string>
     <string name="cust_rv_how_was">आज %1$s कैसे रहे?</string>
+    <string name="cust_home_night">नमस्ते.</string>
+    <string name="cust_home_night_name">नमस्ते, %1$s.</string>
 </resources>

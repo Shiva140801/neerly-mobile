@@ -98,10 +98,11 @@ fun CustomerHomeScreen(
 
     val hour = java.time.LocalTime.now(java.time.ZoneId.of("Asia/Kolkata")).hour
     val first = state.name?.substringBefore(' ')
-    val greeting = when {
-        hour < 12 -> if (first != null) stringResource(R.string.cust_home_morning_name, first) else stringResource(R.string.cust_home_morning)
-        hour < 17 -> if (first != null) stringResource(R.string.cust_home_afternoon_name, first) else stringResource(R.string.cust_home_afternoon)
-        else -> if (first != null) stringResource(R.string.cust_home_evening_name, first) else stringResource(R.string.cust_home_evening)
+    val greeting = when (com.neerly.mobile.core.util.dayPart(hour)) {
+        com.neerly.mobile.core.util.DayPart.MORNING -> if (first != null) stringResource(R.string.cust_home_morning_name, first) else stringResource(R.string.cust_home_morning)
+        com.neerly.mobile.core.util.DayPart.AFTERNOON -> if (first != null) stringResource(R.string.cust_home_afternoon_name, first) else stringResource(R.string.cust_home_afternoon)
+        com.neerly.mobile.core.util.DayPart.EVENING -> if (first != null) stringResource(R.string.cust_home_evening_name, first) else stringResource(R.string.cust_home_evening)
+        com.neerly.mobile.core.util.DayPart.NIGHT -> if (first != null) stringResource(R.string.cust_home_night_name, first) else stringResource(R.string.cust_home_night)
     }
     val addressLine = state.primaryAddress?.let { "${com.neerly.mobile.feature.address.addressLabel(it.label)} · ${it.street}" }
         ?: stringResource(R.string.cust_home_set_address)
