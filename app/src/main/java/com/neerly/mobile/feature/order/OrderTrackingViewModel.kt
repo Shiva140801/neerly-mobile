@@ -35,7 +35,8 @@ class OrderTrackingViewModel @Inject constructor(
     private val connectivity: ConnectivityObserver,
     private val orderStore: OrderLocalStore,
     savedState: SavedStateHandle,
-    private val strings: com.neerly.mobile.core.util.Strings
+    private val strings: com.neerly.mobile.core.util.Strings,
+    private val cart: com.neerly.mobile.data.cart.CartStore
 ) : ViewModel() {
 
     val isOnline: StateFlow<Boolean> = connectivity.isOnline
@@ -117,7 +118,10 @@ class OrderTrackingViewModel @Inject constructor(
         val tracking = if (order.status !in TERMINAL) {
             runCatching { repo.orderTracking(orderId) }.getOrNull()
         } else null
+        // Ended orders show their story (placed → cancelled / not delivered → money back).
+        val timeline = if (order.status in TERMINAL) runCatching { repo.orderTimeline(orderId) }.getOrNull() else null
         updateFrom(order, tracking)
+        if (timeline != null) _state.value = _state.value.copy(timeline = timeline)
     }
 
     private fun updateFrom(o: OrderResponse, t: OrderTrackingResponse?) {
@@ -148,6 +152,20 @@ class OrderTrackingViewModel @Inject constructor(
     private fun fixInstant(t: OrderTrackingResponse): Instant? =
         t.driverLocationAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
 
+    /** "Order again" on an ended order: the same lines back in the cart. */
+    fun reorder(): Boolean {
+        val o = _state.value.order ?: return false
+        val vendorId = o.vendorId ?: return false
+        if (o.items.isEmpty()) return false
+        val shop = o.vendorName ?: strings.get(R.string.cust_your_shop)
+        o.items.forEachIndexed { i, it ->
+            val item = com.neerly.mobile.data.cart.CartItem(productId = it.productId, productName = it.productName,
+                unitPrice = it.unitPrice, quantity = it.quantity, keepContainer = it.containerMode != "TRANSFER_AND_RETURN")
+            if (i == 0) cart.replaceWithNewVendor(vendorId, shop, item) else cart.addItem(vendorId, shop, item)
+        }
+        return true
+    }
+
     companion object {
         val TERMINAL = setOf("DELIVERED", "CANCELLED", "FAILED")
 
@@ -177,5 +195,6 @@ data class OrderTrackingUiState(
     val deliveryCode: String? = null,
     val codeRequesting: Boolean = false,
     val codeError: String? = null,
-    val reviewed: Boolean = false
+    val reviewed: Boolean = false,
+    val timeline: com.neerly.mobile.data.dto.OrderTimelineResponse? = null
 )

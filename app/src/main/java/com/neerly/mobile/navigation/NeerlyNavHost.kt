@@ -555,7 +555,11 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
                 onCancel = { id -> nav.navigate(Routes.cancelOrder(id)) },
                 onRedeliver = { id, mode -> nav.navigate(Routes.redeliver(id, mode)) },
                 onOpenOrder = { id -> nav.navigate(Routes.orderTracking(id)) },
-                onOtherShops = { id -> nav.navigate(Routes.orderOtherShops(id)) }
+                onOtherShops = { id -> nav.navigate(Routes.orderOtherShops(id)) },
+                onOrderAgain = { nav.navigate(Routes.Cart) },
+                onWallet = { nav.switchTab(CustomerTab.Wallet) },
+                onRefunds = { nav.navigate(Routes.Refunds) },
+                onInvoice = { id -> nav.navigate(Routes.invoice(id)) }
             )
         }
         composable(Routes.OrderOtherShops) {
@@ -658,7 +662,10 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
             com.neerly.mobile.feature.order.CancelOrderScreen(
                 onBack = { nav.popBackStack() },
                 onRefunds = { nav.navigate(Routes.Refunds) { popUpTo(Routes.CustomerHome) } },
-                onRefundSetting = { nav.navigate(Routes.RefundSetting) })
+                onRefundSetting = { nav.navigate(Routes.RefundSetting) },
+                onOrderAgain = { nav.navigate(Routes.Cart) { popUpTo(Routes.CustomerHome) } },
+                onWallet = { nav.switchTab(CustomerTab.Wallet) },
+                onOrders = { nav.switchTab(CustomerTab.Orders) })
         }
         composable(Routes.Refunds) {
             com.neerly.mobile.feature.account.RefundsScreen(

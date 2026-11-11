@@ -3,6 +3,14 @@ package com.neerly.mobile.feature.order
 import com.neerly.mobile.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.*
@@ -38,6 +46,9 @@ data class CancelUiState(
     val me: UserSummary? = null,
     val cancelling: Boolean = false,
     val cancelled: Boolean = false,
+    /** When the cancel went through and the reason the customer picked — shown on the done page. */
+    val cancelledAt: java.time.Instant? = null,
+    val reason: String? = null,
     val error: String? = null
 )
 
@@ -45,7 +56,8 @@ data class CancelUiState(
 class CancelOrderViewModel @Inject constructor(
     private val api: NeerlyApi,
     saved: SavedStateHandle,
-    private val strings: com.neerly.mobile.core.util.Strings
+    private val strings: com.neerly.mobile.core.util.Strings,
+    private val cart: com.neerly.mobile.data.cart.CartStore
 ) : ViewModel() {
     private val orderId: String = checkNotNull(saved["orderId"])
     private val _state = MutableStateFlow(CancelUiState())
@@ -66,10 +78,27 @@ class CancelOrderViewModel @Inject constructor(
         _state.value = _state.value.copy(cancelling = true, error = null)
         viewModelScope.launch {
             runCatching { api.cancelOrder(orderId, CancelOrderRequest(reason)) }
-                .onSuccess { _state.value = _state.value.copy(cancelling = false, cancelled = true, order = it) }
+                // The cancel response leaves out the shop's name; keep the one we already had.
+                .onSuccess { _state.value = _state.value.copy(cancelling = false, cancelled = true,
+                    order = it.copy(vendorName = it.vendorName ?: _state.value.order?.vendorName),
+                    cancelledAt = java.time.Instant.now(), reason = reason) }
                 .onFailure { _state.value = _state.value.copy(cancelling = false,
                     error = it.userMessage("cancel", strings.get(R.string.cust_cx_failed))) }
         }
+    }
+
+    /** "Order again" on the done page: the same lines back in the cart. */
+    fun reorder(): Boolean {
+        val o = _state.value.order ?: return false
+        val vendorId = o.vendorId ?: return false
+        if (o.items.isEmpty()) return false
+        o.items.forEachIndexed { i, it ->
+            val item = com.neerly.mobile.data.cart.CartItem(productId = it.productId, productName = it.productName,
+                unitPrice = it.unitPrice, quantity = it.quantity, keepContainer = it.containerMode != "TRANSFER_AND_RETURN")
+            val shop = o.vendorName ?: strings.get(R.string.cust_your_shop)
+            if (i == 0) cart.replaceWithNewVendor(vendorId, shop, item) else cart.addItem(vendorId, shop, item)
+        }
+        return true
     }
 }
 
@@ -83,6 +112,7 @@ private val REASONS = listOf(R.string.cust_cx_r_late, R.string.cust_cx_r_mistake
  */
 @Composable
 fun CancelOrderScreen(onBack: () -> Unit, onRefunds: () -> Unit, onRefundSetting: () -> Unit,
+                      onOrderAgain: () -> Unit = {}, onWallet: () -> Unit = {}, onOrders: () -> Unit = onBack,
                       vm: CancelOrderViewModel = hiltViewModel()) {
     val s by vm.state.collectAsState()
     val cfg = LocalAppConfig.current
@@ -99,6 +129,11 @@ fun CancelOrderScreen(onBack: () -> Unit, onRefunds: () -> Unit, onRefundSetting
         else -> stringResource(R.string.cust_cx_dest_upi, cfg.refundDaysMin, cfg.refundDaysMax)
     }
 
+    if (s.cancelled && o != null && q != null) {
+        CancelledPage(s, o, q, prepaid, toWallet || o.paymentMethod == "WALLET" || o.refundMode == "WALLET", destination,
+            onBack = onOrders, onOrderAgain = { if (vm.reorder()) onOrderAgain() }, onWallet = onWallet, onRefunds = onRefunds)
+        return
+    }
     BoondhPage(
         title = when { s.cancelled -> stringResource(R.string.cust_cx_title_done); q?.late == true -> stringResource(R.string.cust_cx_title_late); else -> stringResource(R.string.cust_cx_title) },
         onBack = onBack, backLabel = stringResource(R.string.cust_cx_back_order),
@@ -201,5 +236,110 @@ fun CancelOrderScreen(onBack: () -> Unit, onRefunds: () -> Unit, onRefundSetting
         }
         if (q.late) item { Notice(stringResource(R.string.cust_cx_late_tip), Tone.Warn) }
         s.error?.let { e -> item { Notice(e, Tone.Bad) } }
+    }
+}
+
+/**
+ * After a cancel (user's design, Image "Order cancelled."): ✕ badge with the time, serif
+ * headline, why there was / wasn't a fee, a money card, the receipt with dotted leaders and
+ * the customer's reason, then Order again + the right money link + Back to orders.
+ */
+@Composable
+private fun CancelledPage(
+    s: CancelUiState, o: OrderResponse, q: CancelQuote, prepaid: Boolean, toWallet: Boolean, destination: String,
+    onBack: () -> Unit, onOrderAgain: () -> Unit, onWallet: () -> Unit, onRefunds: () -> Unit
+) {
+    val shop = o.vendorName ?: stringResource(R.string.cust_the_shop)
+    val time = s.cancelledAt?.atZone(java.time.ZoneId.of("Asia/Kolkata"))
+        ?.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", com.neerly.mobile.core.util.AppLocale.locale)).orEmpty()
+    val refund = q.refund
+    val moneyBack = prepaid && refund.signum() > 0
+    androidx.compose.material3.Scaffold(containerColor = NeerlyColors.Canvas, bottomBar = {
+        Column(Modifier.fillMaxWidth().background(NeerlyColors.Canvas).navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            PrimaryButton(stringResource(R.string.cust_cxd_order_again), onOrderAgain)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (moneyBack) SecondaryButton(if (toWallet) stringResource(R.string.cust_cxd_see_wallet) else stringResource(R.string.cust_cx_see_refunds),
+                    if (toWallet) onWallet else onRefunds, modifier = Modifier.weight(1f), color = NeerlyColors.Ink900)
+                SecondaryButton(stringResource(R.string.cust_cx_back_orders), onBack, modifier = Modifier.weight(1f), color = NeerlyColors.Ink900)
+            }
+        }
+    }) { pad ->
+        Column(Modifier.fillMaxSize().padding(pad).verticalScroll(androidx.compose.foundation.rememberScrollState())
+            .padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            androidx.compose.material3.IconButton(onClick = onBack, modifier = Modifier.padding(top = 8.dp).size(48.dp)) {
+                Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.core_back), tint = NeerlyColors.Ink900, modifier = Modifier.size(30.dp))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(40.dp).background(NeerlyColors.Ink100, androidx.compose.foundation.shape.CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Icon(androidx.compose.material.icons.Icons.Outlined.Close, null, tint = NeerlyColors.Ink900, modifier = Modifier.size(20.dp))
+                }
+                SectionLabel(if (time.isBlank()) stringResource(R.string.cust_cxd_cancelled) else stringResource(R.string.cust_cxd_cancelled_at, time))
+            }
+            PageTitle(stringResource(R.string.cust_cxd_title), size = 34)
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                if (q.late && q.fee.signum() > 0) {
+                    append(stringResource(R.string.cust_cxd_body_late, o.driverName?.substringBefore(' ') ?: stringResource(R.string.cust_cxd_the_driver), q.fee.rupees()))
+                } else {
+                    val body = stringResource(R.string.cust_cxd_body_free, shop)
+                    val bold = stringResource(R.string.cust_cxd_no_fee)
+                    val at = body.indexOf(bold)
+                    if (at < 0) append(body) else {
+                        append(body.substring(0, at))
+                        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)); append(bold); pop()
+                        append(body.substring(at + bold.length))
+                    }
+                }
+            }, fontSize = 16.sp, lineHeight = 23.sp, color = NeerlyColors.Ink600)
+            // Money card: green when it's already back (wallet), soft when on its way, neutral for cash.
+            Row(Modifier.fillMaxWidth().background(if (moneyBack) NeerlyColors.OkSoft else NeerlyColors.Ink100, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(28.dp).background(if (moneyBack) NeerlyColors.Ok else NeerlyColors.Ink500, androidx.compose.foundation.shape.CircleShape),
+                    contentAlignment = Alignment.Center) {
+                    Icon(androidx.compose.material.icons.Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(when { !moneyBack -> stringResource(R.string.cust_cxd_nothing_to_pay)
+                                toWallet -> stringResource(R.string.cust_cxd_back_in_wallet, refund.rupees())
+                                else -> stringResource(R.string.cust_cxd_on_its_way, refund.rupees()) },
+                        fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                    Text(when { !moneyBack -> stringResource(R.string.cust_cxd_cash_note)
+                                toWallet -> stringResource(R.string.cust_cxd_wallet_note)
+                                else -> destination },
+                        fontSize = 15.sp, lineHeight = 20.sp, color = NeerlyColors.Ink700)
+                }
+            }
+            // Receipt.
+            Column(Modifier.fillMaxWidth().background(NeerlyColors.Paper, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .border(1.dp, NeerlyColors.Ink200, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionLabel(stringResource(R.string.cust_cxd_order_no, o.orderNumber))
+                LeaderRow(if (prepaid) stringResource(R.string.cust_cxd_you_paid) else stringResource(R.string.cust_cxd_order_total), o.totalAmount.rupees())
+                LeaderRow(if (q.late) stringResource(R.string.cust_cx_trip_fee) else stringResource(R.string.cust_cxd_fee),
+                    if (q.fee.signum() > 0) stringResource(R.string.cust_minus_amount, q.fee.rupees()) else stringResource(R.string.cust_cx_zero))
+                HorizontalDivider(color = NeerlyColors.Ink200, modifier = Modifier.padding(vertical = 4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (prepaid) stringResource(R.string.cust_cx_back_to_you) else stringResource(R.string.cust_cxd_to_pay),
+                        Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                    Text(if (prepaid) refund.rupees() else stringResource(R.string.cust_cx_zero), fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                        fontSize = 26.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                }
+                s.reason?.let { Text(stringResource(R.string.cust_cxd_your_reason, it), fontSize = 15.sp, color = NeerlyColors.Ink600) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LeaderRow(label: String, value: String) {
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(label, fontSize = 16.sp, color = NeerlyColors.Ink900)
+        androidx.compose.foundation.Canvas(Modifier.weight(1f).height(10.dp).padding(horizontal = 8.dp)) {
+            drawLine(NeerlyColors.Ink300, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height),
+                strokeWidth = 2f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(2f, 5f)))
+        }
+        Text(value, fontSize = 16.sp, color = NeerlyColors.Ink900)
     }
 }

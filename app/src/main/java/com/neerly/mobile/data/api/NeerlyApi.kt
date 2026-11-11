@@ -230,6 +230,9 @@ interface NeerlyApi {
     @GET("api/v1/customer/orders/{id}/tracking")
     suspend fun orderTracking(@Path("id") id: String): OrderTrackingResponse
 
+    @GET("api/v1/customer/orders/{id}/timeline")
+    suspend fun orderTimeline(@Path("id") id: String): com.neerly.mobile.data.dto.OrderTimelineResponse
+
     @POST("api/v1/customer/orders/{id}/cancel")
     suspend fun cancelOrder(@Path("id") id: String, @Body body: CancelOrderRequest): OrderResponse
 

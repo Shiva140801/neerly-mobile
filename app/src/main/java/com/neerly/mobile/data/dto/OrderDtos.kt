@@ -150,3 +150,33 @@ data class OrderTrackingResponse(
     /** Earlier orders this driver delivered to this customer. */
     val deliveriesWithCustomer: Int? = null
 )
+
+/** GET /customer/orders/{id}/timeline — the order page's story (see backend OrderTimeline). */
+data class OrderTimelineResponse(
+    val orderId: String,
+    val orderNumber: String,
+    val status: String,
+    val shopName: String? = null,
+    val driverName: String? = null,
+    /** CUSTOMER | SHOP | BOONDH | SYSTEM when cancelled. */
+    val cancelledBy: String? = null,
+    val entries: List<TimelineEntryDto> = emptyList()
+)
+
+data class TimelineEntryDto(
+    val at: String,
+    val kind: String,
+    val actor: String,
+    val shopName: String? = null,
+    val driverName: String? = null,
+    val reason: String? = null,
+    val note: String? = null,
+    val photoKey: String? = null,
+    val beforeDispatch: Boolean? = null,
+    val amount: java.math.BigDecimal? = null,
+    val refundMode: String? = null,
+    val refundState: String? = null,
+    val emptiesCollected: Int? = null,
+    val redeliveryOrderNumber: String? = null,
+    val redeliveryOrderId: String? = null
+)

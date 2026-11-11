@@ -45,6 +45,11 @@ fun OrderTrackingScreen(
     onOpenOrder: (String) -> Unit = {},
     /** Board NoVendor: no shop took it — same order, other shops. */
     onOtherShops: (orderId: String) -> Unit = {},
+    onOrderAgain: () -> Unit = {},
+    onWallet: () -> Unit = {},
+    onRefunds: () -> Unit = {},
+    onInvoice: (String) -> Unit = {},
+    onPhoto: (String) -> Unit = {},
     vm: OrderTrackingViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
@@ -62,6 +67,24 @@ fun OrderTrackingScreen(
         "DELIVERED" -> stringResource(R.string.cust_tr_delivered)
         "CANCELLED" -> stringResource(R.string.cust_tr_cancelled)
         else -> stringResource(R.string.cust_tr_failed)
+    }
+    // User designs: waiting for the shop to accept, and the ended-order page. A failed drop
+    // still waiting for the customer's choice keeps the DeliveryFailed card below.
+    if (order != null && online) {
+        val awaitingChoice = order.status == "FAILED" && order.failedDelivery?.state in setOf("AWAITING", "DISPUTED")
+        if (order.status in setOf("PLACED", "VENDOR_ASSIGNED")) {
+            WaitingForShop(order, state.deliveryCode, t?.shopPhone, onBack, onCancel = { onCancel(order.id) }, onHelp = { onFileComplaint(order.id) })
+            return
+        }
+        // No shop took it (failed before any driver) keeps the existing "See other shops" state.
+        val noShop = order.status == "FAILED" && order.driverId == null
+        if (order.status in OrderTrackingViewModel.TERMINAL && !awaitingChoice && !noShop) {
+            EndedOrderPage(order, state.timeline, state.reviewed, onBack,
+                onOrderAgain = { if (vm.reorder()) onOrderAgain() }, onWallet = onWallet, onRefunds = onRefunds,
+                onHelp = { onFileComplaint(order.id) }, onIWasHome = { onFileComplaint(order.id) },
+                onRate = { onRateOrder(order.id, order.orderNumber) }, onInvoice = { onInvoice(order.id) }, onPhoto = onPhoto)
+            return
+        }
     }
     Column(Modifier.fillMaxSize().background(NeerlyColors.Canvas)) {
         if (!online) OfflineBanner(onRetry = vm::refresh)
