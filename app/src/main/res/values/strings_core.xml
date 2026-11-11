@@ -133,4 +133,7 @@
     <string name="core_role_back">Go back</string>
     <string name="core_role_cancel">Not now — go back</string>
     <string name="core_session_expired">Please sign in again — your session ended.</string>
+    <string name="core_photo_viewer_desc">Photo from the driver</string>
+    <string name="core_photo_viewer_failed">Couldn\'t load the photo.</string>
+    <string name="core_photo_viewer_close">Close photo</string>
 </resources>

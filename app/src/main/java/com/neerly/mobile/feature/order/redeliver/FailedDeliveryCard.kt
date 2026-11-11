@@ -2,6 +2,9 @@ package com.neerly.mobile.feature.order.redeliver
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
@@ -121,8 +124,18 @@ fun FailedDeliveryCard(
             Text(stringResource(R.string.cust_fd_title, driver), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900)
             val said = view.note ?: reasonLabel(view.reason)
             Text("“$said”", fontSize = 15.sp, fontStyle = FontStyle.Italic, color = NeerlyColors.Ink700)
-            Text(listOfNotNull(clock(view.failedAt), view.photoKey?.let { stringResource(R.string.cust_fd_photo_attached) }).joinToString(" · "),
-                fontSize = 13.sp, color = NeerlyColors.Ink600)
+            var showPhoto by remember { mutableStateOf(false) }
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                clock(view.failedAt)?.let { Text(it, fontSize = 13.sp, color = NeerlyColors.Ink600) }
+                // "photo of the gate attached" opens the photo (it used to be plain text).
+                view.photoKey?.let { key ->
+                    Text(" · ", fontSize = 13.sp, color = NeerlyColors.Ink600)
+                    Text(stringResource(R.string.cust_fd_photo_attached), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        color = NeerlyColors.CustomerPrimary,
+                        modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { showPhoto = true }.padding(vertical = 8.dp))
+                    if (showPhoto) com.neerly.mobile.core.design.MediaPhotoViewer(key) { showPhoto = false }
+                }
+            }
         }
         when {
             closed != null || view.state == "CLOSED" -> {

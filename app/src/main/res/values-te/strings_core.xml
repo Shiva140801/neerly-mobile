@@ -131,4 +131,7 @@
     <string name="core_role_back">వెనక్కి</string>
     <string name="core_role_cancel">ఇప్పుడు కాదు — వెనక్కి</string>
     <string name="core_session_expired">దయచేసి మళ్లీ సైన్ ఇన్ అవ్వండి — మీ సెషన్ ముగిసింది.</string>
+    <string name="core_photo_viewer_desc">డ్రైవర్ పంపిన ఫోటో</string>
+    <string name="core_photo_viewer_failed">ఫోటో లోడ్ కాలేదు.</string>
+    <string name="core_photo_viewer_close">ఫోటో మూసివేయి</string>
 </resources>

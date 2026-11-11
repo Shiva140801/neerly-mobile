@@ -131,4 +131,7 @@
     <string name="core_role_back">वापस</string>
     <string name="core_role_cancel">अभी नहीं — वापस</string>
     <string name="core_session_expired">कृपया फिर से साइन इन करें — आपका सेशन खत्म हो गया।</string>
+    <string name="core_photo_viewer_desc">ड्राइवर की फ़ोटो</string>
+    <string name="core_photo_viewer_failed">फ़ोटो लोड नहीं हुई।</string>
+    <string name="core_photo_viewer_close">फ़ोटो बंद करें</string>
 </resources>
