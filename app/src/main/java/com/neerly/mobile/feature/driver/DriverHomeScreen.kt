@@ -799,15 +799,27 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
         item { CodeBoxes(code, DriverHomeViewModel.CODE_LENGTH) }
         item {
             val shopCall = LocalContext.current
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.drv_type_as_read), fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink600, modifier = Modifier.weight(1f))
-                TextButton(onClick = { job.shopPhone?.let { n -> runCatching { shopCall.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL,
-                    android.net.Uri.parse("tel:$n")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } } },
-                    enabled = job.shopPhone != null, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.drv_code_issue), fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary) }
-                if (job.emptiesExpected > 0) TextButton(onClick = { if (empties >= job.emptiesExpected) empties = job.emptiesExpected - 1 },
-                    modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.drv_empties_short_link), fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary) }
+            // The three door actions sit together under the code boxes so none is hidden behind the
+            // sticky finish bar on a short phone (board DArrived + "Nobody at the door?").
+            val linkPad = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+            Column(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.drv_type_as_read), fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold,
+                    color = NeerlyColors.Ink600, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                // Wraps rather than clips when Telugu runs long; English keeps all three on one line.
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = { job.shopPhone?.let { n -> runCatching { shopCall.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL,
+                        android.net.Uri.parse("tel:$n")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } } },
+                        enabled = job.shopPhone != null, contentPadding = linkPad, modifier = Modifier.heightIn(min = 44.dp)) {
+                        Text(stringResource(R.string.drv_code_issue), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary) }
+                    if (job.emptiesExpected > 0) TextButton(onClick = { if (empties >= job.emptiesExpected) empties = job.emptiesExpected - 1 },
+                        contentPadding = linkPad, modifier = Modifier.heightIn(min = 44.dp)) {
+                        Text(stringResource(R.string.drv_empties_short_link), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary) }
+                    // "Nobody home" is a claim about the door — only from the door (server checks too).
+                    TextButton(onClick = vm::openNotHome, enabled = !geo.blocked, contentPadding = linkPad, modifier = Modifier.heightIn(min = 44.dp)) {
+                        Text(stringResource(R.string.drv_nobody_door), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary,
+                            maxLines = 1) }
+                }
             }
         }
         item {
@@ -859,11 +871,6 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
         item {
             CodeKeypad(onDigit = { d -> if (code.length < DriverHomeViewModel.CODE_LENGTH) code += d },
                 onClear = { code = "" }, onBack = { code = code.dropLast(1) })
-        }
-        // "Nobody home" is a claim about the door — only from the door (server checks too).
-        item {
-            TextButton(onClick = vm::openNotHome, enabled = !geo.blocked, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.drv_nobody_door), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
         }
         if (isCash) {
             item { SectionLabel(stringResource(R.string.drv_collect_cash, due.rupees())) }
