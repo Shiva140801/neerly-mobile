@@ -239,7 +239,9 @@ private fun AlternativeCard(a: AlternativeShopDto, originalShop: String?, first:
             }.joinToString(" + ")
             val extras = listOfNotNull(
                 stringResource(R.string.cust_home_eta, a.etaMinutesMin, a.etaMinutesMax),
-                lines + (a.deliveryFee.takeIf { it.signum() > 0 }?.let { " " + stringResource(R.string.cust_nv_plus_delivery, it.asRupees()) } ?: ""),
+                // Deposit too, or the total on the right doesn't add up (₹160 + ₹25 next to ₹785).
+                lines + (a.deliveryFee.takeIf { it.signum() > 0 }?.let { " " + stringResource(R.string.cust_nv_plus_delivery, it.asRupees()) } ?: "") +
+                    (a.depositTotal.takeIf { it.signum() > 0 }?.let { " " + stringResource(R.string.cust_cart_plus_deposit, it.asRupees()) } ?: ""),
                 *a.missing.map { stringResource(R.string.cust_nv_missing, it) }.toTypedArray(),
                 if (a.promoDropped && originalShop != null) stringResource(R.string.cust_nv_promo_dropped, originalShop) else null,
                 if (sending) stringResource(R.string.cust_nv_sending) else if (!first) stringResource(R.string.cust_nv_tap_to_ask) else null
