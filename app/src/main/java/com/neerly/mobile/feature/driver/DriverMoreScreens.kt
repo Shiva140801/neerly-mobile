@@ -1,5 +1,6 @@
 package com.neerly.mobile.feature.driver
 
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.neerly.mobile.R
@@ -131,6 +132,7 @@ fun DriverMeContent(
     onSos: () -> Unit,
     onSwitchRole: (() -> Unit)?,
     onLogout: () -> Unit,
+    onPastDrops: () -> Unit = {},
     vm: DriverMeViewModel = hiltViewModel()
 ) {
     val s by vm.state.collectAsState()
@@ -156,6 +158,8 @@ fun DriverMeContent(
                 InfoRow(stringResource(R.string.drv_papers), when (me?.verification) { "VERIFIED" -> stringResource(R.string.drv_papers_all_verified); "IN_REVIEW" -> stringResource(R.string.drv_papers_being_checked); else -> stringResource(R.string.drv_papers_missing) }, onClick = onDocuments)
                 HorizontalDivider(color = NeerlyColors.Ink200)
                 InfoRow(stringResource(R.string.drv_jar_pickups), stringResource(R.string.drv_empties_from_homes), onClick = onPickups)
+                HorizontalDivider(color = NeerlyColors.Ink200)
+                InfoRow(stringResource(R.string.drv_past_drops), stringResource(R.string.drv_past_drops_see_all), onClick = onPastDrops)
             }
         }
         item {
@@ -320,7 +324,7 @@ fun DriverDocumentsScreen(onBack: () -> Unit, vm: DriverDocumentsViewModel = hil
 // ---- D12 money: the week ----------------------------------------------------------------
 
 @Composable
-fun DriverWeekContent(vm: DriverWeekViewModel = hiltViewModel()) {
+fun DriverWeekContent(onDay: (String) -> Unit = {}, vm: DriverWeekViewModel = hiltViewModel()) {
     val s by vm.state.collectAsState()
     val w = s.week
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -345,7 +349,7 @@ fun DriverWeekContent(vm: DriverWeekViewModel = hiltViewModel()) {
                     Text(if (w.payoutStatus == "NOT_PAID_YET") (w.payoutUpi?.let { stringResource(R.string.drv_not_paid_to, it) } ?: stringResource(R.string.drv_not_paid_add_upi))
                          else stringResource(R.string.drv_paid), fontSize = 14.sp, color = Boondh.MutedOnNavy)
                 }
-                WeekBars(w.days)
+                WeekBars(w.days, onDay)
             }
         }
     }
@@ -353,12 +357,15 @@ fun DriverWeekContent(vm: DriverWeekViewModel = hiltViewModel()) {
 
 /** One bar per day, scaled to the best day; amounts written out (the chart is decoration). */
 @Composable
-private fun WeekBars(days: List<WeekDay>) {
+private fun WeekBars(days: List<WeekDay>, onDay: (String) -> Unit) {
     val max = days.maxOfOrNull { it.earned }?.takeIf { it.signum() > 0 } ?: BigDecimal.ONE
     BoondhCard {
         days.forEach { d ->
             val frac = (d.earned.toFloat() / max.toFloat()).coerceIn(0f, 1f)
-            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).semantics(mergeDescendants = true) {},
+            // A day with drops opens "Past drops" on that day.
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .let { if (d.drops > 0 || d.failedTrips > 0) it.clickable(role = androidx.compose.ui.semantics.Role.Button) { onDay(d.date) } else it }
+                    .semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(shortDay(d.date).substringBefore(' '), Modifier.width(40.dp), fontSize = 14.sp, color = NeerlyColors.Ink700)
                 Box(Modifier.weight(1f).height(14.dp).background(NeerlyColors.Ink100, RoundedCornerShape(7.dp))) {

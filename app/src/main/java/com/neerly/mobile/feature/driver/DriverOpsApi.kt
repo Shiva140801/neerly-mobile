@@ -85,11 +85,17 @@ interface DriverOpsApi {
     /** Road distance and time from the phone to this drop (shares the customer map's route). */
     @GET("api/v1/driver/orders/{id}/route")
     suspend fun route(@Path("id") orderId: String, @retrofit2.http.Query("lat") lat: Double,
-                      @retrofit2.http.Query("lng") lng: Double): DriverRoute
+                      @retrofit2.http.Query("lng") lng: Double,
+                      /** DROP = to the door; SHOP = to the shop (pickup, or taking jars back). */
+                      @retrofit2.http.Query("leg") leg: String = "DROP"): DriverRoute
 }
 
-/** GOOGLE = road route; ESTIMATE = no route available (distance estimated). */
-data class DriverRoute(val distanceMeters: Int, val etaSeconds: Long, val source: String, val routePolyline: String? = null)
+/**
+ * GOOGLE = road route; ESTIMATE = no route available (distance estimated).
+ * [routePolyline] is the road still to ride (encoded); [toLat]/[toLng] is where the leg ends.
+ */
+data class DriverRoute(val distanceMeters: Int, val etaSeconds: Long, val source: String, val routePolyline: String? = null,
+                       val toLat: Double? = null, val toLng: Double? = null)
 
 @Module
 @InstallIn(SingletonComponent::class)

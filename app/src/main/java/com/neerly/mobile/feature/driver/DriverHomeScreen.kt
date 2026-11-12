@@ -8,6 +8,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -60,6 +61,9 @@ fun DriverHomeScreen(
     onVehicle: () -> Unit = {},
     onDocuments: () -> Unit = {},
     onPickups: () -> Unit = {},
+    /** "Past drops", optionally opened on one day (yyyy-MM-dd). */
+    onPastDrops: (String?) -> Unit = {},
+    onPastDrop: (String) -> Unit = {},
     vm: DriverHomeViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
@@ -110,11 +114,13 @@ fun DriverHomeScreen(
     Column(Modifier.fillMaxSize().background(NeerlyColors.Canvas)) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                DriverTab.Tasks -> TasksTab(state, vm, onSos, onOpenSos, onAskLocation = { locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION) })
-                DriverTab.Round -> RoundTab(state, onOpen = { tab = DriverTab.Tasks })
-                DriverTab.Money -> MoneyTab(state, onCodReconcile)
+                DriverTab.Tasks -> TasksTab(state, vm, onSos, onOpenSos, onAskLocation = { locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
+                    onPastDrops = onPastDrops)
+                DriverTab.Round -> RoundTab(state, onOpen = { tab = DriverTab.Tasks }, onPastDrops = { onPastDrops(null) }, onPastDrop = onPastDrop)
+                DriverTab.Money -> MoneyTab(state, onCodReconcile, onDay = { onPastDrops(it) })
                 DriverTab.Me -> DriverMeContent(onDuty = state.isOnDuty, onEndDuty = vm::askEndShift, onVehicle = onVehicle,
-                    onDocuments = onDocuments, onPickups = onPickups, onSos = onSos, onSwitchRole = onSwitchRole, onLogout = onLogout)
+                    onDocuments = onDocuments, onPickups = onPickups, onSos = onSos, onSwitchRole = onSwitchRole, onLogout = onLogout,
+                    onPastDrops = { onPastDrops(null) })
             }
         }
         DriverTabBar(current = tab, onSelect = { tab = it }, offerWaiting = state.offer != null && tab != DriverTab.Tasks)
@@ -156,7 +162,8 @@ private fun EndDutyDialog(c: EndCheck, s: DriverHomeUiState, vm: DriverHomeViewM
 // Tasks tab — one of the loop's screens at a time.
 
 @Composable
-private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () -> Unit, onOpenSos: () -> Unit, onAskLocation: () -> Unit) {
+private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () -> Unit, onOpenSos: () -> Unit, onAskLocation: () -> Unit,
+                     onPastDrops: (String?) -> Unit) {
     val job = s.activeAssignment
     when {
         s.loading -> LoadState(true, null, {})
@@ -167,7 +174,7 @@ private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () ->
         s.offer != null -> OfferScreen(s, vm)
         s.missed != null -> MissedScreen(s.missed, vm::dismissMissed)
         s.choosingShop -> ChooseShopScreen(s, vm)
-        !s.isOnDuty -> OffDutyScreen(s, vm)
+        !s.isOnDuty -> OffDutyScreen(s, vm, onPastDrops)
         s.gps != null -> GpsProblemScreen(s.gps, onAskLocation, onSos)
         s.onBreak -> OnBreakScreen(s, vm, onOpenSos)
         job != null && s.step == DropStep.LOAD -> PickupScreen(job, s, vm, onOpenSos)
@@ -179,7 +186,7 @@ private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () ->
 
 /** D01 — off duty. */
 @Composable
-private fun OffDutyScreen(s: DriverHomeUiState, vm: DriverHomeViewModel) {
+private fun OffDutyScreen(s: DriverHomeUiState, vm: DriverHomeViewModel, onPastDrops: (String?) -> Unit) {
     BoondhPage(title = stringResource(R.string.drv_off_title), subtitle = stringResource(R.string.drv_off_sub),
         footer = {
             PrimaryButton(if (s.starting) stringResource(R.string.drv_starting) else stringResource(R.string.drv_start_duty), { vm.startShift() },
@@ -203,7 +210,8 @@ private fun OffDutyScreen(s: DriverHomeUiState, vm: DriverHomeViewModel) {
         } }
         // DOff: "Yesterday · 15 drops · you earned ₹610".
         s.today?.takeIf { it.yesterdayDrops > 0 }?.let { t -> item {
-            BoondhCard {
+            // Opens "Past drops" on yesterday.
+            BoondhCard(onClick = { onPastDrops(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).minusDays(1).toString()) }) {
                 SectionLabel(stringResource(R.string.drv_yesterday))
                 InfoRow(pluralStringResource(R.plurals.drv_drops_n, t.yesterdayDrops, t.yesterdayDrops),
                     trailing = t.yesterdayEarned.rupees())
@@ -589,6 +597,14 @@ private fun PickupScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driver
         // Where to pick up — the shop's name and address come on the assignment itself.
         val shopName = job.shopName ?: card?.vendorName
         val shopAddress = job.pickupAddress ?: card?.pickupAddress
+        // DNavigateShop: a look at the way to the shop before opening Google Maps.
+        val shopPin = (job.pickupLat ?: card?.pickupLat)?.let { lat -> (job.pickupLng ?: card?.pickupLng)?.let { lat to it } }
+        if (shopPin != null) item {
+            val leg: DriverShopLegViewModel = hiltViewModel()
+            LaunchedEffect(job.orderId) { leg.watch(job.orderId) }
+            val road by leg.route.collectAsState()
+            DriverMapCard(here = s.here, dest = shopPin, route = road, toShop = true, destLabel = shopName ?: stringResource(R.string.drv_the_shop))
+        }
         if (shopName != null || shopAddress != null || job.shopPhone != null) item {
             BoondhCard {
                 InfoRow(shopName ?: stringResource(R.string.drv_the_shop), shopAddress)
@@ -615,6 +631,7 @@ private fun RideScreen(job: DriverAssignment, s: DriverHomeUiState, vm: DriverHo
     // DNavigate: the address is the title (that's what the driver looks for), the person
     // and the cash are on the step line, SOS sits top-right.
     val (firstLine, rest) = splitAddress(job.deliveryAddress)
+    val (geo, geoVm) = rememberGeofence(job.orderId)
     DriverStepPage(
         eyebrow = if (s.assignments.size > 1) stringResource(R.string.drv_step2_label_n, index, s.assignments.size, who)
             else stringResource(R.string.drv_step2_label, who),
@@ -623,9 +640,14 @@ private fun RideScreen(job: DriverAssignment, s: DriverHomeUiState, vm: DriverHo
             PrimaryButton(stringResource(R.string.drv_open_maps), { openMaps(context, job.deliveryLat, job.deliveryLng, job.customerFirstName) },
                 modifier = BIG, color = NeerlyColors.CustomerDark)
             PrimaryButton(if (s.working) stringResource(R.string.drv_telling) else stringResource(R.string.drv_at_door), { vm.markArrived(job.orderId) },
-                enabled = !s.working, modifier = BIG, color = Boondh.Amber, contentColor = NeerlyColors.Ink900)
+                enabled = !s.working && !geo.blocked, modifier = BIG, color = Boondh.Amber, contentColor = NeerlyColors.Ink900)
         }) {
         s.error?.let { item { Notice(it, Tone.Bad) } }
+        // DNavigate: the rider, the door and the road left, before the hand-off to Google Maps.
+        if (job.deliveryLat != 0.0 || job.deliveryLng != 0.0) item {
+            DriverMapCard(here = s.here, dest = job.deliveryLat to job.deliveryLng, route = road, toShop = false, destLabel = job.customerFirstName)
+        }
+        item { GeofenceCard(job.orderId, geo, geoVm, handOver = false) }
         item {
             BoondhCard {
                 Text(job.emptiesExpected.takeIf { it > 0 }?.let { stringResource(R.string.drv_join2, job.product, pluralStringResource(R.plurals.drv_empties_back, it, it)) } ?: job.product,
@@ -673,6 +695,7 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
     // DPayment "Paid part of it": more than nothing, less than the bill.
     val partAmount = partGot.toBigDecimalOrNull()?.takeIf { it.signum() > 0 && it < due }
     val cashTaken = when { !isCash || settlement == "NOT_COLLECTED" -> null; settlement == "PARTIAL" -> partAmount; else -> due }
+    val (geo, geoVm) = rememberGeofence(job.orderId)
     DriverStepPage(eyebrow = stringResource(R.string.drv_step3_label),
         eyebrowSub = stringResource(R.string.drv_order_customer, job.orderNumber, job.customerFirstName),
         title = stringResource(R.string.drv_ask_code_title, job.customerFirstName), onSos = onOpenSos,
@@ -681,13 +704,15 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
             PrimaryButton(when { s.delivering -> stringResource(R.string.drv_saving); isCash && settlement == "CASH" -> stringResource(R.string.drv_got_cash_hand, due.rupees())
                     isCash && settlement == "PARTIAL" -> stringResource(R.string.drv_got_part); else -> stringResource(R.string.drv_hand_over_done) },
                 { vm.deliver(code, empties, if (isCash) settlement else null, cashTaken, shortReason, photoNeeded) },
-                enabled = !s.delivering && code.length == DriverHomeViewModel.CODE_LENGTH && (s.photo is DoorPhoto.Ready || !photoNeeded) &&
+                enabled = !s.delivering && !geo.blocked && code.length == DriverHomeViewModel.CODE_LENGTH && (s.photo is DoorPhoto.Ready || !photoNeeded) &&
                     (!isCash || settlement != "PARTIAL" || partAmount != null) &&
                     (empties >= job.emptiesExpected || shortReason != null),
                 modifier = BIG, color = NeerlyColors.Ok)
-            TextButton(onClick = vm::openNotHome, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            // "Nobody home" is a claim about the door — only from the door (server checks too).
+            TextButton(onClick = vm::openNotHome, enabled = !geo.blocked, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.drv_nobody_door), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
         }) {
+        item { GeofenceCard(job.orderId, geo, geoVm, handOver = true) }
         s.codeAttemptsLeft?.takeIf { it > 0 }?.let { left -> item { Notice(pluralStringResource(R.plurals.drv_tries_left, left, left), Tone.Warn) } }
         item { Text(stringResource(R.string.drv_ask_digit_code, DriverHomeViewModel.CODE_LENGTH), fontSize = 15.sp, color = NeerlyColors.Ink600) }
         item {
@@ -770,7 +795,7 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
     }
 }
 
-private val SHORT_REASONS = listOf("NOT_READY" to R.string.drv_short_not_ready, "KEEPING_FOR_LATER" to R.string.drv_short_keeping,
+internal val SHORT_REASONS = listOf("NOT_READY" to R.string.drv_short_not_ready, "KEEPING_FOR_LATER" to R.string.drv_short_keeping,
     "DAMAGED" to R.string.drv_short_damaged, "LOST" to R.string.drv_short_lost, "REFUSED" to R.string.drv_reason_refused, "OTHER" to R.string.drv_reason_other)
 
 @Composable
@@ -862,6 +887,14 @@ private fun FailedDropScreen(f: FailedDrop, vm: DriverHomeViewModel) {
                 { openMaps(context, f.shopLat, f.shopLng, shopLabel) }, modifier = BIG, color = NeerlyColors.CustomerDark)
             SecondaryButton(stringResource(R.string.drv_ok), vm::dismissFailed, modifier = BIG)
         }) {
+        if (f.shopLat != null && f.shopLng != null) item {
+            val leg: DriverShopLegViewModel = hiltViewModel()
+            LaunchedEffect(f.orderId) { f.orderId?.let(leg::watch) }
+            val road by leg.route.collectAsState()
+            val here by vm.state.collectAsState()
+            DriverMapCard(here = here.here, dest = f.shopLat to f.shopLng, route = road, toShop = true,
+                destLabel = f.shopName ?: stringResource(R.string.drv_the_shop))
+        }
         item { BoondhCard {
             InfoRow(stringResource(R.string.drv_trip_pay), stringResource(R.string.drv_ride_out), f.result.tripPay.rupees())
             if (f.result.jarsToShop > 0) InfoRow(stringResource(R.string.drv_jars_to_return), trailing = "${f.result.jarsToShop}")
@@ -911,8 +944,13 @@ private fun DoneScreen(d: DropDone, s: DriverHomeUiState, vm: DriverHomeViewMode
 // Round (D09), Money (D11 entry), Me.
 
 @Composable
-private fun RoundTab(s: DriverHomeUiState, onOpen: () -> Unit) {
+private fun RoundTab(s: DriverHomeUiState, onOpen: () -> Unit, onPastDrops: () -> Unit, onPastDrop: (String) -> Unit,
+                     doneVm: DriverTodayDoneViewModel = hiltViewModel()) {
     val open = s.assignments.filter { it.status != "DELIVERED" }
+    // DRoute: today's finished drops above the ones still to do; re-read when the count moves.
+    LaunchedEffect(s.today?.drops, open.size) { doneVm.load() }
+    val done by doneVm.done.collectAsState()
+    var showAllDone by rememberSaveable { mutableStateOf(false) }
     val empties = open.sumOf { it.emptiesExpected }
     // DRoute: "Next · 0.6 km · about 4 min" — chained from where the driver is (or the shop).
     val speed = com.neerly.mobile.data.config.LocalAppConfig.current.driverAvgSpeedKmh
@@ -927,7 +965,23 @@ private fun RoundTab(s: DriverHomeUiState, onOpen: () -> Unit) {
                 Stat(s.cashToCollect.rupeesWhole(), stringResource(R.string.drv_cash_to_collect), Modifier.weight(1f))
             }
         }
-        if (open.isEmpty()) item { LoadState(false, null, {}, stringResource(R.string.drv_no_drops_yet), stringResource(R.string.drv_accepted_line_up)) }
+        if (done.isNotEmpty()) item(key = "done") {
+            Column {
+                foldDone(done, showAllDone).forEach { line ->
+                    when (line) {
+                        is DoneLine.Row -> PastDropRow(line.drop, onOpen = { onPastDrop(line.drop.orderId) })
+                        is DoneLine.Folded -> Text(stringResource(R.string.drv_round_done_more, line.count,
+                                clockOf(line.fromIso)?.substringBefore(' ') ?: "", clockOf(line.toIso)?.substringBefore(' ') ?: ""),
+                            fontSize = 15.sp, color = NeerlyColors.Ink700,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { showAllDone = true }.padding(vertical = 12.dp))
+                    }
+                    HorizontalDivider(color = NeerlyColors.Ink200)
+                }
+                if (showAllDone && done.size > 3) TextButton(onClick = { showAllDone = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.drv_round_show_less), fontSize = 15.sp) }
+            }
+        }
+        if (open.isEmpty() && done.isEmpty()) item { LoadState(false, null, {}, stringResource(R.string.drv_no_drops_yet), stringResource(R.string.drv_accepted_line_up)) }
         if (etas.any { it != null }) item { Text(stringResource(R.string.drv_round_eta_note), fontSize = 12.sp, color = NeerlyColors.Ink600) }
         open.forEachIndexed { i, j -> item(key = j.orderId) {
             BoondhCard(onClick = onOpen) {
@@ -950,11 +1004,16 @@ private fun RoundTab(s: DriverHomeUiState, onOpen: () -> Unit) {
                 }
             }
         } }
+        item(key = "past") {
+            TextButton(onClick = onPastDrops, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.drv_past_drops_see_all), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.CustomerPrimary)
+            }
+        }
     }
 }
 
 @Composable
-private fun MoneyTab(s: DriverHomeUiState, onCodReconcile: () -> Unit) {
+private fun MoneyTab(s: DriverHomeUiState, onCodReconcile: () -> Unit, onDay: (String) -> Unit) {
     val t = s.today
     BoondhPage(title = stringResource(R.string.drv_money_title), subtitle = stringResource(R.string.drv_money_sub)) {
         item {
@@ -975,7 +1034,7 @@ private fun MoneyTab(s: DriverHomeUiState, onCodReconcile: () -> Unit) {
             }
         }
         item { SectionLabel(stringResource(R.string.drv_by_week)) }
-        item { DriverWeekContent() }
+        item { DriverWeekContent(onDay = onDay) }
     }
 }
 

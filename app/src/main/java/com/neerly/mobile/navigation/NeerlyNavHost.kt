@@ -176,6 +176,10 @@ object Routes {
     const val DriverVehicle = "driver/vehicle"
     const val DriverDocuments = "driver/documents"
     const val DriverPickups = "driver/pickups"
+    const val DriverPastDrops = "driver/history?date={date}"
+    const val DriverPastDrop = "driver/history/{orderId}"
+    fun driverPastDrops(date: String? = null) = "driver/history?date=${date ?: "all"}"
+    fun driverPastDrop(orderId: String) = "driver/history/$orderId"
     fun driverSos(send: Boolean) = "driver/sos?send=$send"
 
     fun vendorOrderDetail(id: String) = "vendor/order/$id"
@@ -869,7 +873,9 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
                 onOpenSos = { nav.navigate(Routes.driverSos(send = false)) },
                 onVehicle = { nav.navigate(Routes.DriverVehicle) },
                 onDocuments = { nav.navigate(Routes.DriverDocuments) },
-                onPickups = { nav.navigate(Routes.DriverPickups) }
+                onPickups = { nav.navigate(Routes.DriverPickups) },
+                onPastDrops = { nav.navigate(Routes.driverPastDrops(it)) },
+                onPastDrop = { nav.navigate(Routes.driverPastDrop(it)) }
             )
         }
         composable(Routes.DriverCod) {
@@ -885,6 +891,12 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
         composable(Routes.DriverVehicle) { com.neerly.mobile.feature.driver.DriverVehicleScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.DriverDocuments) { com.neerly.mobile.feature.driver.DriverDocumentsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.DriverPickups) { com.neerly.mobile.feature.driver.DriverPickupsScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.DriverPastDrops, arguments = listOf(androidx.navigation.navArgument("date") { type = androidx.navigation.NavType.StringType; defaultValue = "all" })) {
+            com.neerly.mobile.feature.driver.DriverPastDropsScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.driverPastDrop(it)) })
+        }
+        composable(Routes.DriverPastDrop, arguments = listOf(androidx.navigation.navArgument("orderId") { type = androidx.navigation.NavType.StringType })) {
+            com.neerly.mobile.feature.driver.DriverPastDropScreen(onBack = { nav.popBackStack() })
+        }
     }
 }
 

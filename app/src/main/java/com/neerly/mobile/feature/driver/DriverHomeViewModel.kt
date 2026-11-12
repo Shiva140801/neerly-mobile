@@ -43,7 +43,7 @@ data class NotHome(val orderId: String, val calls: Int, val arrivedAtMs: Long,
 
 /** D27 — the drop was marked failed; take the jars back to the shop. */
 data class FailedDrop(val orderNumber: String, val customer: String, val result: FailDropResult,
-                      val shopName: String?, val shopLat: Double?, val shopLng: Double?)
+                      val shopName: String?, val shopLat: Double?, val shopLng: Double?, val orderId: String? = null)
 
 /** The ₹ task that timed out (D20). */
 data class MissedTask(val fee: BigDecimal, val where: String, val shop: String)
@@ -412,7 +412,7 @@ class DriverHomeViewModel @Inject constructor(
                 _state.value = _state.value.copy(notHome = null, failed = FailedDrop(job.orderNumber, job.customerFirstName, r,
                     shopName = job.shopName ?: _state.value.taskCards[job.orderId]?.vendorName,
                     shopLat = job.pickupLat ?: _state.value.taskCards[job.orderId]?.pickupLat,
-                    shopLng = job.pickupLng ?: _state.value.taskCards[job.orderId]?.pickupLng))
+                    shopLng = job.pickupLng ?: _state.value.taskCards[job.orderId]?.pickupLng, orderId = job.orderId))
                 refresh()
             }.onFailure { e ->
                 val err = ServerError.of(e)
