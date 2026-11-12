@@ -416,7 +416,8 @@ private fun describe(o: OrderResponse, e: TimelineEntryDto, shop: String): Tripl
             listOfNotNull(e.reason?.let { "“$it”" },
                 if (e.beforeDispatch == true) stringResource(R.string.cust_end_tl_before_left) else null).joinToString(" · ").ifBlank { null })
         "NOT_DELIVERED" -> Triple(Color(0xFF9A6A0B), stringResource(R.string.cust_end_tl_not_delivered),
-            (e.note ?: e.reason)?.let { "“$it”" })
+            // A code like NOT_HOME must never reach the customer; show the same words as the failed card.
+            (e.note ?: e.reason?.let { stringResource(com.neerly.mobile.feature.order.redeliver.failedReasonRes(it)) })?.let { "“$it”" })
         "NO_SHOP" -> Triple(NeerlyColors.Err, stringResource(R.string.cust_end_tl_no_shop), null)
         "REFUNDED" -> {
             val amt = (e.amount ?: BigDecimal.ZERO).rupees()

@@ -219,13 +219,16 @@ private fun Choice(title: String, sub: String, enabled: Boolean, onClick: () -> 
 }
 
 @Composable
-private fun reasonLabel(reason: String?): String = stringResource(when (reason) {
+private fun reasonLabel(reason: String?): String = stringResource(failedReasonRes(reason))
+
+/** The driver's reason code (NOT_HOME…) as the customer reads it; the ended-order timeline uses it too. */
+internal fun failedReasonRes(reason: String?): Int = when (reason) {
     "NOT_HOME" -> R.string.cust_fd_reason_not_home
     "WRONG_ADDRESS" -> R.string.cust_fd_reason_wrong_address
     "REFUSED" -> R.string.cust_fd_reason_refused
     "UNSAFE" -> R.string.cust_fd_reason_unsafe
     else -> R.string.cust_fd_reason_other
-})
+}
 
 private val IST: ZoneId = ZoneId.of("Asia/Kolkata")
 
