@@ -18,6 +18,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -73,45 +75,66 @@ private fun itemsText(o: OrderResponse): String {
 }
 
 /**
- * User design "Waiting for <shop> to accept" (order PLACED / VENDOR_ASSIGNED): pulsing rings
- * around the shop's initials, how long the shop usually takes, a live "Asked m:ss ago", the
- * first step "Shop accepts", the order + delivery code card, Call shop / Cancel · free.
+ * User designs "Waiting for <shop> to accept" (the customer's shop is being asked) and
+ * "Finding a shop near you" (no shop asked yet, or the order moved on to other shops). Both:
+ * rings, serif title, a line on how long shops take, a live clock pill, four steps with the
+ * first in turmeric, the order + delivery-code card, and two buttons. Pay first: an online
+ * order is only offered once paid, and moving to another shop never charges twice.
  */
 @Composable
 fun WaitingForShop(
-    o: OrderResponse, code: String?, shopPhone: String?, onBack: () -> Unit, onCancel: () -> Unit, onHelp: () -> Unit
+    o: OrderResponse, code: String?, shopPhone: String?, routing: com.neerly.mobile.data.dto.OrderRoutingResponse?,
+    onBack: () -> Unit, onCancel: () -> Unit, onHelp: () -> Unit
 ) {
     val cfg = com.neerly.mobile.data.config.LocalAppConfig.current
-    val shop = o.vendorName ?: stringResource(R.string.cust_the_shop)
-    val since = remember(o.placedAt) { parseInstant(o.placedAt) ?: Instant.now() }
+    val mins = (cfg.vendorAcceptWindowSec + 59) / 60
+    // The customer's shop is being asked until routing says it moved on (or nobody's asked yet).
+    val askingChosen = o.vendorId != null && routing?.chosenShop != false && routing?.asking != false
+    if (askingChosen) {
+        val shop = o.vendorName ?: stringResource(R.string.cust_the_shop)
+        val since = parseInstant(routing?.offeredAt) ?: parseInstant(o.placedAt) ?: Instant.now()
+        WaitLayout(o, code, onBack,
+            rings = { ShopRings(initials(o.vendorName)) },
+            title = stringResource(R.string.cust_wait_title, shop),
+            body = androidx.compose.ui.res.pluralStringResource(R.plurals.cust_wait_body, mins, mins) +
+                " " + stringResource(R.string.cust_wait_reassure),
+            pill = { secs -> stringResource(R.string.cust_wait_asked, secs) }, since = since,
+            firstStep = stringResource(R.string.cust_wait_step_accepts),
+            left = { CallShopButton(shopPhone, Modifier.weight(1f)) }, onCancel = onCancel, onHelp = onHelp)
+    } else {
+        val asked = routing?.shopsAsked ?: 0
+        val since = parseInstant(routing?.firstOfferedAt) ?: parseInstant(o.placedAt) ?: Instant.now()
+        WaitLayout(o, code, onBack,
+            rings = { SearchRings() },
+            title = stringResource(R.string.cust_find_title),
+            body = if (asked > 0) androidx.compose.ui.res.pluralStringResource(R.plurals.cust_find_body, asked, asked) +
+                " " + androidx.compose.ui.res.pluralStringResource(R.plurals.cust_find_body_tail, mins, mins)
+                else androidx.compose.ui.res.pluralStringResource(R.plurals.cust_find_body_none, mins, mins),
+            pill = { secs -> stringResource(R.string.cust_find_looking, secs) }, since = since,
+            firstStep = stringResource(R.string.cust_find_step),
+            left = { OutlinedPairButton(stringResource(R.string.cust_wait_help), NeerlyColors.Ink900, onHelp, Modifier.weight(1f)) },
+            onCancel = onCancel, onHelp = null)
+    }
+}
+
+@Composable
+private fun WaitLayout(
+    o: OrderResponse, code: String?, onBack: () -> Unit, rings: @Composable () -> Unit, title: String, body: String,
+    pill: @Composable (String) -> String, since: Instant, firstStep: String,
+    left: @Composable RowScope.() -> Unit, onCancel: () -> Unit, onHelp: (() -> Unit)?
+) {
     var now by remember { mutableStateOf(Instant.now()) }
     LaunchedEffect(Unit) { while (true) { now = Instant.now(); delay(1000) } }
     val secs = (java.time.Duration.between(since, now).seconds).coerceAtLeast(0)
-    val pulse = rememberInfiniteTransition(label = "pulse")
-    val ring by pulse.animateFloat(0.94f, 1.04f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "ring")
-
     Scaffold(containerColor = NeerlyColors.Canvas, bottomBar = {
         Column(Modifier.fillMaxWidth().background(NeerlyColors.Canvas).navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val context = LocalContext.current
-                val number = shopPhone?.filter { it.isDigit() || it == '+' }?.ifBlank { null }
-                OutlinedButton(onClick = {
-                    number?.let { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL,
-                        android.net.Uri.parse("tel:$it"))) } }
-                }, enabled = number != null, modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                    shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, NeerlyColors.Ink300)) {
-                    Icon(Icons.Outlined.Call, null, tint = NeerlyColors.Ink900, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text(stringResource(R.string.cust_call_shop), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900)
-                }
-                OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                    shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, NeerlyColors.Ink300)) {
-                    Text(stringResource(R.string.cust_wait_cancel_free), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Err)
-                }
+                left()
+                OutlinedPairButton(stringResource(R.string.cust_wait_cancel_free), NeerlyColors.Err, onCancel, Modifier.weight(1f))
             }
-            TextButton(onClick = onHelp, modifier = Modifier.heightIn(min = 48.dp)) {
+            if (onHelp != null) TextButton(onClick = onHelp, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.cust_wait_help), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary)
             }
         }
@@ -119,32 +142,19 @@ fun WaitingForShop(
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth()) { BackChevron(onBack) }
-            Box(Modifier.size(200.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-                Box(Modifier.size(196.dp).scale(ring).border(1.5.dp, NeerlyColors.Ink200, CircleShape))
-                Box(Modifier.size(148.dp).scale(ring).background(Color(0xFFF3E7CB), CircleShape))
-                Box(Modifier.size(98.dp).background(Color(0xFFFBEFD2), CircleShape))
-                Box(Modifier.size(70.dp).background(NeerlyColors.CustomerPrimary, CircleShape), contentAlignment = Alignment.Center) {
-                    Text(initials(o.vendorName), fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Color.White)
-                }
-                Box(Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = 30.dp).size(24.dp)
-                    .background(Boondh.Amber, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Schedule, null, tint = NeerlyColors.Ink900, modifier = Modifier.size(16.dp))
-                }
-            }
+            rings()
             Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.cust_wait_title, shop), fontFamily = FontFamily.Serif, fontSize = 28.sp, lineHeight = 32.sp,
+            Text(title, fontFamily = FontFamily.Serif, fontSize = 28.sp, lineHeight = 32.sp,
                 textAlign = TextAlign.Center, color = NeerlyColors.Ink900)
             Spacer(Modifier.height(10.dp))
-            val mins = (cfg.vendorAcceptWindowSec + 59) / 60
-            Text(androidx.compose.ui.res.pluralStringResource(R.plurals.cust_wait_body, mins, mins), fontSize = 16.sp, lineHeight = 23.sp,
-                textAlign = TextAlign.Center, color = NeerlyColors.Ink600)
+            Text(body, fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center, color = NeerlyColors.Ink600)
             Spacer(Modifier.height(14.dp))
-            Text(stringResource(R.string.cust_wait_asked, "%d:%02d".format(secs / 60, secs % 60)),
+            Text(pill("%d:%02d".format(secs / 60, secs % 60)),
                 Modifier.background(NeerlyColors.WarnSoft, RoundedCornerShape(50)).padding(horizontal = 16.dp, vertical = 6.dp),
                 fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Warn)
             Spacer(Modifier.height(18.dp))
-            // Four steps, the first ("Shop accepts") in turmeric — it's the one happening now.
-            val steps = listOf(stringResource(R.string.cust_wait_step_accepts), stringResource(R.string.cust_tr_step_packed),
+            // Four steps, the first in turmeric — it's the one happening now.
+            val steps = listOf(firstStep, stringResource(R.string.cust_tr_step_packed),
                 stringResource(R.string.cust_tr_step_on_way), stringResource(R.string.cust_tr_step_door))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 steps.forEachIndexed { i, label ->
@@ -176,6 +186,86 @@ fun WaitingForShop(
             }
             Spacer(Modifier.height(20.dp))
         }
+    }
+}
+
+@Composable
+private fun OutlinedPairButton(text: String, color: Color, onClick: () -> Unit, modifier: Modifier) {
+    OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = 56.dp),
+        shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, NeerlyColors.Ink300)) {
+        Text(text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = color, maxLines = 1)
+    }
+}
+
+@Composable
+private fun CallShopButton(shopPhone: String?, modifier: Modifier) {
+    val context = LocalContext.current
+    val number = shopPhone?.filter { it.isDigit() || it == '+' }?.ifBlank { null }
+    OutlinedButton(onClick = {
+        number?.let { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL,
+            android.net.Uri.parse("tel:$it"))) } }
+    }, enabled = number != null, modifier = modifier.heightIn(min = 56.dp),
+        shape = RoundedCornerShape(14.dp), border = androidx.compose.foundation.BorderStroke(1.dp, NeerlyColors.Ink300)) {
+        Icon(Icons.Outlined.Call, null, tint = NeerlyColors.Ink900, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(R.string.cust_call_shop), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900)
+    }
+}
+
+/** Pulsing rings around the shop's initials, with the turmeric clock badge. */
+@Composable
+private fun ShopRings(initials: String) {
+    val pulse = rememberInfiniteTransition(label = "pulse")
+    val ring by pulse.animateFloat(0.94f, 1.04f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "ring")
+    Box(Modifier.size(200.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(196.dp).scale(ring).border(1.5.dp, NeerlyColors.Ink200, CircleShape))
+        Box(Modifier.size(148.dp).scale(ring).background(Color(0xFFF3E7CB), CircleShape))
+        Box(Modifier.size(98.dp).background(Color(0xFFFBEFD2), CircleShape))
+        Box(Modifier.size(70.dp).background(NeerlyColors.CustomerPrimary, CircleShape), contentAlignment = Alignment.Center) {
+            Text(initials, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Color.White)
+        }
+        Box(Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = 30.dp).size(24.dp)
+            .background(Boondh.Amber, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Schedule, null, tint = NeerlyColors.Ink900, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+/**
+ * "Finding a shop": a water drop in the middle, shops (house badges) on the ring, and a
+ * dashed turmeric line to the one being asked.
+ */
+@Composable
+private fun SearchRings() {
+    val pulse = rememberInfiniteTransition(label = "search")
+    val ring by pulse.animateFloat(0.96f, 1.03f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "ring")
+    Box(Modifier.size(210.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(206.dp).border(1.5.dp, NeerlyColors.Ink200, CircleShape))
+        Box(Modifier.size(150.dp).scale(ring).background(Color(0xFFEDE5D6), CircleShape))
+        Box(Modifier.size(86.dp).background(NeerlyColors.Water100, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(androidx.compose.material.icons.Icons.Filled.WaterDrop, null, tint = NeerlyColors.CustomerPrimary, modifier = Modifier.size(46.dp))
+        }
+        // Dashed line from the drop to the shop being asked (right badge).
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val c = androidx.compose.ui.geometry.Offset(size.width / 2, size.height / 2)
+            val end = androidx.compose.ui.geometry.Offset(size.width * 0.89f, size.height * 0.42f)
+            val start = c + (end - c) * 0.42f
+            drawLine(Boondh.Amber, start, end, strokeWidth = 4f,
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
+        }
+        HouseBadge(Modifier.align(Alignment.TopStart).padding(start = 24.dp, top = 40.dp), asked = false)
+        HouseBadge(Modifier.align(Alignment.BottomStart).padding(start = 46.dp, bottom = 14.dp), asked = false)
+        HouseBadge(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp, bottom = 34.dp), asked = true)
+    }
+}
+
+@Composable
+private fun HouseBadge(modifier: Modifier, asked: Boolean) {
+    Box(modifier.size(if (asked) 32.dp else 28.dp)
+        .background(if (asked) Color(0xFFFBEFD2) else NeerlyColors.Paper, CircleShape)
+        .border(1.5.dp, if (asked) Boondh.Amber else NeerlyColors.Ink300, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(androidx.compose.material.icons.Icons.Outlined.Home, null,
+            tint = if (asked) NeerlyColors.CustomerPrimary else NeerlyColors.Ink600, modifier = Modifier.size(if (asked) 18.dp else 16.dp))
     }
 }
 

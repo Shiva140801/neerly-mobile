@@ -928,4 +928,44 @@
     <string name="cust_rv_how_was">आज %1$s कैसे रहे?</string>
     <string name="cust_home_night">नमस्ते.</string>
     <string name="cust_home_night_name">नमस्ते, %1$s.</string>
+    <string name="cust_wait_reassure">अगर वे नहीं ले पाए, तो हम आपको दूसरी दुकान दिखाएँगे। आपसे दो बार पैसे नहीं लिए जाएँगे।</string>
+    <string name="cust_find_title">आपके पास की दुकान ढूँढ रहे हैं</string>
+    <plurals name="cust_find_body">
+        <item quantity="one">हमने %d दुकान से पूछा है।</item>
+        <item quantity="other">हमने %d दुकानों से पूछा है।</item>
+    </plurals>
+    <plurals name="cust_find_body_tail">
+        <item quantity="one">आम तौर पर %d मिनट में कोई हाँ कह देता है।</item>
+        <item quantity="other">आम तौर पर %d मिनट में कोई हाँ कह देता है।</item>
+    </plurals>
+    <plurals name="cust_find_body_none">
+        <item quantity="one">हम आपके पास की दुकानों से पूछ रहे हैं। आम तौर पर %d मिनट में कोई हाँ कह देता है।</item>
+        <item quantity="other">हम आपके पास की दुकानों से पूछ रहे हैं। आम तौर पर %d मिनट में कोई हाँ कह देता है।</item>
+    </plurals>
+    <string name="cust_find_looking">%1$s से ढूँढ रहे हैं</string>
+    <string name="cust_find_step">दुकान ढूँढना</string>
+    <string name="cust_oh_f_all">सभी</string>
+    <string name="cust_oh_f_active">चालू</string>
+    <string name="cust_oh_f_cancelled">रद्द</string>
+    <string name="cust_oh_f_refunds">रिफ़ंड</string>
+    <string name="cust_oh_in_progress">चालू · %1$d</string>
+    <string name="cust_oh_row_waiting">दुकान के स्वीकार करने का इंतज़ार</string>
+    <string name="cust_oh_row_coming">%1$s, %2$s आएगा</string>
+    <string name="cust_oh_row_coming_again">%1$s, %2$s फिर से आएगा</string>
+    <string name="cust_oh_day_today">आज</string>
+    <string name="cust_oh_day_tomorrow">कल</string>
+    <string name="cust_oh_amount_paid">%1$s चुकाए</string>
+    <string name="cust_oh_back">%1$s वापस</string>
+    <string name="cust_oh_coming">%1$s आ रहे हैं</string>
+    <string name="cust_oh_refund_by">%1$s तक रिफ़ंड</string>
+    <string name="cust_oh_refund_stuck">रिफ़ंड अटका है — हम देख रहे हैं</string>
+    <plurals name="cust_oh_cancelled_group">
+        <item quantity="one">%d रद्द ऑर्डर</item>
+        <item quantity="other">%d रद्द ऑर्डर</item>
+    </plurals>
+    <string name="cust_oh_group_sub">कुछ नहीं लिया गया · %1$s से %2$s</string>
+    <string name="cust_oh_group_sub_one">कुछ नहीं लिया गया · %1$s</string>
+    <string name="cust_oh_show">दिखाएँ</string>
+    <string name="cust_oh_hide">छिपाएँ</string>
+    <string name="cust_oh_none_here">यहाँ अभी कुछ नहीं है।</string>
 </resources>

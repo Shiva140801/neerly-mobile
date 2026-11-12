@@ -928,4 +928,44 @@
     <string name="cust_rv_how_was">ఈరోజు %1$s ఎలా ఉన్నారు?</string>
     <string name="cust_home_night">నమస్కారం.</string>
     <string name="cust_home_night_name">నమస్కారం, %1$s.</string>
+    <string name="cust_wait_reassure">వారు తీసుకోలేకపోతే, మీకు మరో దుకాణం చూపిస్తాం. మీ దగ్గర రెండుసార్లు డబ్బు తీసుకోము.</string>
+    <string name="cust_find_title">మీ దగ్గరలోని దుకాణం కోసం వెతుకుతున్నాం</string>
+    <plurals name="cust_find_body">
+        <item quantity="one">%d దుకాణాన్ని అడిగాం.</item>
+        <item quantity="other">%d దుకాణాలను అడిగాం.</item>
+    </plurals>
+    <plurals name="cust_find_body_tail">
+        <item quantity="one">సాధారణంగా %d నిమిషంలోపే ఒకరు ఒప్పుకుంటారు.</item>
+        <item quantity="other">సాధారణంగా %d నిమిషాల్లోపే ఒకరు ఒప్పుకుంటారు.</item>
+    </plurals>
+    <plurals name="cust_find_body_none">
+        <item quantity="one">మీ దగ్గరలోని దుకాణాలను అడుగుతున్నాం. సాధారణంగా %d నిమిషంలోపే ఒకరు ఒప్పుకుంటారు.</item>
+        <item quantity="other">మీ దగ్గరలోని దుకాణాలను అడుగుతున్నాం. సాధారణంగా %d నిమిషాల్లోపే ఒకరు ఒప్పుకుంటారు.</item>
+    </plurals>
+    <string name="cust_find_looking">%1$s నుండి వెతుకుతున్నాం</string>
+    <string name="cust_find_step">దుకాణం వెతుకుట</string>
+    <string name="cust_oh_f_all">అన్నీ</string>
+    <string name="cust_oh_f_active">జరుగుతున్నవి</string>
+    <string name="cust_oh_f_cancelled">రద్దయినవి</string>
+    <string name="cust_oh_f_refunds">రీఫండ్‌లు</string>
+    <string name="cust_oh_in_progress">జరుగుతున్నవి · %1$d</string>
+    <string name="cust_oh_row_waiting">దుకాణం ఒప్పుకోవడం కోసం ఎదురుచూస్తున్నాం</string>
+    <string name="cust_oh_row_coming">%1$s, %2$s కి వస్తుంది</string>
+    <string name="cust_oh_row_coming_again">%1$s, %2$s కి మళ్ళీ వస్తుంది</string>
+    <string name="cust_oh_day_today">ఈరోజు</string>
+    <string name="cust_oh_day_tomorrow">రేపు</string>
+    <string name="cust_oh_amount_paid">%1$s చెల్లించారు</string>
+    <string name="cust_oh_back">%1$s తిరిగి వచ్చింది</string>
+    <string name="cust_oh_coming">%1$s వస్తోంది</string>
+    <string name="cust_oh_refund_by">%1$s లోపు రీఫండ్</string>
+    <string name="cust_oh_refund_stuck">రీఫండ్ ఆగిపోయింది — మేము చూస్తున్నాం</string>
+    <plurals name="cust_oh_cancelled_group">
+        <item quantity="one">%d రద్దయిన ఆర్డర్</item>
+        <item quantity="other">%d రద్దయిన ఆర్డర్లు</item>
+    </plurals>
+    <string name="cust_oh_group_sub">ఏమీ వసూలు చేయలేదు · %1$s నుండి %2$s</string>
+    <string name="cust_oh_group_sub_one">ఏమీ వసూలు చేయలేదు · %1$s</string>
+    <string name="cust_oh_show">చూపించు</string>
+    <string name="cust_oh_hide">దాచు</string>
+    <string name="cust_oh_none_here">ఇక్కడ ఇంకా ఏమీ లేదు.</string>
 </resources>

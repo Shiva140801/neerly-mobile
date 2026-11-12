@@ -236,6 +236,10 @@ interface NeerlyApi {
     @GET("api/v1/customer/orders/{id}/timeline")
     suspend fun orderTimeline(@Path("id") id: String): com.neerly.mobile.data.dto.OrderTimelineResponse
 
+    /** Where the shop search stands — "Asked 0:42 ago", "We've asked 3 shops". */
+    @GET("api/v1/customer/orders/{id}/routing")
+    suspend fun orderRouting(@Path("id") id: String): com.neerly.mobile.data.dto.OrderRoutingResponse
+
     @POST("api/v1/customer/orders/{id}/cancel")
     suspend fun cancelOrder(@Path("id") id: String, @Body body: CancelOrderRequest): OrderResponse
 

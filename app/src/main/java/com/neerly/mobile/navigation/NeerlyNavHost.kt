@@ -666,7 +666,8 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
                 onRefundSetting = { nav.navigate(Routes.RefundSetting) },
                 onOrderAgain = { nav.navigate(Routes.Cart) { popUpTo(Routes.CustomerHome) } },
                 onWallet = { nav.switchTab(CustomerTab.Wallet) },
-                onOrders = { nav.switchTab(CustomerTab.Orders) })
+                onOrders = { nav.switchTab(CustomerTab.Orders) },
+                onHelp = { id -> nav.navigate(Routes.help(id)) })
         }
         composable(Routes.Refunds) {
             com.neerly.mobile.feature.account.RefundsScreen(

@@ -10,7 +10,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -20,10 +27,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.neerly.mobile.core.design.*
 import com.neerly.mobile.data.dto.OrderResponse
 
-private val ENDED_UNDELIVERED = setOf("CANCELLED", "FAILED")
 private val ACTIVE = setOf("PLACED", "VENDOR_ASSIGNED", "VENDOR_REJECTED", "VENDOR_ACCEPTED", "PREPARING", "DISPATCHED", "ARRIVING")
 
-/** Boondh board 24 — the order on its way first (with its code), then everything earlier. */
+/**
+ * User design Orders: filter chips (All · Active · Cancelled · Refunds), "In progress · n" led
+ * by the order on the road (navy card: "Ravi is 8 min away", Track ›, the code), then each day
+ * of history as rows with a round state tile and what happened to the money on the right
+ * ("₹75 back", "₹50 coming"). Cancelled orders that never charged anything fold into one
+ * "5 cancelled orders · Nothing was charged" row at the end.
+ */
 @Composable
 fun OrderHistoryScreen(
     onBack: () -> Unit,
@@ -37,153 +49,246 @@ fun OrderHistoryScreen(
     vm: OrderHistoryViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
-    // Re-read on every return (OnReturn now survives tab switches), when a push says an
-    // order moved, and on a timer while one is open — the shop and driver change its status
-    // from their phones.
+    // Re-read on every return, when a push says an order moved, and on a timer while one is
+    // open — the shop and driver change its status from their phones.
     com.neerly.mobile.core.design.OnReturn(vm::refresh)
     com.neerly.mobile.core.util.OnLiveChange(action = vm::refresh)
     com.neerly.mobile.core.util.LivePoll(state.orders.any { it.status in ACTIVE },
         com.neerly.mobile.data.config.LocalAppConfig.current.liveRefreshMs) { vm.refresh() }
+    val refundDays = com.neerly.mobile.data.config.LocalAppConfig.current.refundDaysMax
     BoondhPage(stringResource(R.string.cust_oh_title), bottomBar = { CustomerBottomBar(current = CustomerTab.Orders, onSelect = onSelectTab) }) {
         if (state.orders.isEmpty()) {
             item { LoadState(state.loading, state.error, vm::refresh, stringResource(R.string.cust_oh_empty), stringResource(R.string.cust_oh_empty_body)) }
             return@BoondhPage
         }
-        val (active, earlier) = state.orders.partition { it.status in ACTIVE }
-        if (active.isNotEmpty()) {
-            // Board Orders: the label lives inside the navy card, not above it.
-            items(active, key = { it.id }) { o -> ActiveCard(o, vm.codeFor(o.id)) { onOpen(o.id) } }
+        item {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(OrdersFilter.ALL to R.string.cust_oh_f_all, OrdersFilter.ACTIVE to R.string.cust_oh_f_active,
+                    OrdersFilter.CANCELLED to R.string.cust_oh_f_cancelled, OrdersFilter.REFUNDS to R.string.cust_oh_f_refunds
+                ).forEach { (f, label) -> BoondhChip(stringResource(label), state.filter == f) { vm.setFilter(f) } }
+            }
         }
-        // Board OrdersStates: history grouped by day ("TODAY · TUE 10 NOV"); each row is the
-        // shop, "items · #0050", a coloured state word + what happened to the money, the
-        // amount (struck when nothing was delivered) and one text action on the right.
-        // One list item per day: the page's 14 dp item gap then separates days only, and rows
-        // inside a day sit as tight as the board.
-        earlier.groupBy { dayKey(it.placedAt) }.forEach { (_, day) ->
+        val f = state.filter
+        val active = state.orders.filter { it.status in ACTIVE }
+        val ended = state.orders.filter { it.status !in ACTIVE }.filter {
+            when (f) {
+                OrdersFilter.ALL -> true
+                OrdersFilter.ACTIVE -> false
+                OrdersFilter.CANCELLED -> it.status == "CANCELLED"
+                OrdersFilter.REFUNDS -> it.moneyState in REFUND_STATES
+            }
+        }
+        // All: cancelled orders that never took money fold into one row at the end.
+        val (quiet, shown) = if (f == OrdersFilter.ALL) ended.partition(::quietCancel) else emptyList<OrderResponse>() to ended
+        val showActive = f == OrdersFilter.ALL || f == OrdersFilter.ACTIVE
+        if ((!showActive || active.isEmpty()) && shown.isEmpty() && quiet.isEmpty()) {
+            item { Text(stringResource(R.string.cust_oh_none_here), fontSize = 15.sp, color = NeerlyColors.Ink600) }
+        }
+        if (showActive && active.isNotEmpty()) item(key = "active") {
+            Column {
+                SectionLabel(stringResource(R.string.cust_oh_in_progress, active.size), Modifier.padding(bottom = 10.dp))
+                val hero = active.firstOrNull { it.status in setOf("DISPATCHED", "ARRIVING") }
+                hero?.let { HeroCard(it, vm.codeFor(it.id), state) { onOpen(it.id) } }
+                active.filter { it.id != hero?.id }.forEach { o ->
+                    TileRow(o, Tile.WAIT, activeLine(o), activeAmount(o), NeerlyColors.Ink900, divider = true) { onOpen(o.id) }
+                }
+            }
+        }
+        shown.groupBy { dayKey(it.placedAt) }.forEach { (_, day) ->
             item(key = "day-" + day.first().id) {
                 Column {
                     SectionLabel(dayHeader(day.first().placedAt), Modifier.padding(bottom = 2.dp))
-                    day.forEach { o -> HistoryRow(o, onOpen, onRate, onInvoice, onRefunds, onTryAgain) { if (vm.reorder(o)) onCart() } }
+                    day.forEach { o -> EndedRow(o, refundDays) { onOpen(o.id) } }
                 }
+            }
+        }
+        if (quiet.isNotEmpty()) item(key = "quiet") {
+            Column {
+                val first = quiet.first().orderNumber.shortNo(); val last = quiet.last().orderNumber.shortNo()
+                Row(Modifier.fillMaxWidth().clickable(onClick = vm::toggleCancelled).padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    TileIcon(Tile.QUIET)
+                    Column(Modifier.weight(1f)) {
+                        Text(androidx.compose.ui.res.pluralStringResource(R.plurals.cust_oh_cancelled_group, quiet.size, quiet.size),
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                        Text(if (quiet.size == 1) stringResource(R.string.cust_oh_group_sub_one, first)
+                             else stringResource(R.string.cust_oh_group_sub, first, last), fontSize = 14.sp, color = NeerlyColors.Ink600)
+                    }
+                    Text(if (state.showCancelled) stringResource(R.string.cust_oh_hide) else stringResource(R.string.cust_oh_show),
+                        fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary)
+                }
+                if (state.showCancelled) quiet.forEach { o -> EndedRow(o, refundDays) { onOpen(o.id) } }
             }
         }
     }
 }
 
+private val REFUND_STATES = setOf("REFUND_PENDING", "REFUNDED", "REFUND_FAILED")
+
+/** Cancelled and nothing was ever taken — nothing for the customer to follow up. */
+private fun quietCancel(o: OrderResponse): Boolean = o.status == "CANCELLED" &&
+    (o.moneyState == "NOT_CHARGED" || (o.moneyState == null && o.paymentMethod == "COD"))
+
+private fun String.shortNo() = "#" + substringAfterLast('-')
+
+private enum class Tile { WAIT, BACK, COMING, STUCK, DELIVERED, QUIET, MISSED }
+
 @Composable
-private fun Pillbutton(text: String, filled: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(NeerlyRadius.pill)
-    // Board Orders: compact pills — 48 dp tall for touch, but only ~16 dp of side padding.
-    val pad = PaddingValues(horizontal = 18.dp)
-    if (filled) Button(onClick = onClick, shape = shape, modifier = Modifier.heightIn(min = 48.dp), contentPadding = pad,
-        colors = ButtonDefaults.buttonColors(containerColor = NeerlyColors.Ink900, contentColor = NeerlyColors.Paper)) {
-        Text(text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
-    else OutlinedButton(onClick = onClick, shape = shape, modifier = Modifier.heightIn(min = 48.dp), contentPadding = pad,
-        border = androidx.compose.foundation.BorderStroke(1.dp, NeerlyColors.Ink300)) {
-        Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900, maxLines = 1) }
+private fun TileIcon(t: Tile) {
+    val (bg, fg, icon) = when (t) {
+        Tile.WAIT -> Triple(NeerlyColors.CustomerSoft, NeerlyColors.CustomerPrimary, androidx.compose.material.icons.Icons.Outlined.Schedule)
+        Tile.BACK -> Triple(NeerlyColors.OkSoft, NeerlyColors.Ok, androidx.compose.material.icons.Icons.AutoMirrored.Filled.Undo)
+        Tile.COMING -> Triple(NeerlyColors.WarnSoft, NeerlyColors.Warn, androidx.compose.material.icons.Icons.AutoMirrored.Filled.Undo)
+        Tile.STUCK -> Triple(NeerlyColors.ErrSoft, NeerlyColors.Err, androidx.compose.material.icons.Icons.AutoMirrored.Filled.Undo)
+        Tile.DELIVERED -> Triple(NeerlyColors.OkSoft, NeerlyColors.Ok, androidx.compose.material.icons.Icons.Outlined.Check)
+        Tile.QUIET -> Triple(NeerlyColors.Ink100, NeerlyColors.Ink600, androidx.compose.material.icons.Icons.Outlined.Close)
+        Tile.MISSED -> Triple(NeerlyColors.WarnSoft, NeerlyColors.Warn, androidx.compose.material.icons.Icons.Outlined.Close)
+    }
+    Box(Modifier.size(48.dp).background(bg, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = fg, modifier = Modifier.size(24.dp))
+    }
 }
 
-/** Board Orders "on the way" card: status + order no., serif line, items, then code and Track ›. */
 @Composable
-private fun ActiveCard(o: OrderResponse, code: String?, onTrack: () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(NeerlyColors.CustomerDark, RoundedCornerShape(NeerlyRadius.lg)).clickable(onClick = onTrack)
-        .padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // The label follows the order: "On the way" only once a driver has it.
-            Text((if (o.status in setOf("DISPATCHED", "ARRIVING")) stringResource(R.string.cust_oh_on_way)
-                else if (o.status in setOf("VENDOR_ACCEPTED", "PREPARING")) stringResource(R.string.cust_home_being_packed)
-                else stringResource(R.string.cust_home_finding_shop)).uppercase(), Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                letterSpacing = 1.2.sp, color = Boondh.Amber)
-            Text(o.orderNumber, fontSize = 13.sp, color = Boondh.MutedOnNavy)
+private fun TileRow(o: OrderResponse, tile: Tile, sub: String, amount: String, amountColor: androidx.compose.ui.graphics.Color,
+                    divider: Boolean, strike: Boolean = false, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        TileIcon(tile)
+        Column(Modifier.weight(1f)) {
+            Text(o.vendorName ?: stringResource(R.string.cust_oh_order_no, o.orderNumber), fontSize = 17.sp,
+                fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+            Text(sub, fontSize = 14.sp, lineHeight = 19.sp, color = NeerlyColors.Ink600)
         }
-        Text(when (o.status) {
-            "DISPATCHED", "ARRIVING" -> o.driverName?.let { stringResource(R.string.cust_tr_driver_on_way, it.substringBefore(' ')) } ?: stringResource(R.string.cust_home_on_the_way)
-            "VENDOR_ACCEPTED", "PREPARING" -> stringResource(R.string.cust_oh_packing)
-            else -> stringResource(R.string.cust_home_finding_shop)
-        }, fontFamily = FontFamily.Serif, fontSize = 24.sp, lineHeight = 28.sp, color = NeerlyColors.Paper)
-        Text(listOf(itemsLine(o), o.totalAmount.rupees()).filter { it.isNotBlank() }.joinToString(" · "), fontSize = 14.sp, color = Boondh.MutedOnNavy)
-        HorizontalDivider(color = Boondh.MutedOnNavy.copy(alpha = 0.25f), modifier = Modifier.padding(vertical = 6.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 32.dp)) {
-            Box(Modifier.weight(1f)) {
-                code?.let { c ->
-                    val label = stringResource(R.string.cust_oh_code, "\u0000")
-                    Text(androidx.compose.ui.text.buildAnnotatedString {
-                        append(label.substringBefore("\u0000"))
-                        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)); append(c.toCharArray().joinToString(" ")); pop()
-                        append(label.substringAfter("\u0000"))
-                    }, fontSize = 16.sp, color = NeerlyColors.Paper)
-                }
-            }
-            Text(stringResource(R.string.cust_oh_track), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Paper)
-            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.KeyboardArrowRight, contentDescription = null,
-                tint = NeerlyColors.Paper, modifier = Modifier.size(22.dp))
+        Text(amount, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = amountColor,
+            textDecoration = if (strike) androidx.compose.ui.text.style.TextDecoration.LineThrough else null)
+        Icon(Icons.Outlined.KeyboardArrowRight, null, tint = NeerlyColors.Ink600, modifier = Modifier.size(22.dp))
+    }
+    if (divider) HorizontalDivider(color = NeerlyColors.Ink200)
+}
+
+/** One ended order: the tile and the right-hand money say what happened to the money. */
+@Composable
+private fun EndedRow(o: OrderResponse, refundDays: Int, onClick: () -> Unit) {
+    val no = o.orderNumber.shortNo()
+    val items = itemsLine(o)
+    val what = when (o.status) {
+        "CANCELLED" -> stringResource(R.string.cust_oh_cancelled)
+        "FAILED" -> stringResource(R.string.cust_oh_not_delivered)
+        else -> stringResource(R.string.cust_oh_delivered)
+    }
+    val back = o.refundedAmount ?: o.failedDelivery?.refundIfCancelled?.takeIf { it.signum() > 0 } ?: o.totalAmount
+    when {
+        o.status == "DELIVERED" ->
+            TileRow(o, Tile.DELIVERED, listOf(what, items, no).filter { it.isNotBlank() }.joinToString(" · "),
+                o.totalAmount.rupees(), NeerlyColors.Ink900, divider = true, onClick = onClick)
+        o.moneyState == "REFUNDED" ->
+            TileRow(o, Tile.BACK, listOf(what, items, no).filter { it.isNotBlank() }.joinToString(" · "),
+                stringResource(R.string.cust_oh_back, back.rupees()), NeerlyColors.Ok, divider = true, onClick = onClick)
+        o.moneyState == "REFUND_FAILED" ->
+            TileRow(o, Tile.STUCK, listOf(what, stringResource(R.string.cust_oh_refund_stuck), no).joinToString(" · "),
+                back.rupees(), NeerlyColors.Err, divider = true, onClick = onClick)
+        o.moneyState == "REFUND_PENDING" || (o.moneyState == null && o.paymentMethod != "COD" && o.status != "DELIVERED") -> {
+            // To UPI/card: the bank's promise ("refund by Mon 16 Nov"); to the wallet it's instant.
+            val by = if (o.refundMode == "WALLET") stringResource(R.string.cust_oh_refund_line)
+                else stringResource(R.string.cust_oh_refund_by, shortDay(refundBy(o.failedDelivery?.failedAt ?: o.placedAt, refundDays)))
+            TileRow(o, Tile.COMING, listOf(what, by, no).joinToString(" · "),
+                stringResource(R.string.cust_oh_coming, back.rupees()), NeerlyColors.Warn, divider = true, onClick = onClick)
+        }
+        o.status == "FAILED" ->
+            TileRow(o, Tile.MISSED, listOf(what, orderMoneyLine(o), no).joinToString(" · "),
+                o.totalAmount.rupees(), NeerlyColors.Ink500, divider = true, strike = true, onClick = onClick)
+        else ->
+            TileRow(o, Tile.QUIET, listOf(what, items, no).filter { it.isNotBlank() }.joinToString(" · "),
+                o.totalAmount.rupees(), NeerlyColors.Ink500, divider = true, strike = true, onClick = onClick)
+    }
+}
+
+/** [days] working days (Mon–Fri) after [fromIso], as an ISO instant for [shortDay]. */
+internal fun refundBy(fromIso: String?, days: Int): String? {
+    val zone = java.time.ZoneId.of("Asia/Kolkata")
+    val from = runCatching { java.time.OffsetDateTime.parse(fromIso).atZoneSameInstant(zone).toLocalDate() }
+        .recoverCatching { java.time.Instant.parse(fromIso).atZone(zone).toLocalDate() }.getOrNull() ?: return null
+    var d = from; var left = days
+    while (left > 0) {
+        d = d.plusDays(1)
+        if (d.dayOfWeek != java.time.DayOfWeek.SATURDAY && d.dayOfWeek != java.time.DayOfWeek.SUNDAY) left--
+    }
+    return d.atTime(12, 0).atZone(zone).toInstant().toString()
+}
+
+/** What an in-progress order is doing right now, for its row. */
+@Composable
+private fun activeLine(o: OrderResponse): String {
+    val no = o.orderNumber.shortNo()
+    val state = when (o.status) {
+        "PLACED", "VENDOR_ASSIGNED", "VENDOR_REJECTED" ->
+            if (o.vendorId != null) stringResource(R.string.cust_oh_row_waiting) else stringResource(R.string.cust_home_finding_shop)
+        "DISPATCHED", "ARRIVING" -> stringResource(R.string.cust_oh_on_way)
+        else -> slotLine(o) ?: stringResource(R.string.cust_oh_packing)
+    }
+    return "$state · $no"
+}
+
+/** "Coming again today, 12–3 PM" for a booked window that hasn't started. */
+@Composable
+private fun slotLine(o: OrderResponse): String? {
+    val zone = java.time.ZoneId.of("Asia/Kolkata")
+    val start = runCatching { java.time.Instant.parse(o.requestedSlotStart).atZone(zone) }.getOrNull() ?: return null
+    val end = runCatching { java.time.Instant.parse(o.requestedSlotEnd).atZone(zone) }.getOrNull() ?: return null
+    if (end.toInstant().isBefore(java.time.Instant.now())) return null
+    val today = java.time.LocalDate.now(zone)
+    val day = when (start.toLocalDate()) {
+        today -> stringResource(R.string.cust_oh_day_today)
+        today.plusDays(1) -> stringResource(R.string.cust_oh_day_tomorrow)
+        else -> shortDay(start.toInstant().toString())
+    }
+    val window = timeWindow(start.toLocalTime().toString(), end.toLocalTime().toString())
+    return if (o.redeliveryOf != null) stringResource(R.string.cust_oh_row_coming_again, day, window)
+           else stringResource(R.string.cust_oh_row_coming, day, window)
+}
+
+@Composable
+private fun activeAmount(o: OrderResponse): String =
+    if (o.redeliveryOf != null && o.paymentMethod != "COD") stringResource(R.string.cust_oh_amount_paid, o.totalAmount.rupees())
+    else o.totalAmount.rupees()
+
+/** The order on the road: "ON THE WAY · #0035 · 1 × 20L", "Ravi is 8 min away   Track ›", the code. */
+@Composable
+private fun HeroCard(o: OrderResponse, code: String?, s: OrderHistoryUiState, onTrack: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).background(NeerlyColors.CustomerDark, RoundedCornerShape(NeerlyRadius.lg))
+        .clickable(onClick = onTrack).padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.cust_oh_on_way).uppercase(), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = 1.4.sp, color = Boondh.Amber)
+            Text(listOf(o.orderNumber.shortNo(), itemsLine(o)).filter { it.isNotBlank() }.joinToString(" · "),
+                fontSize = 14.sp, color = Boondh.MutedOnNavy, maxLines = 1)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val name = (s.heroDriver ?: o.driverName)?.substringBefore(' ')
+            val eta = s.heroEtaSeconds
+            Text(when {
+                name == null -> stringResource(R.string.cust_home_on_the_way)
+                eta == null -> stringResource(R.string.cust_tr_driver_on_way, name)
+                eta < 60 || s.heroNear -> stringResource(R.string.cust_tr_driver_arriving_now, name)
+                else -> ((eta + 59) / 60).toInt().let { m -> androidx.compose.ui.res.pluralStringResource(R.plurals.cust_tr_driver_min_away, m, m, name) }
+            }, Modifier.weight(1f), fontFamily = FontFamily.Serif, fontSize = 26.sp, lineHeight = 30.sp, color = NeerlyColors.Paper)
+            Text(stringResource(R.string.cust_oh_track), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Paper)
+            Icon(Icons.Outlined.KeyboardArrowRight, contentDescription = null, tint = NeerlyColors.Paper, modifier = Modifier.size(24.dp))
+        }
+        code?.let { c ->
+            val label = stringResource(R.string.cust_oh_code, "\u0000")
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                append(label.substringBefore("\u0000"))
+                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, letterSpacing = 2.sp)); append(c.chunked(3).joinToString(" ")); pop()
+                append(label.substringAfter("\u0000"))
+            }, fontSize = 17.sp, color = Boondh.MutedOnNavy)
         }
     }
 }
 
 @Composable
 private fun itemsLine(o: OrderResponse) = o.items.map { stringResource(R.string.cust_qty_item, it.quantity, it.productName) }.joinToString(", ")
-@Composable
-private fun endLine(o: OrderResponse) = when (o.status) {
-    "CANCELLED" -> stringResource(R.string.cust_oh_cancelled)
-    "FAILED" -> stringResource(R.string.cust_oh_failed)
-    else -> ""
-}
-
-@Composable
-private fun HistoryRow(
-    o: OrderResponse, onOpen: (String) -> Unit, onRate: (String, String) -> Unit, onInvoice: (String) -> Unit,
-    onRefunds: () -> Unit, onTryAgain: (String) -> Unit, onReorder: () -> Unit
-) {
-    val undelivered = o.status in ENDED_UNDELIVERED
-    val refund = o.moneyState in setOf("REFUND_PENDING", "REFUNDED", "REFUND_FAILED") ||
-        (o.moneyState == null && undelivered && o.paymentMethod != "COD")
-    Column(Modifier.fillMaxWidth().clickable { onOpen(o.id) }.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(verticalAlignment = Alignment.Top) {
-            Text(o.vendorName ?: stringResource(R.string.cust_oh_order_no, o.orderNumber), Modifier.weight(1f),
-                fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
-            Text(o.totalAmount.rupees(), fontSize = 17.sp, fontWeight = FontWeight.Bold,
-                color = if (undelivered) NeerlyColors.Ink500 else NeerlyColors.Ink900,
-                textDecoration = if (undelivered) androidx.compose.ui.text.style.TextDecoration.LineThrough else null)
-        }
-        Text(listOf(itemsLine(o), "#" + o.orderNumber.substringAfterLast('-')).filter { it.isNotBlank() }.joinToString(" · "),
-            fontSize = 14.sp, color = NeerlyColors.Ink600)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val (word, wordColor) = when (o.status) {
-                "CANCELLED" -> stringResource(R.string.cust_oh_cancelled) to NeerlyColors.Err
-                "FAILED" -> stringResource(R.string.cust_oh_not_delivered) to NeerlyColors.Warn
-                else -> stringResource(R.string.cust_oh_delivered) to NeerlyColors.Ok
-            }
-            Text(androidx.compose.ui.text.buildAnnotatedString {
-                pushStyle(androidx.compose.ui.text.SpanStyle(color = wordColor, fontWeight = FontWeight.Bold)); append(word); pop()
-                if (undelivered) {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = if (refund) NeerlyColors.Ok else NeerlyColors.Ink600))
-                    append(" · "); append(orderMoneyLine(o).replaceFirstChar { it.lowercase() }); pop()
-                }
-            }, Modifier.weight(1f), fontSize = 15.sp)
-            val action: Pair<String, () -> Unit>? = when {
-                !undelivered -> null
-                refund -> stringResource(R.string.cust_oh_see_refund) to onRefunds
-                o.status == "FAILED" -> stringResource(R.string.cust_oh_try_again) to { onTryAgain(o.id) }
-                else -> stringResource(R.string.cust_oh_reorder) to onReorder
-            }
-            // Board OrdersStates: the action is plain text sitting on the state line, so the row
-            // stays as tight as the board. Its tap area is the text plus 6 dp — below the 48 dp
-            // guideline (logged as a design issue); the whole row still opens the order.
-            action?.let { (label, go) ->
-                Text(label, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary,
-                    modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = go)
-                        .padding(horizontal = 6.dp, vertical = 6.dp))
-            }
-        }
-        if (o.status == "DELIVERED") Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
-            Pillbutton(stringResource(R.string.cust_oh_reorder), filled = true, onClick = onReorder)
-            Pillbutton(stringResource(R.string.cust_oh_rate), filled = false) { onRate(o.id, o.vendorName ?: o.orderNumber) }
-            Pillbutton(stringResource(R.string.cust_oh_invoice), filled = false) { onInvoice(o.id) }
-        }
-    }
-    HorizontalDivider(color = NeerlyColors.Ink200)
-}
 
 private fun dayKey(iso: String?): String = iso?.take(10).orEmpty()
 

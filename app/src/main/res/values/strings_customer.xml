@@ -928,4 +928,44 @@
     <string name="cust_rv_how_was">How was %1$s today?</string>
     <string name="cust_home_night">Hello.</string>
     <string name="cust_home_night_name">Hello, %1$s.</string>
+    <string name="cust_wait_reassure">If they can\'t take it, we\'ll show you another shop. You won\'t be charged twice.</string>
+    <string name="cust_find_title">Finding a shop near you</string>
+    <plurals name="cust_find_body">
+        <item quantity="one">We\'ve asked %d shop.</item>
+        <item quantity="other">We\'ve asked %d shops.</item>
+    </plurals>
+    <plurals name="cust_find_body_tail">
+        <item quantity="one">One usually says yes in under %d minute.</item>
+        <item quantity="other">One usually says yes in under %d minutes.</item>
+    </plurals>
+    <plurals name="cust_find_body_none">
+        <item quantity="one">We\'re asking shops near you. One usually says yes in under %d minute.</item>
+        <item quantity="other">We\'re asking shops near you. One usually says yes in under %d minutes.</item>
+    </plurals>
+    <string name="cust_find_looking">Looking for %1$s</string>
+    <string name="cust_find_step">Finding shop</string>
+    <string name="cust_oh_f_all">All</string>
+    <string name="cust_oh_f_active">Active</string>
+    <string name="cust_oh_f_cancelled">Cancelled</string>
+    <string name="cust_oh_f_refunds">Refunds</string>
+    <string name="cust_oh_in_progress">In progress · %1$d</string>
+    <string name="cust_oh_row_waiting">Waiting for the shop to accept</string>
+    <string name="cust_oh_row_coming">Coming %1$s, %2$s</string>
+    <string name="cust_oh_row_coming_again">Coming again %1$s, %2$s</string>
+    <string name="cust_oh_day_today">today</string>
+    <string name="cust_oh_day_tomorrow">tomorrow</string>
+    <string name="cust_oh_amount_paid">%1$s paid</string>
+    <string name="cust_oh_back">%1$s back</string>
+    <string name="cust_oh_coming">%1$s coming</string>
+    <string name="cust_oh_refund_by">refund by %1$s</string>
+    <string name="cust_oh_refund_stuck">refund stuck — we\'re on it</string>
+    <plurals name="cust_oh_cancelled_group">
+        <item quantity="one">%d cancelled order</item>
+        <item quantity="other">%d cancelled orders</item>
+    </plurals>
+    <string name="cust_oh_group_sub">Nothing was charged · %1$s to %2$s</string>
+    <string name="cust_oh_group_sub_one">Nothing was charged · %1$s</string>
+    <string name="cust_oh_show">Show</string>
+    <string name="cust_oh_hide">Hide</string>
+    <string name="cust_oh_none_here">Nothing here yet.</string>
 </resources>

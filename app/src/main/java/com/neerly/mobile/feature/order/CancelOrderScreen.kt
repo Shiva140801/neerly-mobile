@@ -49,6 +49,8 @@ data class CancelUiState(
     /** When the cancel went through and the reason the customer picked — shown on the done page. */
     val cancelledAt: java.time.Instant? = null,
     val reason: String? = null,
+    /** Read back after the cancel: the ended-order page tells the story from the server. */
+    val timeline: com.neerly.mobile.data.dto.OrderTimelineResponse? = null,
     val error: String? = null
 )
 
@@ -81,9 +83,25 @@ class CancelOrderViewModel @Inject constructor(
                 // The cancel response leaves out the shop's name; keep the one we already had.
                 .onSuccess { _state.value = _state.value.copy(cancelling = false, cancelled = true,
                     order = it.copy(vendorName = it.vendorName ?: _state.value.order?.vendorName),
-                    cancelledAt = java.time.Instant.now(), reason = reason) }
+                    cancelledAt = java.time.Instant.now(), reason = reason)
+                    readBack() }
                 .onFailure { _state.value = _state.value.copy(cancelling = false,
                     error = it.userMessage("cancel", strings.get(R.string.cust_cx_failed))) }
+        }
+    }
+
+    /**
+     * After the cancel, the order and its timeline again: the refund row and the money state
+     * are written in the same request, so the ended-order page (user design "You cancelled
+     * this order") can show them. A failure keeps the local done page.
+     */
+    private fun readBack() {
+        viewModelScope.launch {
+            val shop = _state.value.order?.vendorName
+            runCatching { api.order(orderId) }.onSuccess { o ->
+                _state.value = _state.value.copy(order = o.copy(vendorName = o.vendorName ?: shop))
+            }
+            runCatching { api.orderTimeline(orderId) }.onSuccess { _state.value = _state.value.copy(timeline = it) }
         }
     }
 
@@ -113,6 +131,7 @@ private val REASONS = listOf(R.string.cust_cx_r_late, R.string.cust_cx_r_mistake
 @Composable
 fun CancelOrderScreen(onBack: () -> Unit, onRefunds: () -> Unit, onRefundSetting: () -> Unit,
                       onOrderAgain: () -> Unit = {}, onWallet: () -> Unit = {}, onOrders: () -> Unit = onBack,
+                      onHelp: (String) -> Unit = {},
                       vm: CancelOrderViewModel = hiltViewModel()) {
     val s by vm.state.collectAsState()
     val cfg = LocalAppConfig.current
@@ -129,6 +148,15 @@ fun CancelOrderScreen(onBack: () -> Unit, onRefunds: () -> Unit, onRefundSetting
         else -> stringResource(R.string.cust_cx_dest_upi, cfg.refundDaysMin, cfg.refundDaysMax)
     }
 
+    if (s.cancelled && o != null && s.timeline != null) {
+        var photo by remember { mutableStateOf<String?>(null) }
+        EndedOrderPage(o, s.timeline, reviewed = false, onBack = onOrders,
+            onOrderAgain = { if (vm.reorder()) onOrderAgain() }, onWallet = onWallet, onRefunds = onRefunds,
+            onHelp = { onHelp(o.id) }, onIWasHome = { onHelp(o.id) }, onRate = {}, onInvoice = {},
+            onPhoto = { photo = it })
+        photo?.let { com.neerly.mobile.core.design.MediaPhotoViewer(it) { photo = null } }
+        return
+    }
     if (s.cancelled && o != null && q != null) {
         CancelledPage(s, o, q, prepaid, toWallet || o.paymentMethod == "WALLET" || o.refundMode == "WALLET", destination,
             onBack = onOrders, onOrderAgain = { if (vm.reorder()) onOrderAgain() }, onWallet = onWallet, onRefunds = onRefunds)

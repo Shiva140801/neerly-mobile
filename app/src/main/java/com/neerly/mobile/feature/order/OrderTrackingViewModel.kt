@@ -120,8 +120,11 @@ class OrderTrackingViewModel @Inject constructor(
         } else null
         // Ended orders show their story (placed → cancelled / not delivered → money back).
         val timeline = if (order.status in TERMINAL) runCatching { repo.orderTimeline(orderId) }.getOrNull() else null
+        // No shop has said yes yet: when the current shop was asked, and how many have been.
+        val routing = if (order.status in SEARCHING) runCatching { repo.orderRouting(orderId) }.getOrNull() else null
         updateFrom(order, tracking)
         if (timeline != null) _state.value = _state.value.copy(timeline = timeline)
+        _state.value = _state.value.copy(routing = routing ?: _state.value.routing.takeIf { order.status in SEARCHING })
     }
 
     private fun updateFrom(o: OrderResponse, t: OrderTrackingResponse?) {
@@ -169,6 +172,9 @@ class OrderTrackingViewModel @Inject constructor(
     companion object {
         val TERMINAL = setOf("DELIVERED", "CANCELLED", "FAILED")
 
+        /** No shop has accepted yet — the waiting / finding-a-shop screens. */
+        val SEARCHING = setOf("PLACED", "VENDOR_ASSIGNED", "VENDOR_REJECTED")
+
         /** Statuses during which the driver is on the road and the map is live. */
         val IN_FLIGHT = setOf("DISPATCHED", "ARRIVING")
 
@@ -196,5 +202,6 @@ data class OrderTrackingUiState(
     val codeRequesting: Boolean = false,
     val codeError: String? = null,
     val reviewed: Boolean = false,
-    val timeline: com.neerly.mobile.data.dto.OrderTimelineResponse? = null
+    val timeline: com.neerly.mobile.data.dto.OrderTimelineResponse? = null,
+    val routing: com.neerly.mobile.data.dto.OrderRoutingResponse? = null
 )

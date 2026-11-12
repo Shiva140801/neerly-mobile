@@ -83,8 +83,9 @@ fun OrderTrackingScreen(
     // still waiting for the customer's choice keeps the DeliveryFailed card below.
     if (order != null && online) {
         val awaitingChoice = order.status == "FAILED" && order.failedDelivery?.state in setOf("AWAITING", "DISPUTED")
-        if (order.status in setOf("PLACED", "VENDOR_ASSIGNED")) {
-            WaitingForShop(order, state.deliveryCode, t?.shopPhone, onBack, onCancel = { onCancel(order.id) }, onHelp = { onFileComplaint(order.id) })
+        if (order.status in OrderTrackingViewModel.SEARCHING) {
+            WaitingForShop(order, state.deliveryCode, t?.shopPhone, state.routing, onBack,
+                onCancel = { onCancel(order.id) }, onHelp = { onFileComplaint(order.id) })
             return
         }
         // No shop took it (failed before any driver) keeps the existing "See other shops" state.
