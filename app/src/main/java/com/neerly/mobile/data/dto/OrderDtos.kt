@@ -115,8 +115,13 @@ data class OrderItemResponse(
     val unitPrice: BigDecimal,
     val subtotal: BigDecimal,
     val containerMode: String? = null,
-    val depositAmount: BigDecimal? = null
+    val depositAmount: BigDecimal? = null,
+    /** A jar that comes back; false for ice bags, sealed cases and one-way packs. */
+    val returnable: Boolean = true
 )
+
+/** Any returnable jar in the order: the copy says "water" and "jars" only then. */
+val OrderResponse.hasJars: Boolean get() = items.any { it.returnable }
 
 @JsonClass(generateAdapter = true)
 data class CancelOrderRequest(val reason: String)
@@ -157,6 +162,7 @@ data class OrderTrackingResponse(
     /** GOOGLE = road route; ESTIMATE = distance/time estimated. */
     val routeSource: String? = null
 )
+
 
 /** GET /customer/orders/{id}/timeline — the order page's story (see backend OrderTimeline). */
 data class OrderTimelineResponse(

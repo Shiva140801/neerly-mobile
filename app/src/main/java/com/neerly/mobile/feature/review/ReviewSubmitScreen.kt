@@ -30,8 +30,10 @@ internal fun reviewText(tags: Collection<String>, note: String, order: List<Stri
         .joinToString("\n").ifBlank { null }
 
 /**
- * Board 16 — rate the delivery. The backend keeps two axes (the delivery and the water), so
- * both get stars; "what stood out" chips and an optional note become the review text.
+ * Board RateOrder — one row of stars for the whole delivery (two rows read as a form; final
+ * test 2026-11-12). The backend still keeps the delivery and water scores, so the one rating
+ * fills both. "What stood out" chips and an optional note become the review text. No tip:
+ * the backend has no tips yet.
  * The VM is the same instance the NavHost submits through (same back-stack entry), so the
  * screen can show its progress and errors.
  */
@@ -44,17 +46,19 @@ fun ReviewSubmitScreen(
     vm: ReviewSubmitViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
-    var vendorStars by remember { mutableIntStateOf(0) }
-    var waterStars by remember { mutableIntStateOf(0) }
+    var stars by remember { mutableIntStateOf(0) }
     var note by remember { mutableStateOf("") }
     var picked by remember { mutableStateOf(setOf<String>()) }
-    val tagLabels = RATE_TAGS.map { stringResource(it) }
+    val o by vm.order.collectAsState()
+    val hasJars by vm.hasJars.collectAsState()
+    // Jar chips only when jars came: an ice bag has no seal to keep or empty to swap.
+    val jarTags = setOf(R.string.cust_rv_t_clean, R.string.cust_rv_t_seal, R.string.cust_rv_t_swap)
+    val tagLabels = RATE_TAGS.filter { hasJars || it !in jarTags }.map { stringResource(it) }
     // The route carries the shop name, or the order number when that's all the caller had.
     val isOrderNumber = Regex("^[A-Z]{3}-\\d").containsMatchIn(vendorName)
     val shop = vendorName.takeUnless { isOrderNumber }
 
     LaunchedEffect(orderId) { vm.loadOrder(orderId) }
-    val o by vm.order.collectAsState()
     val driver = o?.driverName?.substringBefore(' ')?.takeIf { it.isNotBlank() }
     // Board RateOrder eyebrow: "Delivered Fri 6 Nov, 7:24 AM · BND-26-04194".
     val eyebrow = o?.let { t -> listOfNotNull(
@@ -64,20 +68,22 @@ fun ReviewSubmitScreen(
     BoondhPage(
         title = if (driver != null) "" else stringResource(R.string.cust_rv_title),
         subtitle = if (driver != null) null else if (isOrderNumber) stringResource(R.string.cust_co_payment_desc, vendorName) else stringResource(R.string.cust_rv_from, vendorName),
-        onBack = onBack, backLabel = stringResource(R.string.cust_skip),
-        // Board RateOrder: "Skip" on the top row.
-        topAction = { androidx.compose.material3.TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.cust_skip), color = NeerlyColors.CustomerPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold) } },
+        // Board RateOrder: no chevron — the eyebrow and "Skip" share the top row (drawn below).
+        onBack = if (driver != null) null else onBack, backLabel = stringResource(R.string.cust_skip),
+        topAction = { SkipButton(onBack) },
         footer = {
             state.error?.let { Notice(it, Tone.Bad) }
             PrimaryButton(if (state.submitting) stringResource(R.string.cust_rv_sending) else stringResource(R.string.cust_rv_send), {
-                onSubmit((vendorStars + waterStars + 1) / 2, vendorStars, waterStars, reviewText(picked, note, tagLabels))
-            }, enabled = vendorStars in 1..5 && waterStars in 1..5 && !state.submitting)
+                onSubmit(stars, stars, stars, reviewText(picked, note, tagLabels))
+            }, enabled = stars in 1..5 && !state.submitting)
         }
     ) {
         if (driver != null) item {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                eyebrow?.let { Text(it, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink600) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(eyebrow.orEmpty(), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink600)
+                    SkipButton(onBack)
+                }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     // Round initial tile, amber like the board.
                     Box(Modifier.size(72.dp).background(NeerlyColors.WarnSoft, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
@@ -87,8 +93,7 @@ fun ReviewSubmitScreen(
                 }
             }
         }
-        item { StarRow(stringResource(R.string.cust_rv_delivery), stringResource(R.string.cust_rv_delivery_hint), vendorStars) { vendorStars = it } }
-        item { StarRow(stringResource(R.string.cust_rv_water), stringResource(R.string.cust_rv_water_hint), waterStars) { waterStars = it } }
+        item { StarRow(stringResource(R.string.cust_rv_delivery), stars) { stars = it } }
         item {
             // Board: "What stood out?" in sentence case; selected chips filled ink.
             Text(stringResource(R.string.cust_rv_stood_out).lowercase().replaceFirstChar { it.uppercase() },
@@ -126,11 +131,16 @@ fun ReviewSubmitScreen(
 }
 
 @Composable
-private fun StarRow(title: String, hint: String, rating: Int, onRate: (Int) -> Unit) {
-    // Board RateOrder: no card — a bold line, big amber stars, the verdict word under them.
+private fun SkipButton(onSkip: () -> Unit) =
+    androidx.compose.material3.TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(R.string.cust_skip), color = NeerlyColors.CustomerPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    }
+
+@Composable
+private fun StarRow(title: String, rating: Int, onRate: (Int) -> Unit) {
+    // Board RateOrder: no card and no label — big amber stars under the question, the verdict word under them.
+    // [title] only names the stars for TalkBack.
     androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
-        Text(hint, fontSize = 14.sp, color = NeerlyColors.Ink600)
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.offset(x = (-8).dp)) {
             for (i in 1..5) {
                 val on = i <= rating

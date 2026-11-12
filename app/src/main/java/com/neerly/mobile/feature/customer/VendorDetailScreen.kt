@@ -165,9 +165,11 @@ fun VendorDetailScreen(
                                 val soldOut = p.status != "AVAILABLE"
                                 val inCart = vm.quantityInCart(p.id)
                                 // Board Vendor rows: name, what it is, price; Add or the outlined stepper.
-                                // Closed shop: prices readable, nothing added. Sold out: muted + other options.
+                                // Closed shop with no slot to book: prices readable, nothing added. A paused shop
+                                // still takes slots for after it, so its rows add to the cart and checkout asks for one.
+                                // Sold out: muted + other options.
                                 com.neerly.mobile.core.design.ListRow(divider = i < state.products.lastIndex, onClick = when {
-                                    state.closed -> null
+                                    !state.addable -> null
                                     soldOut -> ({ vm.openSoldOut(p.id) })
                                     else -> ({ sheetProduct = p })
                                 }) {
@@ -185,7 +187,7 @@ fun VendorDetailScreen(
                                         if (!soldOut) Text(p.price.asRupees(), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
                                     }
                                     when {
-                                        state.closed -> Unit
+                                        !state.addable -> Unit
                                         soldOut -> Text(stringResource(R.string.cust_shop2_other_options), color = NeerlyColors.CustomerPrimary,
                                             fontSize = 15.sp, fontWeight = FontWeight.Bold)
                                         inCart > 0 -> Row(Modifier.border(1.5.dp, NeerlyColors.CustomerPrimary, RoundedCornerShape(12.dp)),
@@ -348,26 +350,26 @@ private fun VendorDetailError(message: String, onRetry: () -> Unit, onBack: () -
     }
 }
 
-/** Board VendorClosed: why it's shut, when it's back, and "ping me when they open". */
+/**
+ * Board VendorClosed: a dark panel with why it's shut (amber eyebrow), when it's back and
+ * what can still be booked, then "ping me when they open" as the page's main button.
+ */
 @Composable
 private fun ClosedPanel(v: com.neerly.mobile.data.dto.VendorCardResponse, state: VendorDetailUiState, onPing: () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(NeerlyColors.WarnSoft).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        com.neerly.mobile.core.design.Pill(when {
-            v.openState == "PAUSED" -> stringResource(R.string.cust_shop_paused)
-            v.closedLabel != null -> stringResource(R.string.cust_shop_closed_for, v.closedLabel)
-            else -> stringResource(R.string.cust_shop_closed)
-        }, com.neerly.mobile.core.design.Tone.Warn)
-        v.backOn?.let { iso ->
-            val back = runCatching {
-                java.time.Instant.parse(iso).atZone(java.time.ZoneId.of("Asia/Kolkata"))
-                    .format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMM, h a", com.neerly.mobile.core.util.AppLocale.locale))
-            }.getOrNull()
-            back?.let { Text(stringResource(R.string.cust_shop_back_on, it), fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                fontSize = 22.sp, color = NeerlyColors.Ink900) }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxWidth().background(NeerlyColors.Ink900, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+            .padding(horizontal = 18.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(when {
+                v.openState == "PAUSED" -> stringResource(R.string.cust_shop_paused)
+                v.closedLabel != null -> stringResource(R.string.cust_shop_closed_for, v.closedLabel)
+                else -> stringResource(R.string.cust_shop_closed)
+            }.uppercase(), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, color = com.neerly.mobile.core.design.Boondh.Amber)
+            com.neerly.mobile.core.design.backLine(v.backOn)?.let { Text(it, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                fontSize = 23.sp, lineHeight = 28.sp, color = NeerlyColors.Paper) }
+            Text(stringResource(if (state.canSchedule) R.string.cust_shop_closed_body else R.string.cust_shop_closed_body_no_slots), fontSize = 15.sp, lineHeight = 22.sp, color = com.neerly.mobile.core.design.Boondh.MutedOnNavy)
         }
-        Text(stringResource(R.string.cust_shop_closed_body), fontSize = 14.sp, lineHeight = 20.sp, color = NeerlyColors.Ink700)
         if (state.pingOn) com.neerly.mobile.core.design.Notice(stringResource(R.string.cust_shop_ping_on), com.neerly.mobile.core.design.Tone.Ok)
-        else com.neerly.mobile.core.design.SecondaryButton(stringResource(R.string.cust_shop_ping_me), onPing, enabled = !state.pinging)
+        else com.neerly.mobile.core.design.PrimaryButton(stringResource(R.string.cust_shop_ping_me), onPing, enabled = !state.pinging)
         state.message?.let { com.neerly.mobile.core.design.Notice(it, com.neerly.mobile.core.design.Tone.Bad) }
     }
 }

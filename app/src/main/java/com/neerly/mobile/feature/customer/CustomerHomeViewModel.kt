@@ -52,7 +52,7 @@ class CustomerHomeViewModel @Inject constructor(
         val vendorId = o.vendorId ?: return false
         o.items.forEachIndexed { i, it ->
             val item = com.neerly.mobile.data.cart.CartItem(it.productId, it.productName, it.unitPrice, it.quantity,
-                keepContainer = it.containerMode != "TRANSFER_AND_RETURN")
+                keepContainer = it.containerMode != "TRANSFER_AND_RETURN", returnable = it.returnable)
             if (i == 0) cart.replaceWithNewVendor(vendorId, o.vendorName ?: strings.get(R.string.cust_your_shop), item)
             else cart.addItem(vendorId, o.vendorName ?: strings.get(R.string.cust_your_shop), item)
         }
@@ -119,6 +119,10 @@ class CustomerHomeViewModel @Inject constructor(
                     .filter { it.status == "ACTIVE" && it.nextDeliveryDate != null }.minByOrNull { it.nextDeliveryDate!! }
                 val name = runCatching { repo.me().displayName }.getOrNull()
                 // Nobody serves this pincode: is the customer already on its waitlist?
+                // The usual's shop is paused or closed: can it still take a slot for later?
+                val usualShop = vendors.firstOrNull { it.id == usual?.vendorId }
+                val usualCanSchedule = if (usualShop != null && !usualShop.takingOrders)
+                    com.neerly.mobile.core.design.canScheduleAt(discovery, usualShop.id) ?: true else true
                 val waiting = vendors.isEmpty() && runCatching { discovery.myWaitlist() }.getOrDefault(emptyList())
                     .any { it.vendorId == null && it.pincode == pincode }
                 HomeUiState(
@@ -132,6 +136,7 @@ class CustomerHomeViewModel @Inject constructor(
                     activeOrders = active,
                     wallet = wallet,
                     usual = usual,
+                    usualCanSchedule = usualCanSchedule,
                     nextSubscription = nextSub,
                     name = name
                 )
@@ -179,6 +184,8 @@ data class HomeUiState(
     val activeOrders: List<OrderResponse> = emptyList(),
     val wallet: WalletResponse? = null,
     val usual: com.neerly.mobile.data.dto.OrderResponse? = null,
+    /** False when the usual's closed shop has no slot to book either: offer other shops instead. */
+    val usualCanSchedule: Boolean = true,
     val nextSubscription: com.neerly.mobile.data.dto.SubscriptionResponse? = null,
     val name: String? = null,
     val error: String? = null,

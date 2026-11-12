@@ -60,7 +60,9 @@ data class CartItem(
     val unitPrice: BigDecimal,
     val quantity: Int,
     val keepContainer: Boolean = true,
-    val depositPerContainer: BigDecimal? = null
+    val depositPerContainer: BigDecimal? = null,
+    /** A jar that comes back; false for ice bags and sealed cases (the bill then says "Items", not "Water"). */
+    val returnable: Boolean = true
 ) {
     init {
         require(quantity in 1..10) { "Quantity must be 1-10 (events flow for >10)" }

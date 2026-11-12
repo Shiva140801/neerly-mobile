@@ -545,4 +545,5 @@
     <string name="drv_add">जोड़ें</string>
     <string name="drv_change">बदलें</string>
     <string name="drv_location_only_on_duty">आपकी लोकेशन सिर्फ़ ड्यूटी के दौरान दुकान के साथ शेयर होती है।</string>
+    <string name="drv_check_item">देखें कि सामान सही है और पैक बंद है</string>
 </resources>

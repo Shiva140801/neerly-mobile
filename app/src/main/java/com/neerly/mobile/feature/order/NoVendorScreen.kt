@@ -1,11 +1,20 @@
 package com.neerly.mobile.feature.order
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.neerly.mobile.core.design.InitialsTile
+import com.neerly.mobile.core.design.PageTitle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,12 +32,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.neerly.mobile.R
-import com.neerly.mobile.core.design.BoondhCard
 import com.neerly.mobile.core.design.BoondhPage
 import com.neerly.mobile.core.design.LoadState
 import com.neerly.mobile.core.design.NeerlyColors
 import com.neerly.mobile.core.design.Notice
-import com.neerly.mobile.core.design.PrimaryButton
 import com.neerly.mobile.core.design.SectionLabel
 import com.neerly.mobile.core.design.SecondaryButton
 import com.neerly.mobile.core.design.Tone
@@ -133,53 +140,92 @@ fun NoVendorScreen(
     LaunchedEffect(s.rerouted) { s.rerouted?.let(onRerouted) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val shop = s.data?.originalShopName
+    // Board NoVendor: a blank-faced jar, the title and body in the page, then the same basket
+    // priced at other open shops. The whole card is the one tap (it used to need a second
+    // button inside each card); the first, quickest shop is outlined.
     BoondhPage(
-        title = shop?.let { stringResource(R.string.cust_nv_title, it) } ?: stringResource(R.string.cust_nv_title_generic),
+        title = "",
         onBack = onBack,
-        subtitle = stringResource(R.string.cust_nv_body),
         footer = {
             if (shop != null) SecondaryButton(stringResource(R.string.cust_nv_wait, shop), {
                 scope.launch { if (vm.refillCartForOriginalShop()) onPickLaterSlot() }
-            })
-            TextButton(onClick = onDrop, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.cust_nv_drop), color = NeerlyColors.Err, fontWeight = FontWeight.SemiBold)
+            }, modifier = Modifier.border(1.dp, NeerlyColors.CustomerPrimary, androidx.compose.foundation.shape.RoundedCornerShape(14.dp)))
+            TextButton(onClick = onDrop, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.cust_nv_drop), color = NeerlyColors.Ink600, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
     ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                BlankJar()
+                PageTitle(shop?.let { stringResource(R.string.cust_nv_title, it) } ?: stringResource(R.string.cust_nv_title_generic), 30)
+                Text(stringResource(R.string.cust_nv_body), fontSize = 16.sp, lineHeight = 24.sp, color = NeerlyColors.Ink600)
+            }
+        }
         if (s.loading) { item { LoadState(true, null, vm::load) }; return@BoondhPage }
         s.error?.let { e -> item { Notice(e, Tone.Bad) } }
         val alts = s.data?.alternatives.orEmpty()
         item { SectionLabel(stringResource(R.string.cust_nv_others)) }
         if (alts.isEmpty() && s.data != null) item { Text(stringResource(R.string.cust_nv_none), fontSize = 14.sp, color = NeerlyColors.Ink600) }
-        alts.forEach { a -> item(key = a.vendorId) { AlternativeCard(a, shop, sending = s.sending == a.vendorId, enabled = s.sending == null) { vm.sendTo(a) } } }
+        alts.forEachIndexed { i, a -> item(key = a.vendorId) {
+            AlternativeCard(a, shop, first = i == 0, sending = s.sending == a.vendorId, enabled = s.sending == null) { vm.sendTo(a) }
+        } }
+    }
+}
+
+/** The board's jar with a flat mouth: outline, cap and a straight-line face. Decorative. */
+@Composable
+private fun BlankJar() {
+    val ink = NeerlyColors.Ink900
+    val paper = NeerlyColors.Paper
+    androidx.compose.foundation.Canvas(Modifier.size(width = 72.dp, height = 96.dp).clearAndSetSemantics { }) {
+        val w = size.width; val h = size.height; val st = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.045f)
+        val r = androidx.compose.ui.geometry.CornerRadius(w * 0.08f)
+        drawRoundRect(paper, Offset(w * 0.31f, 0f), Size(w * 0.38f, h * 0.12f), r)
+        drawRoundRect(ink, Offset(w * 0.31f, 0f), Size(w * 0.38f, h * 0.12f), r, style = st)
+        val body = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * 0.36f, h * 0.12f); lineTo(w * 0.36f, h * 0.22f); lineTo(w * 0.12f, h * 0.36f)
+            quadraticTo(0f, h * 0.38f, 0f, h * 0.48f); lineTo(0f, h * 0.88f); quadraticTo(0f, h, w * 0.14f, h)
+            lineTo(w * 0.86f, h); quadraticTo(w, h, w, h * 0.88f); lineTo(w, h * 0.48f)
+            quadraticTo(w, h * 0.38f, w * 0.88f, h * 0.36f); lineTo(w * 0.64f, h * 0.22f); lineTo(w * 0.64f, h * 0.12f); close()
+        }
+        drawPath(body, paper); drawPath(body, ink, style = st)
+        drawCircle(ink, w * 0.04f, Offset(w * 0.36f, h * 0.58f)); drawCircle(ink, w * 0.04f, Offset(w * 0.64f, h * 0.58f))
+        drawLine(ink, Offset(w * 0.3f, h * 0.7f), Offset(w * 0.7f, h * 0.7f), strokeWidth = w * 0.045f,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round)
     }
 }
 
 @Composable
-private fun AlternativeCard(a: AlternativeShopDto, originalShop: String?, sending: Boolean, enabled: Boolean, onSend: () -> Unit) {
-    BoondhCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(a.businessName, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
-                val lines = a.lines.map {
-                    stringResource(R.string.cust_qty_item, it.quantity, it.name) + " " + it.lineTotal.asRupees()
-                }.joinToString(" + ")
-                val extras = listOfNotNull(
-                    stringResource(R.string.cust_home_eta, a.etaMinutesMin, a.etaMinutesMax),
-                    lines,
-                    a.deliveryFee.takeIf { it.signum() > 0 }?.let { stringResource(R.string.cust_nv_plus_delivery, it.asRupees()) },
-                    *a.missing.map { stringResource(R.string.cust_nv_missing, it) }.toTypedArray(),
-                    if (a.promoDropped && originalShop != null) stringResource(R.string.cust_nv_promo_dropped, originalShop) else null
-                )
-                Text(extras.joinToString(" · "), fontSize = 13.sp, lineHeight = 19.sp, color = NeerlyColors.Ink600)
-            }
-            Spacer(Modifier.width(10.dp))
-            Text(a.totalAmount.asRupees(), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+private fun AlternativeCard(a: AlternativeShopDto, originalShop: String?, first: Boolean, sending: Boolean, enabled: Boolean, onSend: () -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+    val sendLabel = stringResource(R.string.cust_nv_send_here, a.businessName, a.totalAmount.asRupees())
+    Row(
+        Modifier.fillMaxWidth().background(NeerlyColors.Paper, shape)
+            .border(if (first) 2.dp else 1.dp, if (first) NeerlyColors.CustomerPrimary else NeerlyColors.Ink200, shape)
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClickLabel = sendLabel, onClick = onSend)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        val tint = if (first) NeerlyColors.WarnSoft to NeerlyColors.Warn else NeerlyColors.OkSoft to NeerlyColors.Ok
+        InitialsTile(initials(a.businessName), bg = tint.first, fg = tint.second, size = 44.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(a.businessName, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+            val lines = a.lines.map {
+                stringResource(R.string.cust_qty_item, it.quantity, it.name) + " " + it.lineTotal.asRupees()
+            }.joinToString(" + ")
+            val extras = listOfNotNull(
+                stringResource(R.string.cust_home_eta, a.etaMinutesMin, a.etaMinutesMax),
+                lines + (a.deliveryFee.takeIf { it.signum() > 0 }?.let { " " + stringResource(R.string.cust_nv_plus_delivery, it.asRupees()) } ?: ""),
+                *a.missing.map { stringResource(R.string.cust_nv_missing, it) }.toTypedArray(),
+                if (a.promoDropped && originalShop != null) stringResource(R.string.cust_nv_promo_dropped, originalShop) else null,
+                if (sending) stringResource(R.string.cust_nv_sending) else if (!first) stringResource(R.string.cust_nv_tap_to_ask) else null
+            )
+            Text(extras.joinToString(" · "), fontSize = 13.sp, lineHeight = 19.sp, color = NeerlyColors.Ink600)
         }
-        PrimaryButton(
-            if (sending) stringResource(R.string.cust_nv_sending)
-            else stringResource(R.string.cust_nv_send_here, a.businessName, a.totalAmount.asRupees()),
-            onSend, enabled = enabled
-        )
+        Text(a.totalAmount.asRupees(), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
     }
 }
+
+private fun initials(name: String): String =
+    name.split(' ').filter { it.isNotBlank() && it[0].isLetter() }.take(2).joinToString("") { it.take(1).uppercase() }.ifBlank { "•" }

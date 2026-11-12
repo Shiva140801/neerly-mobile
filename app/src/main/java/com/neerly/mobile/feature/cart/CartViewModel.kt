@@ -28,10 +28,18 @@ import javax.inject.Inject
 class CartViewModel @Inject constructor(
     private val store: CartStore,
     private val api: NeerlyApi,
+    private val discovery: com.neerly.mobile.data.api.DiscoveryApi,
     private val strings: com.neerly.mobile.core.util.Strings
 ) : ViewModel() {
 
     val cart: StateFlow<Cart> = store.state
+
+    /** The cart's shop as last read: a paused or closed shop can't take a right-now order. */
+    private val _shop = MutableStateFlow<com.neerly.mobile.data.dto.VendorCardResponse?>(null)
+    val shop: StateFlow<com.neerly.mobile.data.dto.VendorCardResponse?> = _shop.asStateFlow()
+    /** False when that closed shop has no slot to book either. */
+    private val _canSchedule = MutableStateFlow(true)
+    val canSchedule: StateFlow<Boolean> = _canSchedule.asStateFlow()
 
     private val _promo = MutableStateFlow(PromoState())
     val promo: StateFlow<PromoState> = _promo.asStateFlow()
@@ -157,7 +165,10 @@ class CartViewModel @Inject constructor(
         viewModelScope.launch {
             val a = _addresses.value.firstOrNull { it.id == addressId }
             runCatching { api.vendor(vendorId, a?.latitude, a?.longitude) }
-                .onSuccess { v -> store.setEta(vendorId, v.etaMinutesMin, v.etaMinutesMax) }
+                .onSuccess { v ->
+                    _shop.value = v; store.setEta(vendorId, v.etaMinutesMin, v.etaMinutesMax)
+                    _canSchedule.value = v.takingOrders || (com.neerly.mobile.core.design.canScheduleAt(discovery, vendorId) ?: true)
+                }
         }
     }
 

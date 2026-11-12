@@ -62,6 +62,8 @@ fun CustomerHomeScreen(
     onChangeAddress: () -> Unit = {},
     onJoinAsShop: () -> Unit = {},
     onNotifications: () -> Unit = {},
+    /** Cart filled for a closed shop: open the cart with the slot picker on top. */
+    onScheduleCart: () -> Unit = onOpenCart,
     vm: CustomerHomeViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
@@ -153,7 +155,7 @@ fun CustomerHomeScreen(
                     }
                 }
             } }
-            state.usual?.let { u -> item { UsualCard(u, state, onOrderAgain = { if (vm.orderUsual()) onOpenCart() }) } }
+            state.usual?.let { u -> item { UsualCard(u, state, onOrderAgain = { if (vm.orderUsual()) onOpenCart() }, onSchedule = { if (vm.orderUsual()) onScheduleCart() }, onSeeShops = onOpenSearch) } }
             item { com.neerly.mobile.core.design.SearchField(stringResource(R.string.cust_home_search), onOpenSearch) }
             state.nextSubscription?.let { sub -> item {
                 com.neerly.mobile.core.design.StripCard(onClick = { onSubscription(sub.id) },
@@ -198,7 +200,7 @@ fun CustomerHomeScreen(
 
 /** Board Home "Your usual": navy card, jar art, amber Order again with the shop's ETA beside it. */
 @Composable
-private fun UsualCard(u: OrderResponse, state: HomeUiState, onOrderAgain: () -> Unit) {
+private fun UsualCard(u: OrderResponse, state: HomeUiState, onOrderAgain: () -> Unit, onSchedule: () -> Unit, onSeeShops: () -> Unit) {
     val jars = u.items.sumOf { it.quantity }.coerceIn(1, 3)
     val shop = state.vendors.firstOrNull { it.id == u.vendorId }
     val onItsWay = state.activeOrders.any { it.vendorId == u.vendorId }
@@ -218,13 +220,23 @@ private fun UsualCard(u: OrderResponse, state: HomeUiState, onOrderAgain: () -> 
                 repeat(jars) { com.neerly.mobile.core.design.JarGlyph() }
             }
         }
+        // A paused or closed shop can't take a right-now order: say so, and offer a slot instead
+        // of an "Order again" that would be refused (final test 2026-11-12).
+        val closedLine = com.neerly.mobile.core.design.shopClosedLine(shop)
+        closedLine?.let { Text(it, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = com.neerly.mobile.core.design.Boondh.Amber) }
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.weight(1f)) {
-                com.neerly.mobile.core.design.PrimaryButton(stringResource(R.string.cust_home_order_again, u.subtotal.asRupees()),
-                    onOrderAgain, color = com.neerly.mobile.core.design.Boondh.Amber, contentColor = NeerlyColors.Ink900)
+                val seeOthers = closedLine != null && !state.usualCanSchedule
+                com.neerly.mobile.core.design.PrimaryButton(
+                    when {
+                        seeOthers -> stringResource(R.string.cust_shop_see_others)
+                        closedLine != null -> stringResource(R.string.cust_shop_schedule_later)
+                        else -> stringResource(R.string.cust_home_order_again, u.subtotal.asRupees())
+                    },
+                    when { seeOthers -> onSeeShops; closedLine != null -> onSchedule; else -> onOrderAgain }, color = com.neerly.mobile.core.design.Boondh.Amber, contentColor = NeerlyColors.Ink900)
             }
-            shop?.etaMinutesMax?.let { Text(stringResource(R.string.cust_home_eta_approx, it), fontSize = 15.sp, color = com.neerly.mobile.core.design.Boondh.MutedOnNavy) }
+            if (closedLine == null) shop?.etaMinutesMax?.let { Text(stringResource(R.string.cust_home_eta_approx, it), fontSize = 15.sp, color = com.neerly.mobile.core.design.Boondh.MutedOnNavy) }
         }
     }
 }

@@ -85,7 +85,9 @@ class VendorDetailViewModel @Inject constructor(
             runCatching { repo.vendors(pin) }.getOrDefault(emptyList())
                 .filter { it.id != vendorId && it.takingOrders }.take(NEARBY)
         } ?: emptyList()
-        _state.value = _state.value.copy(pingOn = pinged, nearbyOpen = nearby)
+        // A pause still takes slots for after it; a holiday only blocks that day.
+        val canSchedule = com.neerly.mobile.core.design.canScheduleAt(discovery, vendorId) ?: false
+        _state.value = _state.value.copy(pingOn = pinged, nearbyOpen = nearby, canSchedule = canSchedule)
     }
 
     fun pingMeWhenOpen() {
@@ -150,16 +152,21 @@ class VendorDetailViewModel @Inject constructor(
      */
     private fun ProductSheetSelection.toCartItem() = CartItem(
         productId = product.id,
-        productName = product.name,
+        // Keep the brand: the cart said "20L Jar (Normal)" for the shop's "Mineral Plus" jar
+        // (final test 2026-11-12). Matches the order's own name, "Mineral Plus 20L Jar (Normal)".
+        productName = listOfNotNull(product.brand?.takeIf { it.isNotBlank() }, product.name).joinToString(" "),
         unitPrice = product.price,
         quantity = quantity,
         keepContainer = keepContainer,
-        depositPerContainer = product.depositAmount
+        depositPerContainer = product.depositAmount,
+        returnable = !isOneWay(product.allowKeepContainer, product.allowTransferAndReturn, product.template.allowsDeposit)
     )
 }
 
 data class VendorDetailUiState(
     val vendor: VendorCardResponse? = null,
+    /** Closed shop with a bookable slot in the next few days. */
+    val canSchedule: Boolean = false,
     val products: List<ProductResponse> = emptyList(),
     val loading: Boolean = true,
     val error: String? = null,
@@ -171,4 +178,6 @@ data class VendorDetailUiState(
 ) {
     /** A shop shut for now takes nothing — "not even scheduled ones". */
     val closed: Boolean get() = vendor?.closedForNow == true
+    /** Closed, but products can still go in the cart for a later slot. */
+    val addable: Boolean get() = !closed || canSchedule
 }

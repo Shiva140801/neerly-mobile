@@ -1,5 +1,7 @@
 package com.neerly.mobile.feature.order
 
+import com.neerly.mobile.data.dto.hasJars
+
 import com.neerly.mobile.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
@@ -170,7 +172,7 @@ fun OrderPlacedScreen(orderId: String, orderNumber: String, onTrack: () -> Unit,
             .padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Spacer(Modifier.height(24.dp))
             DropCheck()
-            PageTitle(stringResource(R.string.cust_placed_title), size = 34)
+            PageTitle(if (o?.hasJars != false) stringResource(R.string.cust_placed_title) else stringResource(R.string.cust_placed_title_item), size = 34)
             Text(stringResource(R.string.cust_placed_subtitle, o?.vendorName ?: stringResource(R.string.cust_the_shop)),
                 fontSize = 16.sp, lineHeight = 23.sp, color = NeerlyColors.Ink600)
             Column(Modifier.fillMaxWidth().background(NeerlyColors.Paper, RoundedCornerShape(14.dp))
@@ -182,6 +184,7 @@ fun OrderPlacedScreen(orderId: String, orderNumber: String, onTrack: () -> Unit,
                     DashedRule()
                     FactRow(if (cash) stringResource(R.string.cust_pay_at_door) else stringResource(R.string.cust_paid),
                         if (cash) stringResource(R.string.cust_placed_amount_cash, it.totalAmount.rupees())
+                        else if (it.paymentMethod == "WALLET") stringResource(R.string.cust_placed_amount_wallet, it.totalAmount.rupees())
                         else stringResource(R.string.cust_placed_amount_online, it.totalAmount.rupees()))
                 }
             }

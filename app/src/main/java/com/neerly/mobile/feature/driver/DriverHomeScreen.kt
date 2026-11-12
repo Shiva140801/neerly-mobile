@@ -634,7 +634,7 @@ private fun JobGoneScreen(g: JobGone, onOk: () -> Unit) {
 private fun PickupScreen(job: DriverAssignment, s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () -> Unit) {
     val card = s.taskCards[job.orderId]
     val lines = buildList {
-        add(job.product to stringResource(R.string.drv_check_seal))
+        add(job.product to stringResource(if (job.jarsGoingOut > 0) R.string.drv_check_seal else R.string.drv_check_item))
         if (job.emptiesExpected > 0) add(pluralStringResource(R.plurals.drv_space_empties, job.emptiesExpected, job.emptiesExpected) to
             stringResource(R.string.drv_bring_back_home))
         if (job.paymentMethod == "COD") add(stringResource(R.string.drv_collect_cash, (job.codAmount ?: BigDecimal.ZERO).rupees()) to

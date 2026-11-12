@@ -403,6 +403,7 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
                 onOpenSearch = { nav.navigate(Routes.CustomerSearch) },
                 onSelectTab = nav::switchTab,
                 onOpenCart = { nav.navigate(Routes.Cart) },
+                onScheduleCart = { nav.navigate(Routes.Cart); nav.navigate(Routes.SlotPicker) },
                 onSubscription = { id -> nav.navigate(Routes.subscriptionDetail(id)) },
                 onAddAddress = { nav.navigate(Routes.AddressNew) },
                 onChangeAddress = { nav.navigate(Routes.AddressList) },
@@ -521,7 +522,8 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
         }
         composable(Routes.Cart) {
             CartScreen(onBack = { nav.popBackStack() }, onCheckout = { nav.navigate(Routes.Checkout) },
-                onPickSlot = { nav.navigate(Routes.SlotPicker) }, onAddAddress = { nav.navigate(Routes.AddressNew) })
+                onPickSlot = { nav.navigate(Routes.SlotPicker) }, onAddAddress = { nav.navigate(Routes.AddressNew) },
+                onSeeShops = { nav.navigate(Routes.CustomerSearch) })
         }
         composable(Routes.SlotPicker) {
             com.neerly.mobile.feature.cart.SlotPickerScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack() })

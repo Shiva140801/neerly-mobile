@@ -316,7 +316,7 @@
     <string name="cust_rv_delivery_hint">డ్రైవర్, సమయం, జార్ ఇచ్చిన విధానం</string>
     <string name="cust_rv_failed">మీ రివ్యూ పంపలేకపోయాం. మళ్ళీ ప్రయత్నించండి.</string>
     <string name="cust_rv_from">%1$s నుంచి</string>
-    <string name="cust_rv_note_hint">ఏది బాగుంది? ఏది ఇంకా బాగుండొచ్చు?</string>
+    <string name="cust_rv_note_hint">ఉదా. పైకి వచ్చే ముందు ఫోన్ చేయండి</string>
     <string name="cust_rv_pick_both">రెండింటికీ స్టార్ రేటింగ్ ఇవ్వండి</string>
     <string name="cust_rv_send">అభిప్రాయం పంపండి</string>
     <string name="cust_rv_sending">పంపుతున్నాం…</string>
@@ -566,7 +566,7 @@
     <string name="cust_shop_closed">మూసి ఉంది</string>
     <string name="cust_shop_paused">ఆర్డర్లు తీసుకోవడం లేదు</string>
     <string name="cust_shop_back_on">%1$s నుండి తిరిగి తెరుస్తారు</string>
-    <string name="cust_shop_closed_body">అప్పటి వరకు ఆర్డర్లు తీసుకోరు — ముందుగా బుక్ చేసినవి కూడా. తెరిచిన వెంటనే మీకు చెబుతాం.</string>
+    <string name="cust_shop_closed_body">అప్పటి వరకు ఇప్పటి ఆర్డర్లు తీసుకోరు. వాళ్ళు తిరిగి వచ్చిన తర్వాతి స్లాట్ ఇప్పుడే బుక్ చేసుకోవచ్చు, లేదా తెరిచిన వెంటనే మీకు చెబుతాం.</string>
     <string name="cust_shop_ping_me">తెరిచినప్పుడు నాకు చెప్పండి</string>
     <string name="cust_shop_ping_on">తెరిచినప్పుడు మీకు చెబుతాం ✓</string>
     <string name="cust_shop_open_nearby">ఇప్పుడు తెరిచి ఉన్నవి, దగ్గర్లో</string>
@@ -970,4 +970,20 @@
     <string name="cust_oh_show">చూపించు</string>
     <string name="cust_oh_hide">దాచు</string>
     <string name="cust_oh_none_here">ఇక్కడ ఇంకా ఏమీ లేదు.</string>
+    <string name="cust_shop_back_today">ఈ రోజు %1$sకి మళ్ళీ తెరుస్తారు</string>
+    <string name="cust_shop_back_tomorrow">రేపు %1$sకి మళ్ళీ తెరుస్తారు</string>
+    <string name="cust_shop_paused_till_today">%1$s %2$s వరకు ఆర్డర్లు ఆపింది</string>
+    <string name="cust_shop_paused_till_tomorrow">%1$s రేపు %2$s వరకు ఆర్డర్లు ఆపింది</string>
+    <string name="cust_shop_paused_till_day">%1$s %2$s, %3$s వరకు ఆర్డర్లు ఆపింది</string>
+    <string name="cust_shop_closed_now">%1$s ఇప్పుడు మూసి ఉంది</string>
+    <string name="cust_shop_schedule_later">తర్వాతకు షెడ్యూల్ చేయండి</string>
+    <string name="cust_shop_see_others">వేరే షాప్‌లు చూడండి</string>
+    <string name="cust_cart_now_unavailable">ఇప్పుడు ఆర్డర్లు తీసుకోవడం లేదు</string>
+    <string name="cust_placed_title_item">అయింది. మీ ఆర్డర్ దారిలో ఉంది.</string>
+    <string name="cust_placed_amount_wallet">%1$s · వాలెట్ నుండి చెల్లించారు</string>
+    <string name="cust_fd_body_paid_item">%1$s · అది %2$s కు తిరిగి వెళ్లింది. మీరు %3$s చెల్లించారు — తర్వాత ఏం చేయాలో ఎంచుకోండి.</string>
+    <string name="cust_fd_body_cash_item">%1$s · అది %2$s కు తిరిగి వెళ్లింది. మీరు ఏమీ చెల్లించలేదు — తర్వాత ఏం చేయాలో ఎంచుకోండి.</string>
+    <string name="cust_nv_tap_to_ask">అడగడానికి నొక్కండి</string>
+    <string name="cust_shop_closed_body_no_slots">అప్పటి వరకు ఆర్డర్లు తీసుకోరు — ముందుగా బుక్ చేసినవి కూడా. తెరిచిన వెంటనే మీకు చెబుతాం.</string>
+    <string name="cust_cart2_items">వస్తువులు</string>
 </resources>

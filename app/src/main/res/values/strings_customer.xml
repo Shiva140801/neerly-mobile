@@ -316,7 +316,7 @@
     <string name="cust_rv_delivery_hint">Driver, timing, how the jar was handed over</string>
     <string name="cust_rv_failed">Couldn\'t submit your review. Please try again.</string>
     <string name="cust_rv_from">From %1$s</string>
-    <string name="cust_rv_note_hint">What went well? What could be better?</string>
+    <string name="cust_rv_note_hint">e.g. Please call before coming up</string>
     <string name="cust_rv_pick_both">Pick a star rating for both</string>
     <string name="cust_rv_send">Send feedback</string>
     <string name="cust_rv_sending">Sending…</string>
@@ -566,7 +566,7 @@
     <string name="cust_shop_closed">Closed</string>
     <string name="cust_shop_paused">Not taking orders</string>
     <string name="cust_shop_back_on">Back on %1$s</string>
-    <string name="cust_shop_closed_body">They aren\'t taking orders until then — not even scheduled ones. We can ping you the moment they open.</string>
+    <string name="cust_shop_closed_body">Until then they aren\'t taking orders for right now. You can still book a delivery slot for after they\'re back, or we can ping you the moment they open.</string>
     <string name="cust_shop_ping_me">Ping me when they open</string>
     <string name="cust_shop_ping_on">We\'ll ping you when they open ✓</string>
     <string name="cust_shop_open_nearby">Open now, nearby</string>
@@ -970,4 +970,20 @@
     <string name="cust_oh_show">Show</string>
     <string name="cust_oh_hide">Hide</string>
     <string name="cust_oh_none_here">Nothing here yet.</string>
+    <string name="cust_shop_back_today">Back today at %1$s</string>
+    <string name="cust_shop_back_tomorrow">Back tomorrow at %1$s</string>
+    <string name="cust_shop_paused_till_today">%1$s is paused till %2$s</string>
+    <string name="cust_shop_paused_till_tomorrow">%1$s is paused till tomorrow, %2$s</string>
+    <string name="cust_shop_paused_till_day">%1$s is paused till %2$s, %3$s</string>
+    <string name="cust_shop_closed_now">%1$s is closed right now</string>
+    <string name="cust_shop_schedule_later">Schedule for later</string>
+    <string name="cust_shop_see_others">See other shops</string>
+    <string name="cust_cart_now_unavailable">Not taking orders now</string>
+    <string name="cust_placed_title_item">Done. Your order\'s on its way.</string>
+    <string name="cust_placed_amount_wallet">%1$s · paid from wallet</string>
+    <string name="cust_fd_body_paid_item">%1$s · it went back to %2$s. You paid %3$s — choose what happens next.</string>
+    <string name="cust_fd_body_cash_item">%1$s · it went back to %2$s. You haven\'t paid anything — choose what happens next.</string>
+    <string name="cust_nv_tap_to_ask">tap to ask them</string>
+    <string name="cust_shop_closed_body_no_slots">They aren\'t taking orders until then — not even scheduled ones. We can ping you the moment they open.</string>
+    <string name="cust_cart2_items">Items</string>
 </resources>

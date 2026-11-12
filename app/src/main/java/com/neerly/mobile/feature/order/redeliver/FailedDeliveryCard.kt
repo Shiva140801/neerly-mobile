@@ -150,8 +150,13 @@ fun FailedDeliveryCard(
                 }
             }
             view.open -> {
-                Text(if (prepaid) stringResource(R.string.cust_fd_body_paid, order.orderNumber, shopName, order.totalAmount.rupees())
-                     else stringResource(R.string.cust_fd_body_cash, order.orderNumber, shopName),
+                val jars = order.items.any { it.returnable }
+                Text(when {
+                        prepaid && jars -> stringResource(R.string.cust_fd_body_paid, order.orderNumber, shopName, order.totalAmount.rupees())
+                        prepaid -> stringResource(R.string.cust_fd_body_paid_item, order.orderNumber, shopName, order.totalAmount.rupees())
+                        jars -> stringResource(R.string.cust_fd_body_cash, order.orderNumber, shopName)
+                        else -> stringResource(R.string.cust_fd_body_cash_item, order.orderNumber, shopName)
+                     },
                     fontSize = 14.sp, color = NeerlyColors.Ink700)
                 if (view.state == "DISPUTED" || ui.reported) Notice(stringResource(R.string.cust_fd_reported, driver, fee.rupees()), Tone.Info)
                 Choice(stringResource(R.string.cust_fd_try_later), stringResource(R.string.cust_fd_try_later_sub, fee.rupees()), !ui.working, onTryAgain)

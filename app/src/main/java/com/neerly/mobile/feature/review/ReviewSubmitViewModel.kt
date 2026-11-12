@@ -33,7 +33,11 @@ class ReviewSubmitViewModel @Inject constructor(
     fun loadOrder(orderId: String) {
         if (order.value?.orderId == orderId) return
         viewModelScope.launch { order.value = runCatching { api.orderTracking(orderId) }.getOrNull() }
+        viewModelScope.launch { hasJars.value = runCatching { api.order(orderId).items.any { it.returnable } }.getOrDefault(true) }
     }
+
+    /** Jars came with it: only then the jar chips ("Seal intact", "Swapped quickly"). */
+    val hasJars = MutableStateFlow(true)
 
     private val _state = MutableStateFlow(ReviewSubmitUiState())
     val state: StateFlow<ReviewSubmitUiState> = _state.asStateFlow()

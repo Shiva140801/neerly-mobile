@@ -44,6 +44,7 @@ fun CartScreen(
     onCheckout: () -> Unit,
     onPickSlot: () -> Unit = {},
     onAddAddress: () -> Unit = {},
+    onSeeShops: () -> Unit = {},
     vm: CartViewModel = hiltViewModel()
 ) {
     val cart by vm.cart.collectAsState()
@@ -51,6 +52,11 @@ fun CartScreen(
     val quickAdds by vm.quickAdds.collectAsState()
     val addresses by vm.addresses.collectAsState()
     val quote by vm.quote.collectAsState()
+    val shop by vm.shop.collectAsState()
+    val canSchedule by vm.canSchedule.collectAsState()
+    // A paused or closed shop: "Right now" is off and checkout needs a slot (final test 2026-11-12).
+    val closedLine = com.neerly.mobile.core.design.shopClosedLine(shop)
+    val needsSlot = closedLine != null && cart.slot == null
     var picking by remember { mutableStateOf(false) }
     var showPromo by remember { mutableStateOf(cart.promoCode != null) }
 
@@ -66,7 +72,11 @@ fun CartScreen(
         subtitle = cart.vendorName?.let { stringResource(R.string.cust_cart_from, it) } ?: stringResource(R.string.cust_cart_get_started),
         footer = if (cart.isEmpty) null else ({
             short?.let { com.neerly.mobile.core.design.Notice(stringResource(R.string.cust_cart_below_min, it.asRupees(), cart.vendorName ?: stringResource(R.string.cust_this_shop), cfg.minOrderValue.asRupees()), com.neerly.mobile.core.design.Tone.Warn) }
-            com.neerly.mobile.core.design.PrimaryButton(
+            if (needsSlot) {
+                com.neerly.mobile.core.design.Notice(closedLine!!, com.neerly.mobile.core.design.Tone.Warn)
+                if (canSchedule) com.neerly.mobile.core.design.PrimaryButton(stringResource(R.string.cust_shop_schedule_later), onPickSlot)
+                com.neerly.mobile.core.design.SecondaryButton(stringResource(R.string.cust_shop_see_others), onSeeShops)
+            } else com.neerly.mobile.core.design.PrimaryButton(
                 when {
                     short != null -> stringResource(R.string.cust_cart_add_more)
                     quote != null -> stringResource(R.string.cust_cart_continue_pay, quote!!.totalAmount.asRupees())
@@ -90,7 +100,8 @@ fun CartScreen(
         }
         item {
             val (lo, hi) = cart.etaMin?.let { lo -> lo to (cart.etaMax ?: lo) } ?: cfg.fallbackEta
-            WhenCard(cart.slot, stringResource(R.string.cust_cart_now_eta, lo, hi), onNow = vm::deliverNow, onPickSlot = onPickSlot)
+            WhenCard(cart.slot, if (closedLine != null) stringResource(R.string.cust_cart_now_unavailable) else stringResource(R.string.cust_cart_now_eta, lo, hi),
+                onNow = vm::deliverNow, onPickSlot = onPickSlot, nowEnabled = closedLine == null)
         }
         item { AddressCard(address, onChange = { if (addresses.isEmpty()) onAddAddress() else picking = true }) }
         item { Bill(cart, quote) }
@@ -117,11 +128,11 @@ fun CartScreen(
 
 /** Board Cart "When?": two tiles side by side — right now, or a picked window. */
 @Composable
-private fun WhenCard(slot: com.neerly.mobile.data.cart.DeliverySlot?, nowEta: String, onNow: () -> Unit, onPickSlot: () -> Unit) {
+private fun WhenCard(slot: com.neerly.mobile.data.cart.DeliverySlot?, nowEta: String, onNow: () -> Unit, onPickSlot: () -> Unit, nowEnabled: Boolean = true) {
     Text(stringResource(R.string.cust_cart2_when), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-        WhenOption(stringResource(R.string.cust_cart_now), nowEta, slot == null, onNow, Modifier.weight(1f).fillMaxHeight())
+        WhenOption(stringResource(R.string.cust_cart_now), nowEta, slot == null && nowEnabled, onNow, Modifier.weight(1f).fillMaxHeight(), enabled = nowEnabled)
         val picked = slot?.let {
             val day = it.date.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", com.neerly.mobile.core.util.AppLocale.locale))
             "$day, " + com.neerly.mobile.core.design.timeWindow(it.start.toString(), it.end.toString())
@@ -131,12 +142,12 @@ private fun WhenCard(slot: com.neerly.mobile.data.cart.DeliverySlot?, nowEta: St
 }
 
 @Composable
-private fun WhenOption(title: String, detail: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun WhenOption(title: String, detail: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Column(
         modifier.heightIn(min = 64.dp)
-            .background(NeerlyColors.Paper, RoundedCornerShape(14.dp))
+            .background(if (enabled) NeerlyColors.Paper else NeerlyColors.Ink100, RoundedCornerShape(14.dp))
             .border(if (selected) 2.dp else 1.dp, if (selected) NeerlyColors.CustomerPrimary else NeerlyColors.Ink200, RoundedCornerShape(14.dp))
-            .clickable(role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
+            .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.Center
@@ -273,7 +284,9 @@ private fun Bill(cart: Cart, quote: com.neerly.mobile.data.dto.OrderQuoteRespons
         .border(1.dp, NeerlyColors.Ink200, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val cfg = com.neerly.mobile.data.config.LocalAppConfig.current
-        BillRow(stringResource(R.string.cust_cart2_water), (quote?.subtotal ?: cart.subtotal).asRupees())
+        // "Water" only when there's water: an ice-only cart read "Water ₹40" (final test 2026-11-12).
+        BillRow(stringResource(if (cart.items.any { it.returnable }) R.string.cust_cart2_water else R.string.cust_cart2_items),
+            (quote?.subtotal ?: cart.subtotal).asRupees())
         if (quote != null) BillRow(stringResource(R.string.cust_delivery), quote.deliveryFee.asRupees())
         else BillRow(stringResource(R.string.cust_delivery),
             if (cart.subtotal >= cfg.freeDeliveryAbove) stringResource(R.string.cust_cart_delivery_free)

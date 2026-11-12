@@ -555,4 +555,5 @@
     <string name="drv_add">Add</string>
     <string name="drv_change">Change</string>
     <string name="drv_location_only_on_duty">Your location is shared with the shop only while you\'re on duty.</string>
+    <string name="drv_check_item">Check it\'s the right item and the pack is closed</string>
 </resources>

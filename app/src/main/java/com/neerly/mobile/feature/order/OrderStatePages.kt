@@ -135,9 +135,11 @@ private fun WaitLayout(
                 left()
                 OutlinedPairButton(stringResource(R.string.cust_wait_cancel_free), NeerlyColors.Err, onCancel, Modifier.weight(1f))
             }
-            if (onHelp != null) TextButton(onClick = onHelp, modifier = Modifier.heightIn(min = 48.dp)) {
+            // Waiting and Finding swap as routing moves on; the same space under the buttons on
+            // both keeps Cancel in one spot, so a tap mid-switch isn't lost (final test 2026-11-12).
+            if (onHelp != null) TextButton(onClick = onHelp, modifier = Modifier.height(48.dp)) {
                 Text(stringResource(R.string.cust_wait_help), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary)
-            }
+            } else Spacer(Modifier.height(48.dp))
         }
     }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
