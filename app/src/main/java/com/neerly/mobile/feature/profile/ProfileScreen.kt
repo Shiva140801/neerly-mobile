@@ -13,6 +13,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
@@ -60,67 +67,46 @@ fun ProfileScreen(
     val u = s.user
     BoondhPage(title = stringResource(R.string.acct_profile_title), bottomBar = { CustomerBottomBar(current = CustomerTab.Profile, onSelect = onSelectTab) }) {
         if (u == null) { item { LoadState(s.loading, s.error, vm::load) }; return@BoondhPage }
-        // User design: the identity card holds the three numbers; settings sit in titled cards
-        // (Deliveries, Money, App, Help), each row with a chevron.
-        item {
-            ProfileCard {
-                Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(Modifier.size(52.dp).background(NeerlyColors.CustomerPrimary, CircleShape), contentAlignment = Alignment.Center) {
-                        Text(u.displayName.take(1).uppercase(), color = NeerlyColors.Paper, fontSize = 24.sp, fontFamily = FontFamily.Serif)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(u.displayName, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900, maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text(u.phoneMask, fontSize = 14.sp, color = NeerlyColors.Ink600)
-                    }
-                    androidx.compose.material3.OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(NeerlyRadius.pill), border = androidx.compose.foundation.BorderStroke(1.dp, NeerlyColors.Ink300)) {
-                        Text(stringResource(R.string.acct_profile_edit), color = NeerlyColors.Ink900, fontWeight = FontWeight.Bold) }
-                }
-                HorizontalDivider(color = NeerlyColors.Ink200)
-                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).padding(vertical = 10.dp).padding(end = 12.dp)) {
-                    val orders = (s.stats?.lifetimeOrders ?: 0).toInt(); val jars = (s.stats?.jarsOut ?: 0).toInt()
-                    Stat("$orders", pluralStringResource(R.plurals.acct_profile_stat_orders, orders), Modifier.weight(1f), onOrders, start = 16.dp)
-                    androidx.compose.material3.VerticalDivider(color = NeerlyColors.Ink200)
-                    Stat((s.wallet ?: java.math.BigDecimal.ZERO).rupees(), stringResource(R.string.acct_profile_stat_wallet), Modifier.weight(1f), onWallet)
-                    androidx.compose.material3.VerticalDivider(color = NeerlyColors.Ink200)
-                    Stat("$jars", pluralStringResource(R.plurals.acct_profile_stat_jars, jars), Modifier.weight(1f), onDeposits)
-                }
-            }
-        }
+        // User design (rev 2): navy name card, then icon rows straight on the page under
+        // small caps headings; every row says its current state on the second line.
+        item { IdentityCard(u.displayName, u.phoneMask, onEdit) }
         item {
             Section(stringResource(R.string.acct_profile_sec_deliveries)) {
-                Row_(stringResource(R.string.acct_profile_addresses), onAddresses,
-                    sub = s.addressLabels.map { com.neerly.mobile.feature.address.addressLabel(it) }.joinToString(", ").ifBlank { stringResource(R.string.acct_profile_addresses_sub) })
-                Row_(stringResource(R.string.acct_profile_jars), onDeposits,
-                    value = stringResource(R.string.acct_profile_jars_value, (s.stats?.jarsOut ?: 0).toInt()))
-                Row_(stringResource(R.string.acct_profile_event), onEventBooking, sub = stringResource(R.string.acct_profile_event_sub), divider = false)
+                IconRow(Icons.Outlined.LocationOn, stringResource(R.string.acct_profile_addresses),
+                    s.addressLabels.map { com.neerly.mobile.feature.address.addressLabel(it) }.joinToString(", ").ifBlank { stringResource(R.string.acct_profile_addresses_sub) },
+                    onAddresses)
+                val jars = (s.stats?.jarsOut ?: 0).toInt()
+                IconRow(null, stringResource(R.string.acct_profile_jars),
+                    if (jars == 0) stringResource(R.string.acct_profile_jars_none) else stringResource(R.string.acct_profile_jars_value, jars), onDeposits,
+                    glyph = { com.neerly.mobile.core.design.JarGlyph(Modifier.scale(0.62f), body = Color.Transparent, water = Color.Transparent,
+                        cap = NeerlyColors.CustomerPrimary, outline = NeerlyColors.CustomerPrimary) })
+                IconRow(Icons.Outlined.CalendarMonth, stringResource(R.string.acct_profile_event), stringResource(R.string.acct_profile_event_sub), onEventBooking, divider = false)
             }
         }
         item {
             Section(stringResource(R.string.acct_profile_sec_money)) {
-                Row_(stringResource(R.string.acct_profile_refunds), onRefunds, value = s.pendingRefunds?.let {
-                    if (it == 0) stringResource(R.string.acct_profile_refunds_none) else pluralStringResource(R.plurals.acct_profile_refunds_pending, it, it) })
-                Row_(stringResource(R.string.acct_profile_refund_dest), onRefundSetting, divider = false,
-                    value = if (u.refundDestination == "WALLET") stringResource(R.string.acct_refund_to_wallet) else stringResource(R.string.acct_refund_to_source))
+                IconRow(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.acct_profile_refunds),
+                    s.pendingRefunds?.let { if (it == 0) stringResource(R.string.acct_profile_refunds_none) else pluralStringResource(R.plurals.acct_profile_refunds_pending, it, it) },
+                    onRefunds, tint = NeerlyColors.Ok, bg = NeerlyColors.OkSoft)
+                IconRow(Icons.Outlined.AccountBalanceWallet, stringResource(R.string.acct_profile_refund_dest),
+                    if (u.refundDestination == "WALLET") stringResource(R.string.acct_refund_to_wallet) else stringResource(R.string.acct_refund_to_source),
+                    onRefundSetting, divider = false)
             }
         }
         item {
             Section(stringResource(R.string.acct_profile_sec_app)) {
-                Row_(stringResource(R.string.acct_profile_language), onLanguage,
-                    value = when (u.preferredLanguage) { "te" -> "తెలుగు"; "hi" -> "हिन्दी"; else -> "English" })
-                Row_(stringResource(R.string.acct_profile_notifications), onNotificationPrefs, divider = false,
-                    value = stringResource(R.string.acct_profile_notifications_sub))
+                IconRow(Icons.Outlined.Language, stringResource(R.string.acct_profile_language),
+                    when (u.preferredLanguage) { "te" -> "తెలుగు"; "hi" -> "हिन्दी"; else -> "English" }, onLanguage)
+                IconRow(Icons.Outlined.Notifications, stringResource(R.string.acct_profile_notifications), stringResource(R.string.acct_profile_notifications_sub),
+                    onNotificationPrefs, divider = false)
             }
         }
         item {
             Section(stringResource(R.string.acct_profile_sec_help)) {
-                Row_(stringResource(R.string.acct_profile_requests), onComplaints, value = s.openRequests?.let {
-                    if (it == 0) stringResource(R.string.acct_profile_requests_none) else pluralStringResource(R.plurals.acct_profile_requests_open, it, it) })
-                Row_(stringResource(R.string.acct_profile_help), onHelp)
-                // Not on the design, but the policy pages must stay one tap from Profile.
-                Row_(stringResource(R.string.core_profile_legal), onLegal, divider = false)
+                IconRow(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.acct_profile_requests),
+                    s.openRequests?.let { if (it == 0) stringResource(R.string.acct_profile_requests_none) else pluralStringResource(R.plurals.acct_profile_requests_open, it, it) },
+                    onComplaints)
+                IconRow(Icons.AutoMirrored.Outlined.HelpOutline, stringResource(R.string.acct_profile_help), stringResource(R.string.acct_profile_help_line), onHelp, divider = false)
             }
         }
         item {
@@ -133,65 +119,79 @@ fun ProfileScreen(
                 }) {
                 Column {
                     Text(stringResource(R.string.acct_profile_refer_title, cfg.referrerReward.rupees()), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
-                    Text(stringResource(R.string.acct_profile_refer_friend, cfg.refereeReward.rupees()),
-                        fontSize = 14.sp, color = NeerlyColors.Ink700)
+                    Text(stringResource(R.string.acct_profile_refer_friend, cfg.refereeReward.rupees()), fontSize = 14.sp, color = NeerlyColors.Ink700)
                 }
             }
         }
         item {
-            // One link for both: owners jump to their shop, everyone else starts selling.
             val owner = "VENDOR_OWNER" in s.grantedRoles
-            TextButton(onClick = if (owner) onVendorDashboard else onBecomeVendor, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.acct_profile_supply_switch), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            Column {
+                // Owners jump to their shop; everyone else starts selling.
+                IconRow(Icons.Outlined.Storefront, stringResource(R.string.acct_profile_supply),
+                    if (owner) stringResource(R.string.acct_profile_supply_open) else stringResource(R.string.acct_profile_supply_start),
+                    if (owner) onVendorDashboard else onBecomeVendor, tint = NeerlyColors.Ink700, bg = NeerlyColors.Ink200.copy(alpha = 0.6f))
+                if ("DRIVER" in s.grantedRoles) IconRow(Icons.Outlined.LocalShipping, stringResource(R.string.acct_profile_to_driver), null, onDriverMode,
+                    tint = NeerlyColors.Ink700, bg = NeerlyColors.Ink200.copy(alpha = 0.6f))
+                var leaving by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+                var asking by remember { mutableStateOf(false) }
+                IconRow(Icons.AutoMirrored.Outlined.Logout,
+                    if (leaving) stringResource(R.string.core_logging_out) else stringResource(R.string.acct_profile_logout), null,
+                    { if (!leaving) asking = true }, tint = NeerlyColors.Err, bg = NeerlyColors.ErrSoft, titleColor = NeerlyColors.Err, chevron = false, divider = false)
+                if (asking) com.neerly.mobile.core.design.ConfirmLogoutDialog(
+                    onConfirm = { asking = false; leaving = true; vm.logout(onLogout) }, onDismiss = { asking = false })
+            }
         }
-        if ("DRIVER" in s.grantedRoles) item { TextButton(onClick = onDriverMode, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.acct_profile_to_driver), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp) } }
-        item { com.neerly.mobile.push.PushLabEntry() }
+        // Not on the design, but the policy pages must stay reachable from Profile.
         item {
-            var leaving by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-            // Design: plain red text, same confirm dialog as everywhere else.
-            var asking by remember { mutableStateOf(false) }
-            TextButton(onClick = { asking = true }, enabled = !leaving, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(if (leaving) stringResource(R.string.core_logging_out) else stringResource(R.string.acct_profile_logout),
-                    color = NeerlyColors.Err, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
-            if (asking) com.neerly.mobile.core.design.ConfirmLogoutDialog(
-                onConfirm = { asking = false; leaving = true; vm.logout(onLogout) }, onDismiss = { asking = false })
+            TextButton(onClick = onLegal, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.core_profile_legal), fontSize = 14.sp, color = NeerlyColors.Ink600)
+            }
         }
+        item { com.neerly.mobile.push.PushLabEntry() }
     }
 }
 
+/** Navy card with the amber initial, serif name, masked phone and an outlined Edit. */
 @Composable
-private fun Stat(value: String, label: String, modifier: Modifier, onClick: () -> Unit, start: androidx.compose.ui.unit.Dp = 14.dp) =
-    Column(modifier.clickable(onClick = onClick).padding(vertical = 6.dp).padding(start = start)) {
-        Text(value, fontFamily = FontFamily.Serif, fontSize = 24.sp, color = NeerlyColors.Ink900)
-        Text(label, fontSize = 14.sp, color = NeerlyColors.Ink600)
+private fun IdentityCard(name: String, phone: String, onEdit: () -> Unit) = Row(
+    Modifier.fillMaxWidth().background(NeerlyColors.CustomerPrimary, RoundedCornerShape(NeerlyRadius.xl)).padding(horizontal = 18.dp, vertical = 18.dp),
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)
+) {
+    Box(Modifier.size(54.dp).background(com.neerly.mobile.core.design.Boondh.Amber, CircleShape), contentAlignment = Alignment.Center) {
+        Text(name.take(1).uppercase(), color = NeerlyColors.Ink900, fontSize = 24.sp, fontFamily = FontFamily.Serif)
     }
-
-@Composable
-private fun ProfileCard(content: @Composable ColumnScope.() -> Unit) = Column(
-    Modifier.fillMaxWidth().clip(RoundedCornerShape(NeerlyRadius.xl)).background(NeerlyColors.Paper)
-        .border(1.dp, NeerlyColors.Ink200, RoundedCornerShape(NeerlyRadius.xl)),
-    content = content
-)
-
-/** A titled group of rows: small bold label above a rounded card. */
-@Composable
-private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink600,
-        modifier = Modifier.padding(start = 4.dp, top = 6.dp).semantics { heading() })
-    ProfileCard { Column(Modifier.padding(horizontal = 16.dp), content = content) }
+    Column(Modifier.weight(1f)) {
+        Text(name, fontFamily = FontFamily.Serif, fontSize = 24.sp, lineHeight = 28.sp, color = NeerlyColors.Paper, maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(phone, fontSize = 15.sp, color = com.neerly.mobile.core.design.Boondh.MutedOnNavy)
+    }
+    androidx.compose.material3.OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp),
+        shape = RoundedCornerShape(NeerlyRadius.pill), border = androidx.compose.foundation.BorderStroke(1.dp, com.neerly.mobile.core.design.Boondh.MutedOnNavy)) {
+        Text(stringResource(R.string.acct_profile_edit), color = NeerlyColors.Paper, fontWeight = FontWeight.Bold)
+    }
 }
 
-/** Design row: bold label (optional line under it), optional value on the right, always a chevron. */
+/** Small-caps heading over a group of rows. */
 @Composable
-private fun Row_(label: String, onClick: () -> Unit, sub: String? = null, value: String? = null, divider: Boolean = true) =
-    com.neerly.mobile.core.design.ListRow(onClick = onClick, divider = divider) {
-        Column(if (value == null) Modifier.weight(1f) else Modifier) {
-            Text(label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900)
-            sub?.let { Text(it, fontSize = 14.sp, color = NeerlyColors.Ink600, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-        }
-        if (value != null) Text(value, fontSize = 15.sp, color = NeerlyColors.Ink600, maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = NeerlyColors.Ink600)
+private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) = Column {
+    Text(title.uppercase(), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, color = NeerlyColors.Ink600,
+        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp).semantics { heading() })
+    content()
+}
+
+/** Round tinted icon, title, state line, chevron; hairline under all but the last. */
+@Composable
+private fun IconRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector?, title: String, sub: String?, onClick: () -> Unit,
+    divider: Boolean = true, tint: Color = NeerlyColors.CustomerPrimary, bg: Color = NeerlyColors.CustomerSoft,
+    titleColor: Color = NeerlyColors.Ink900, chevron: Boolean = true, glyph: (@Composable () -> Unit)? = null
+) = com.neerly.mobile.core.design.ListRow(onClick = onClick, divider = divider) {
+    Box(Modifier.size(44.dp).background(bg, CircleShape), contentAlignment = Alignment.Center) {
+        if (glyph != null) glyph() else if (icon != null) androidx.compose.material3.Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
     }
+    Column(Modifier.weight(1f)) {
+        Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = titleColor)
+        sub?.let { Text(it, fontSize = 15.sp, color = NeerlyColors.Ink600, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+    }
+    if (chevron) androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = NeerlyColors.Ink600)
+}

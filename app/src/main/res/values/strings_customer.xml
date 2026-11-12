@@ -297,13 +297,13 @@
     <string name="cust_retry">Retry</string>
     <string name="cust_role_can_all">This number can order water, run a shop and drive.</string>
     <string name="cust_role_can_cust_drive">This number can order water and drive.</string>
-    <string name="cust_role_can_cust_shop">This number can order water and run a shop.</string>
+    <string name="cust_role_can_cust_shop">This number orders water and also runs a shop.</string>
     <string name="cust_role_can_one">Switch any time from Profile.</string>
     <string name="cust_role_can_shop_drive">This number can run a shop and drive.</string>
     <string name="cust_role_drive">Drive</string>
     <string name="cust_role_drive_sub">Today\'s drops for your shop.</string>
     <string name="cust_role_order">Order water</string>
-    <string name="cust_role_order_sub">Jars, subscriptions and events, for your home.</string>
+    <string name="cust_role_order_sub">Jars, subscriptions and events for your home.</string>
     <string name="cust_role_remember">Remember my choice</string>
     <string name="cust_role_remember_sub">Next time Boondh opens straight there. You can switch any time from Profile.</string>
     <string name="cust_role_order_go">Start ordering</string>
@@ -990,4 +990,8 @@
     <string name="cust_nv_tap_to_ask">tap to ask them</string>
     <string name="cust_shop_closed_body_no_slots">They aren\'t taking orders until then — not even scheduled ones. We can ping you the moment they open.</string>
     <string name="cust_cart2_items">Items</string>
+    <plurals name="cust_role_orders_waiting">
+        <item quantity="one">%d order waiting</item>
+        <item quantity="other">%d orders waiting</item>
+    </plurals>
 </resources>

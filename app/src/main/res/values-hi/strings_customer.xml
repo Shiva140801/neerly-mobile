@@ -297,7 +297,7 @@
     <string name="cust_retry">फिर से</string>
     <string name="cust_role_can_all">इस नंबर से पानी ऑर्डर कर सकते हैं, दुकान चला सकते हैं और ड्राइव कर सकते हैं.</string>
     <string name="cust_role_can_cust_drive">इस नंबर से पानी ऑर्डर कर सकते हैं और ड्राइव कर सकते हैं.</string>
-    <string name="cust_role_can_cust_shop">इस नंबर से पानी ऑर्डर कर सकते हैं और दुकान चला सकते हैं.</string>
+    <string name="cust_role_can_cust_shop">इस नंबर से पानी ऑर्डर करते हैं और दुकान भी चलाते हैं.</string>
     <string name="cust_role_can_one">प्रोफ़ाइल से कभी भी बदलें.</string>
     <string name="cust_role_can_shop_drive">इस नंबर से दुकान चला सकते हैं और ड्राइव कर सकते हैं.</string>
     <string name="cust_role_drive">ड्राइव करें</string>
@@ -990,4 +990,8 @@
     <string name="cust_nv_tap_to_ask">पूछने के लिए टैप करें</string>
     <string name="cust_shop_closed_body_no_slots">तब तक वे ऑर्डर नहीं ले रहे — पहले से तय ऑर्डर भी नहीं। खुलते ही हम आपको बता सकते हैं।</string>
     <string name="cust_cart2_items">सामान</string>
+    <plurals name="cust_role_orders_waiting">
+        <item quantity="one">%d ऑर्डर इंतज़ार में</item>
+        <item quantity="other">%d ऑर्डर इंतज़ार में</item>
+    </plurals>
 </resources>

@@ -297,7 +297,7 @@
     <string name="cust_retry">మళ్ళీ</string>
     <string name="cust_role_can_all">ఈ నంబర్‌తో నీళ్ళు ఆర్డర్ చేయొచ్చు, షాప్ నడపొచ్చు, డ్రైవ్ చేయొచ్చు.</string>
     <string name="cust_role_can_cust_drive">ఈ నంబర్‌తో నీళ్ళు ఆర్డర్ చేయొచ్చు, డ్రైవ్ చేయొచ్చు.</string>
-    <string name="cust_role_can_cust_shop">ఈ నంబర్‌తో నీళ్ళు ఆర్డర్ చేయొచ్చు, షాప్ నడపొచ్చు.</string>
+    <string name="cust_role_can_cust_shop">ఈ నంబర్‌తో నీళ్ళు ఆర్డర్ చేస్తారు, షాప్ కూడా నడుపుతారు.</string>
     <string name="cust_role_can_one">ప్రొఫైల్ నుంచి ఎప్పుడైనా మారండి.</string>
     <string name="cust_role_can_shop_drive">ఈ నంబర్‌తో షాప్ నడపొచ్చు, డ్రైవ్ చేయొచ్చు.</string>
     <string name="cust_role_drive">డ్రైవ్ చేయండి</string>
@@ -990,4 +990,8 @@
     <string name="cust_nv_tap_to_ask">అడగడానికి నొక్కండి</string>
     <string name="cust_shop_closed_body_no_slots">అప్పటి వరకు ఆర్డర్లు తీసుకోరు — ముందుగా బుక్ చేసినవి కూడా. తెరిచిన వెంటనే మీకు చెబుతాం.</string>
     <string name="cust_cart2_items">వస్తువులు</string>
+    <plurals name="cust_role_orders_waiting">
+        <item quantity="one">%d ఆర్డర్ వేచి ఉంది</item>
+        <item quantity="other">%d ఆర్డర్లు వేచి ఉన్నాయి</item>
+    </plurals>
 </resources>

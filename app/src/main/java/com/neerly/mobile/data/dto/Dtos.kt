@@ -166,3 +166,7 @@ data class DeletionSummaryDto(
     val deletionRequestedAt: String? = null,
     val scheduledFor: String? = null
 )
+
+/** GET /vendor/glance — "Sri Ganesh Water Supply · 2 orders waiting" on the role picker. */
+@com.squareup.moshi.JsonClass(generateAdapter = true)
+data class VendorGlance(val shopName: String, val ordersWaiting: Long = 0)

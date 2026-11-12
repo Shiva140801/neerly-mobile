@@ -41,8 +41,11 @@ fun RolePickerScreen(
     grantedRoles: List<String>,
     onRoleSelected: (role: String, remember: Boolean) -> Unit,
     currentRole: String? = null,
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    vm: RolePickerViewModel = androidx.hilt.navigation.compose.hiltViewModel()
 ) {
+    LaunchedEffect(Unit) { vm.load(grantedRoles.contains(PortalRole.VENDOR)) }
+    val shop by vm.shop.collectAsState()
     // Ticked by default, as drawn: most people use one face of the app day to day.
     var rememberChoice by remember { mutableStateOf(true) }
     onBack?.let { androidx.activity.compose.BackHandler(onBack = it) }
@@ -90,8 +93,10 @@ fun RolePickerScreen(
                 stringResource(R.string.cust_role_order), stringResource(R.string.cust_role_order_sub),
                 stringResource(R.string.cust_role_order_go), { pick(PortalRole.CUSTOMER) }) { JarArt() }
             if (grantedRoles.contains(PortalRole.VENDOR)) RoleCard(
-                stringResource(R.string.cust_role_shop), stringResource(R.string.cust_role_shop_sub),
-                stringResource(R.string.cust_role_shop_go), { pick(PortalRole.VENDOR) }) { ShopArt() }
+                stringResource(R.string.cust_role_shop), shop?.shopName ?: stringResource(R.string.cust_role_shop_sub),
+                stringResource(R.string.cust_role_shop_go), { pick(PortalRole.VENDOR) },
+                badge = shop?.ordersWaiting?.takeIf { it > 0 }?.toInt()?.let {
+                    androidx.compose.ui.res.pluralStringResource(R.plurals.cust_role_orders_waiting, it, it) }) { ShopArt() }
             if (grantedRoles.contains(PortalRole.DRIVER)) RoleCard(
                 stringResource(R.string.cust_role_drive), stringResource(R.string.cust_role_drive_sub),
                 stringResource(R.string.cust_role_drive_go), { pick(PortalRole.DRIVER) }) { VanArt() }
@@ -125,7 +130,7 @@ fun RolePickerScreen(
 
 /** Card from the design: serif title, one line about it, an arrow link, the drawing bottom-right. */
 @Composable
-private fun RoleCard(title: String, subtitle: String, action: String, onClick: () -> Unit, art: @Composable () -> Unit) {
+private fun RoleCard(title: String, subtitle: String, action: String, onClick: () -> Unit, badge: String? = null, art: @Composable () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(NeerlyRadius.lg),
@@ -139,6 +144,15 @@ private fun RoleCard(title: String, subtitle: String, action: String, onClick: (
                     Text(title, fontFamily = FontFamily.Serif, fontSize = 26.sp, lineHeight = 31.sp, color = NeerlyColors.Ink900)
                     Spacer(Modifier.height(8.dp))
                     Text(subtitle, fontSize = 15.sp, lineHeight = 21.sp, color = NeerlyColors.Ink600)
+                    // "● 2 orders waiting" — amber, like the shop's new-order cues.
+                    badge?.let {
+                        Spacer(Modifier.height(12.dp))
+                        Row(Modifier.background(NeerlyColors.WarnSoft, RoundedCornerShape(NeerlyRadius.pill)).padding(horizontal = 12.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Box(Modifier.size(7.dp).background(com.neerly.mobile.core.design.Boondh.Amber, androidx.compose.foundation.shape.CircleShape))
+                            Text(it, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Warn)
+                        }
+                    }
                 }
                 Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(action, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary)

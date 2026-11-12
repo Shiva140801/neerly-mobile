@@ -64,7 +64,7 @@
     <string name="acct_profile_help_sub">%1$s–%2$s तक खुला</string>
     <string name="acct_profile_requests">आपके मदद अनुरोध</string>
     <string name="acct_profile_requests_sub">आपकी बताई समस्याएँ</string>
-    <string name="acct_profile_event">किसी कार्यक्रम के लिए बुक करें</string>
+    <string name="acct_profile_event">इवेंट के लिए पानी बुक करें</string>
     <string name="acct_profile_event_sub">शादी, समारोह, ऑफ़िस</string>
     <string name="acct_profile_refer_title">हर दोस्त पर %1$s पाएँ</string>
     <string name="acct_profile_refer_body">उन्हें पहले ऑर्डर पर %1$s मिलेंगे। कोड %2$s</string>
@@ -697,13 +697,13 @@
     <!-- Profile redesign: section labels, row values -->
     <string name="acct_profile_sec_deliveries">डिलीवरी</string>
     <string name="acct_profile_sec_money">पैसे</string>
-    <string name="acct_profile_sec_app">ऐप</string>
+    <string name="acct_profile_sec_app">सेटिंग्स</string>
     <string name="acct_profile_sec_help">मदद</string>
     <string name="acct_profile_jars_value">आपके पास %1$d</string>
-    <string name="acct_profile_refunds_none">कोई बाकी नहीं</string>
+    <string name="acct_profile_refunds_none">कोई रास्ते में नहीं</string>
     <plurals name="acct_profile_refunds_pending">
-        <item quantity="one">%d बाकी</item>
-        <item quantity="other">%d बाकी</item>
+        <item quantity="one">%d रास्ते में</item>
+        <item quantity="other">%d रास्ते में</item>
     </plurals>
     <string name="acct_profile_requests_none">कोई खुला नहीं</string>
     <plurals name="acct_profile_requests_open">
@@ -712,4 +712,9 @@
     </plurals>
     <string name="acct_profile_refer_friend">उन्हें पहले ऑर्डर पर %1$s की छूट मिलेगी।</string>
     <string name="acct_profile_supply_switch">पानी सप्लाई करते हैं? · दुकान ऐप पर जाएँ</string>
+    <string name="acct_profile_jars_none">अभी आपके पास कोई नहीं</string>
+    <string name="acct_profile_help_line">Boondh को कॉल या मैसेज करें</string>
+    <string name="acct_profile_supply">पानी के सप्लायर हैं?</string>
+    <string name="acct_profile_supply_open">Boondh का दुकान वाला हिस्सा खोलें</string>
+    <string name="acct_profile_supply_start">Boondh पर बेचना शुरू करें</string>
 </resources>

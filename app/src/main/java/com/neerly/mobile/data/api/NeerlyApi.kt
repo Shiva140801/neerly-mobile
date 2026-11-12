@@ -331,6 +331,10 @@ interface NeerlyApi {
     @GET("api/v1/customer/orders/{id}/cancel-quote")
     suspend fun cancelQuote(@Path("id") id: String): com.neerly.mobile.data.dto.CancelQuote
 
+    /** Role picker shop card: shop name and orders it hasn't answered. 404 when not an owner. */
+    @GET("api/v1/vendor/glance")
+    suspend fun vendorGlance(): com.neerly.mobile.data.dto.VendorGlance
+
     @GET("api/v1/customer/refunds")
     suspend fun myRefunds(@Query("page") page: Int = 0, @Query("size") size: Int = 30):
         com.neerly.mobile.data.dto.PageResponse<com.neerly.mobile.data.dto.RefundResponse>

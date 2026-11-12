@@ -50,7 +50,7 @@
     <string name="acct_profile_addresses_sub">ఇల్లు, ఆఫీసు, కుటుంబం</string>
     <string name="acct_profile_subs">సబ్‌స్క్రిప్షన్లు</string>
     <string name="acct_profile_subs_sub">స్కిప్, పాజ్ లేదా మార్పు</string>
-    <string name="acct_profile_jars">జార్లు &amp; తిరిగి ఇవ్వడం</string>
+    <string name="acct_profile_jars">జార్లు, రిటర్న్‌లు</string>
     <string name="acct_profile_jars_sub">మీ దగ్గర %1$d · పికప్ బుక్ చేయండి</string>
     <string name="acct_profile_refunds">రీఫండ్‌లు</string>
     <string name="acct_profile_refunds_sub">తిరిగి వస్తున్న డబ్బు</string>
@@ -60,11 +60,11 @@
     <string name="acct_profile_language">భాష</string>
     <string name="acct_profile_notifications">నోటిఫికేషన్లు</string>
     <string name="acct_profile_notifications_sub">డెలివరీలు, జార్లు, ఆఫర్లు</string>
-    <string name="acct_profile_help">సహాయం</string>
+    <string name="acct_profile_help">సహాయం, సపోర్ట్</string>
     <string name="acct_profile_help_sub">%1$s–%2$s అందుబాటులో</string>
     <string name="acct_profile_requests">మీ సహాయ అభ్యర్థనలు</string>
     <string name="acct_profile_requests_sub">మీరు చెప్పిన సమస్యలు</string>
-    <string name="acct_profile_event">ఫంక్షన్ కోసం బుక్ చేయండి</string>
+    <string name="acct_profile_event">ఈవెంట్ కోసం నీళ్ళు బుక్ చేయండి</string>
     <string name="acct_profile_event_sub">పెళ్లిళ్లు, ఫంక్షన్లు, ఆఫీసులు</string>
     <string name="acct_profile_refer_title">ప్రతి స్నేహితుడికి %1$s పొందండి</string>
     <string name="acct_profile_refer_body">వాళ్లకు మొదటి ఆర్డర్‌పై %1$s. కోడ్ %2$s</string>
@@ -697,13 +697,13 @@
     <!-- Profile redesign: section labels, row values -->
     <string name="acct_profile_sec_deliveries">డెలివరీలు</string>
     <string name="acct_profile_sec_money">డబ్బు</string>
-    <string name="acct_profile_sec_app">యాప్</string>
+    <string name="acct_profile_sec_app">సెట్టింగ్‌లు</string>
     <string name="acct_profile_sec_help">సహాయం</string>
     <string name="acct_profile_jars_value">మీ దగ్గర %1$d</string>
-    <string name="acct_profile_refunds_none">పెండింగ్ ఏమీ లేవు</string>
+    <string name="acct_profile_refunds_none">రావాల్సినవి ఏవీ లేవు</string>
     <plurals name="acct_profile_refunds_pending">
-        <item quantity="one">%d పెండింగ్</item>
-        <item quantity="other">%d పెండింగ్</item>
+        <item quantity="one">%d రావాల్సి ఉంది</item>
+        <item quantity="other">%d రావాల్సి ఉన్నాయి</item>
     </plurals>
     <string name="acct_profile_requests_none">తెరిచినవి ఏమీ లేవు</string>
     <plurals name="acct_profile_requests_open">
@@ -712,4 +712,9 @@
     </plurals>
     <string name="acct_profile_refer_friend">వాళ్లకు మొదటి ఆర్డర్‌పై %1$s తగ్గింపు.</string>
     <string name="acct_profile_supply_switch">నేను నీళ్లు సరఫరా చేస్తాను · షాప్ యాప్‌కు మారండి</string>
+    <string name="acct_profile_jars_none">ప్రస్తుతం మీ దగ్గర ఏవీ లేవు</string>
+    <string name="acct_profile_help_line">Boondh కి కాల్ లేదా మెసేజ్ చేయండి</string>
+    <string name="acct_profile_supply">నేను నీళ్ళు సరఫరా చేస్తాను</string>
+    <string name="acct_profile_supply_open">Boondh లో షాప్ వైపు తెరవండి</string>
+    <string name="acct_profile_supply_start">Boondh లో అమ్మడం మొదలుపెట్టండి</string>
 </resources>
