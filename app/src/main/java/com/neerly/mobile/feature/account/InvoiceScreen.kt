@@ -80,7 +80,7 @@ fun InvoiceScreen(onBack: () -> Unit, vm: InvoiceViewModel = hiltViewModel()) {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openOutputStream(uri)?.use { InvoicePdf.write(s, it) } ?: error("no stream") }.isSuccess
+                runCatching { context.contentResolver.openOutputStream(uri)?.use { InvoicePdf.write(s, it, androidx.core.content.ContextCompat.getDrawable(context, R.drawable.boondh_logo)) } ?: error("no stream") }.isSuccess
             }
             Toast.makeText(context, if (ok) saved else failed, Toast.LENGTH_SHORT).show()
         }
@@ -125,8 +125,8 @@ private fun InvoiceCard(s: InvoiceSheet) {
                     color = NeerlyColors.Ink900, modifier = Modifier.semantics { heading() })
                 Text(s.number, fontSize = 14.sp, color = NeerlyColors.Ink600)
             }
-            Text(stringResource(R.string.inv_wordmark), fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
-                fontSize = 18.sp, color = NeerlyColors.Ink900)
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.boondh_logo),
+                stringResource(R.string.app_name), Modifier.padding(top = 4.dp).height(24.dp))
         }
         Rule()
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -177,7 +177,7 @@ private suspend fun shareInvoice(context: Context, sheet: InvoiceSheet, title: S
         runCatching {
             val dir = File(context.cacheDir, "invoice-files").apply { mkdirs() }
             dir.listFiles()?.forEach { it.delete() }
-            File(dir, sheet.fileName).also { f -> f.outputStream().use { InvoicePdf.write(sheet, it) } }
+            File(dir, sheet.fileName).also { f -> f.outputStream().use { InvoicePdf.write(sheet, it, androidx.core.content.ContextCompat.getDrawable(context, R.drawable.boondh_logo)) } }
         }.getOrNull()
     }
     if (file == null) { Toast.makeText(context, failed, Toast.LENGTH_SHORT).show(); return }

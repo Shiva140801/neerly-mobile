@@ -3,6 +3,7 @@ package com.neerly.mobile.feature.account
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
 import android.text.StaticLayout
@@ -21,16 +22,18 @@ object InvoicePdf {
     private const val M = 48f
     private const val CONTENT = W - 2 * M
     private const val QTY_W = 40f; private const val AMT_W = 90f
+    private const val LOGO_H = 22f
 
-    fun write(sheet: InvoiceSheet, out: OutputStream) {
+    /** [logo] is the Boondh logo drawable; null falls back to the text wordmark. */
+    fun write(sheet: InvoiceSheet, out: OutputStream, logo: Drawable? = null) {
         val doc = PdfDocument()
         try {
-            Pager(doc).apply { draw(sheet); finish() }
+            Pager(doc, logo).apply { draw(sheet); finish() }
             doc.writeTo(out)
         } finally { doc.close() }
     }
 
-    private class Pager(private val doc: PdfDocument) {
+    private class Pager(private val doc: PdfDocument, private val logo: Drawable?) {
         private var number = 0
         private var page: PdfDocument.Page = next()
         private val c: Canvas get() = page.canvas
@@ -62,9 +65,10 @@ object InvoicePdf {
         fun draw(s: InvoiceSheet) {
             // Title + number, wordmark on the right.
             val title = layout(s.title, paint(22f, ink, bold = true, serif = true), CONTENT - 120)
-            val mark = layout("boondh", paint(18f, ink, bold = true, serif = true), 120f, Layout.Alignment.ALIGN_OPPOSITE)
             val num = layout(s.number, paint(11f, grey), CONTENT)
-            at(title, M, y); at(mark, M + CONTENT - 120, y + 2); y += title.height + 2
+            if (logo != null) drawLogo(logo, M + CONTENT, y + 2, LOGO_H)
+            else at(layout("boondh", paint(18f, ink, bold = true, serif = true), 120f, Layout.Alignment.ALIGN_OPPOSITE), M + CONTENT - 120, y + 2)
+            at(title, M, y); y += title.height + 2
             at(num, M, y); y += num.height + 14
             rule(); y += 14
 
@@ -100,6 +104,18 @@ object InvoicePdf {
 
             val foot = layout(s.footnote, paint(10f, grey), CONTENT)
             room(foot.height.toFloat()); at(foot, M, y); y += foot.height
+        }
+
+        /**
+         * Right-aligned at [right], [h] points tall. A vector drawn straight onto a PDF canvas is
+         * rasterised at point size (blurry when zoomed), so it goes in as a sharp 8× bitmap.
+         */
+        private fun drawLogo(d: Drawable, right: Float, top: Float, h: Float) {
+            val w = h * d.intrinsicWidth / d.intrinsicHeight
+            val bmp = android.graphics.Bitmap.createBitmap((w * 8).toInt(), (h * 8).toInt(), android.graphics.Bitmap.Config.ARGB_8888)
+            d.setBounds(0, 0, bmp.width, bmp.height); d.draw(Canvas(bmp))
+            c.drawBitmap(bmp, null, android.graphics.RectF(right - w, top, right, top + h), Paint(Paint.FILTER_BITMAP_FLAG))
+            bmp.recycle()
         }
 
         private fun line(label: String, qty: String, amount: String, p: TextPaint) {

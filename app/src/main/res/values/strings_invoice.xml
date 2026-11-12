@@ -8,7 +8,6 @@
     <string name="inv_pdf_failed">Couldn\'t make the PDF. Please try again.</string>
     <string name="inv_title_tax">Tax invoice</string>
     <string name="inv_title_bill_of_supply">Bill of supply</string>
-    <string name="inv_wordmark" translatable="false">boondh</string>
     <string name="inv_sold_by">Sold by</string>
     <string name="inv_billed_to">Billed to</string>
     <string name="inv_gstin">GSTIN %1$s</string>
