@@ -532,4 +532,27 @@
     <string name="drv_geo_approved">The shop allowed this hand-over here.</string>
     <string name="drv_geo_rejected">The shop said no — go to the door.</string>
     <string name="drv_geo_rejected_note">The shop said no: %1$s</string>
+    <string name="drv_ask_code_title_n">Ask %1$s for the %2$d-digit code</string>
+    <string name="drv_enter_code_finish">Enter the code to finish</string>
+    <string name="drv_type_as_read">Type the digits as they read them out</string>
+    <string name="drv_code_issue">Code issue</string>
+    <string name="drv_empties_short_link">Empties short</string>
+    <string name="drv_empties_collected">Empties collected</string>
+    <string name="drv_expected_n">Expected %1$d</string>
+    <string name="drv_one_fewer_empty">One fewer empty</string>
+    <string name="drv_one_more_empty">One more empty</string>
+    <string name="drv_photo_row_needed">Photo of jars at the door · needed</string>
+    <string name="drv_photo_row_optional">Photo of jars at the door · optional</string>
+    <string name="drv_photo_row_saved">Photo saved · tap to take again</string>
+    <string name="drv_code_boxes_cd">Code: %1$d of %2$d digits entered</string>
+    <string name="drv_delete_digit">Delete last digit</string>
+    <string name="drv_clear">Clear</string>
+    <string name="drv_wordmark_driver">DRIVER</string>
+    <string name="drv_off_duty_at">Off duty · %1$s</string>
+    <string name="drv_off_sub_shop">Start duty when you\'re at %1$s. Drops reach you only while you\'re on duty.</string>
+    <string name="drv_off_sub_shops">You drive for %1$s. Start duty when you\'re at the shop.</string>
+    <string name="drv_you_earned">You earned</string>
+    <string name="drv_add">Add</string>
+    <string name="drv_change">Change</string>
+    <string name="drv_location_only_on_duty">Your location is shared with the shop only while you\'re on duty.</string>
 </resources>

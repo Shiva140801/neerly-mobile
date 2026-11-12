@@ -164,7 +164,9 @@ class DriverHomeViewModel @Inject constructor(
                 val shiftState = if (onDuty) runCatching { platform.shiftState() }.getOrNull() else null
                 // Off duty: did the last shift close by itself? (DOff "Shift ended automatically")
                 val lastShift = if (!onDuty) runCatching { platform.lastShift().body() }.getOrNull() else null
-                Snapshot(shift, list, today, shops, shiftState, lastShift)
+                // DOff greets by name and shows the vehicle on file.
+                val me = if (!onDuty) runCatching { platform.me() }.getOrNull() else null
+                Snapshot(shift, list, today, shops, shiftState, lastShift, me)
             }.onSuccess { s ->
                 // The drop on screen vanished from the server's list without this phone
                 // finishing it: the customer cancelled or the shop took it back. Say so —
@@ -178,7 +180,7 @@ class DriverHomeViewModel @Inject constructor(
                 _state.value = _state.value.copy(
                     loading = false, shift = s.shift, assignments = s.jobs, today = s.today ?: _state.value.today,
                     shops = s.shops, loadedOrders = s.jobs.map { it.orderId }.filter(jobs::isLoaded).toSet(), error = null,
-                    shiftState = s.shiftState, lastShift = s.lastShift
+                    shiftState = s.shiftState, lastShift = s.lastShift, me = s.me ?: _state.value.me
                 )
                 publishDutyCard()
                 syncLocationLoop()
@@ -210,7 +212,7 @@ class DriverHomeViewModel @Inject constructor(
 
     private data class Snapshot(val shift: DriverShiftResponse?, val jobs: List<DriverAssignment>,
                                 val today: DriverToday?, val shops: List<DriverShop>, val shiftState: DriverShiftState?,
-                                val lastShift: LastShift? = null)
+                                val lastShift: LastShift? = null, val me: DriverMe? = null)
 
     /** D14 — the shops this driver drives for (`GET /driver/vendors`). */
     private suspend fun loadShops(): List<DriverShop> = runCatching { ops.vendors() }.getOrDefault(emptyList())
@@ -577,6 +579,8 @@ data class DriverHomeUiState(
     val shiftState: DriverShiftState? = null,
     /** The last finished shift, loaded while off duty. */
     val lastShift: LastShift? = null,
+    /** Name and vehicle for the off-duty page (DOff). */
+    val me: DriverMe? = null,
     val endCheck: EndCheck? = null,
     val endChecking: Boolean = false,
     val ending: Boolean = false,

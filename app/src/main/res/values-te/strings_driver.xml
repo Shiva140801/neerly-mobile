@@ -522,4 +522,27 @@
     <string name="drv_geo_approved">ఇక్కడ హ్యాండ్ ఓవర్‌కు షాప్ అనుమతించింది.</string>
     <string name="drv_geo_rejected">షాప్ వద్దంది — డోర్ వద్దకు వెళ్లండి.</string>
     <string name="drv_geo_rejected_note">షాప్ వద్దంది: %1$s</string>
+    <string name="drv_ask_code_title_n">%1$s ని %2$d అంకెల కోడ్ అడగండి</string>
+    <string name="drv_enter_code_finish">పూర్తి చేయడానికి కోడ్ ఎంటర్ చేయండి</string>
+    <string name="drv_type_as_read">వారు చదువుతున్నప్పుడే అంకెలు టైప్ చేయండి</string>
+    <string name="drv_code_issue">కోడ్ సమస్య</string>
+    <string name="drv_empties_short_link">ఖాళీ జార్లు తక్కువ</string>
+    <string name="drv_empties_collected">తీసుకున్న ఖాళీ జార్లు</string>
+    <string name="drv_expected_n">రావాల్సినవి %1$d</string>
+    <string name="drv_one_fewer_empty">ఒక ఖాళీ జార్ తగ్గించండి</string>
+    <string name="drv_one_more_empty">ఒక ఖాళీ జార్ పెంచండి</string>
+    <string name="drv_photo_row_needed">తలుపు వద్ద జార్ల ఫోటో · అవసరం</string>
+    <string name="drv_photo_row_optional">తలుపు వద్ద జార్ల ఫోటో · ఐచ్ఛికం</string>
+    <string name="drv_photo_row_saved">ఫోటో సేవ్ అయింది · మళ్ళీ తీయడానికి నొక్కండి</string>
+    <string name="drv_code_boxes_cd">కోడ్: %2$d లో %1$d అంకెలు ఎంటర్ చేశారు</string>
+    <string name="drv_delete_digit">చివరి అంకె తొలగించండి</string>
+    <string name="drv_clear">క్లియర్</string>
+    <string name="drv_wordmark_driver">డ్రైవర్</string>
+    <string name="drv_off_duty_at">డ్యూటీలో లేరు · %1$s</string>
+    <string name="drv_off_sub_shop">మీరు %1$s వద్ద ఉన్నప్పుడు డ్యూటీ మొదలుపెట్టండి. డ్యూటీలో ఉన్నప్పుడే డెలివరీలు వస్తాయి.</string>
+    <string name="drv_off_sub_shops">మీరు %1$s కోసం నడుపుతారు. షాప్ వద్ద ఉన్నప్పుడు డ్యూటీ మొదలుపెట్టండి.</string>
+    <string name="drv_you_earned">మీ సంపాదన</string>
+    <string name="drv_add">జోడించండి</string>
+    <string name="drv_change">మార్చండి</string>
+    <string name="drv_location_only_on_duty">మీరు డ్యూటీలో ఉన్నప్పుడు మాత్రమే మీ లొకేషన్ షాప్‌తో షేర్ అవుతుంది.</string>
 </resources>

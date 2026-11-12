@@ -23,6 +23,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -115,7 +119,7 @@ fun DriverHomeScreen(
         Box(Modifier.weight(1f)) {
             when (tab) {
                 DriverTab.Tasks -> TasksTab(state, vm, onSos, onOpenSos, onAskLocation = { locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
-                    onPastDrops = onPastDrops)
+                    onPastDrops = onPastDrops, onVehicle = onVehicle)
                 DriverTab.Round -> RoundTab(state, onOpen = { tab = DriverTab.Tasks }, onPastDrops = { onPastDrops(null) }, onPastDrop = onPastDrop)
                 DriverTab.Money -> MoneyTab(state, onCodReconcile, onDay = { onPastDrops(it) })
                 DriverTab.Me -> DriverMeContent(onDuty = state.isOnDuty, onEndDuty = vm::askEndShift, onVehicle = onVehicle,
@@ -163,7 +167,7 @@ private fun EndDutyDialog(c: EndCheck, s: DriverHomeUiState, vm: DriverHomeViewM
 
 @Composable
 private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () -> Unit, onOpenSos: () -> Unit, onAskLocation: () -> Unit,
-                     onPastDrops: (String?) -> Unit) {
+                     onPastDrops: (String?) -> Unit, onVehicle: () -> Unit = {}) {
     val job = s.activeAssignment
     when {
         s.loading -> LoadState(true, null, {})
@@ -174,7 +178,7 @@ private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () ->
         s.offer != null -> OfferScreen(s, vm)
         s.missed != null -> MissedScreen(s.missed, vm::dismissMissed)
         s.choosingShop -> ChooseShopScreen(s, vm)
-        !s.isOnDuty -> OffDutyScreen(s, vm, onPastDrops)
+        !s.isOnDuty -> OffDutyScreen(s, vm, onPastDrops, onVehicle)
         s.gps != null -> GpsProblemScreen(s.gps, onAskLocation, onSos)
         s.onBreak -> OnBreakScreen(s, vm, onOpenSos)
         job != null && s.step == DropStep.LOAD -> PickupScreen(job, s, vm, onOpenSos)
@@ -184,39 +188,103 @@ private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () ->
     }
 }
 
-/** D01 — off duty. */
+/** D01 / board DOff — off duty: greeting, Start duty inline, yesterday, the vehicle. */
 @Composable
-private fun OffDutyScreen(s: DriverHomeUiState, vm: DriverHomeViewModel, onPastDrops: (String?) -> Unit) {
-    BoondhPage(title = stringResource(R.string.drv_off_title), subtitle = stringResource(R.string.drv_off_sub),
-        footer = {
-            PrimaryButton(if (s.starting) stringResource(R.string.drv_starting) else stringResource(R.string.drv_start_duty), { vm.startShift() },
-                enabled = !s.starting, modifier = BIG, color = Boondh.Amber, contentColor = NeerlyColors.Ink900)
-        }) {
-        s.error?.let { item { Notice(it, Tone.Bad) } }
-        // The server closed the last shift by itself (idle / too long) — say so for half a day.
-        if (showAutoEnded(s.lastShift)) item { Notice(autoEndedNote(s.lastShift!!), Tone.Info) }
-        if (s.shops.isNotEmpty()) item {
-            BoondhCard {
-                SectionLabel(if (s.shops.size == 1) stringResource(R.string.drv_your_shop) else stringResource(R.string.drv_shops_you_drive))
-                s.shops.forEach { InfoRow(it.shopName, it.address) }
+private fun OffDutyScreen(s: DriverHomeUiState, vm: DriverHomeViewModel, onPastDrops: (String?) -> Unit, onVehicle: () -> Unit) {
+    val ist = java.time.ZoneId.of("Asia/Kolkata")
+    val now = remember { java.time.LocalTime.now(ist) }
+    // The app's language, so a Telugu or Hindi page doesn't carry an English "AM".
+    val clock = java.time.format.DateTimeFormatter.ofPattern("h:mm a", androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).format(now)
+    val first = s.me?.name?.substringBefore(' ')?.ifBlank { null }
+    val greeting = when (com.neerly.mobile.core.util.dayPart(now.hour)) {
+        com.neerly.mobile.core.util.DayPart.MORNING -> first?.let { stringResource(R.string.cust_home_morning_name, it) } ?: stringResource(R.string.cust_home_morning)
+        com.neerly.mobile.core.util.DayPart.AFTERNOON -> first?.let { stringResource(R.string.cust_home_afternoon_name, it) } ?: stringResource(R.string.cust_home_afternoon)
+        com.neerly.mobile.core.util.DayPart.EVENING -> first?.let { stringResource(R.string.cust_home_evening_name, it) } ?: stringResource(R.string.cust_home_evening)
+        com.neerly.mobile.core.util.DayPart.NIGHT -> first?.let { stringResource(R.string.cust_home_night_name, it) } ?: stringResource(R.string.cust_home_night)
+    }
+    Scaffold(containerColor = NeerlyColors.Canvas) { pad ->
+        LazyColumn(Modifier.fillMaxSize().padding(pad), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("boondh", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = NeerlyColors.Ink900)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.drv_wordmark_driver), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, color = NeerlyColors.Ink600,
+                        modifier = Modifier.weight(1f))
+                    Box(Modifier.size(10.dp).background(NeerlyColors.Ink600, androidx.compose.foundation.shape.CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.drv_off_duty_at, clock), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink600)
+                }
+            }
+            s.error?.let { item { Notice(it, Tone.Bad) } }
+            // The server closed the last shift by itself (idle / too long) — say so for half a day.
+            if (showAutoEnded(s.lastShift)) item { Notice(autoEndedNote(s.lastShift!!), Tone.Info) }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(greeting, fontFamily = FontFamily.Serif, fontSize = 34.sp, lineHeight = 40.sp, color = NeerlyColors.Ink900,
+                        modifier = Modifier.semantics { heading() })
+                    val shopLine = when {
+                        s.shops.size == 1 -> stringResource(R.string.drv_off_sub_shop, s.shops[0].shopName)
+                        s.shops.size > 1 -> stringResource(R.string.drv_off_sub_shops, s.shops.joinToString(", ") { it.shopName })
+                        else -> stringResource(R.string.drv_off_sub)
+                    }
+                    Text(shopLine, fontSize = 16.sp, lineHeight = 22.sp, color = NeerlyColors.Ink600)
+                }
+            }
+            if (!s.loading && s.shops.isEmpty()) item { Notice(stringResource(R.string.drv_no_shop_yet), Tone.Info) }
+            item {
+                PrimaryButton(if (s.starting) stringResource(R.string.drv_starting) else stringResource(R.string.drv_start_duty), { vm.startShift() },
+                    enabled = !s.starting, modifier = BIG, color = Boondh.Amber, contentColor = NeerlyColors.Ink900)
+            }
+            s.today?.takeIf { it.drops > 0 }?.let { t -> item {
+                SplitCard(stringResource(R.string.drv_today_so_far), pluralStringResource(R.plurals.drv_drops_n, t.drops, t.drops),
+                    stringResource(R.string.drv_you_earned), t.earned.rupees(), onClick = { onPastDrops(java.time.LocalDate.now(ist).toString()) })
+            } }
+            // DOff: "Yesterday · 15 drops | You earned ₹610" — opens "Past drops" on yesterday.
+            s.today?.takeIf { it.yesterdayDrops > 0 }?.let { t -> item {
+                SplitCard(stringResource(R.string.drv_yesterday), pluralStringResource(R.plurals.drv_drops_n, t.yesterdayDrops, t.yesterdayDrops),
+                    stringResource(R.string.drv_you_earned), t.yesterdayEarned.rupees(),
+                    onClick = { onPastDrops(java.time.LocalDate.now(ist).minusDays(1).toString()) })
+            } }
+            item {
+                val v = s.me?.vehicle
+                val typeLabel = v?.type?.let { t -> DriverVehicleViewModel.TYPES.toMap()[t] }?.let { stringResource(it) }
+                val head = listOfNotNull(typeLabel, v?.plateNumber?.ifBlank { null }).joinToString(" · ").ifBlank { null }
+                BoondhCard(onClick = onVehicle) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(head ?: stringResource(R.string.drv_add_vehicle), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                            v?.model?.ifBlank { null }?.let { Text(it, fontSize = 14.sp, color = NeerlyColors.Ink600) }
+                        }
+                        OutlinedButton(onClick = onVehicle, shape = RoundedCornerShape(NeerlyRadius.md),
+                            border = androidx.compose.foundation.BorderStroke(1.5.dp, NeerlyColors.Ink900), modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(stringResource(if (head == null) R.string.drv_add else R.string.drv_change), fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                        }
+                    }
+                }
+            }
+            item { Notice(stringResource(R.string.drv_location_only_on_duty), Tone.Info) }
+        }
+    }
+}
+
+/** Two halves in one card: "Yesterday / 15 drops" | "You earned / ₹610". */
+@Composable
+private fun SplitCard(leftLabel: String, leftValue: String, rightLabel: String, rightValue: String, onClick: () -> Unit) {
+    BoondhCard(onClick = onClick) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(leftLabel, fontSize = 14.sp, color = NeerlyColors.Ink600)
+                Text(leftValue, fontFamily = FontFamily.Serif, fontSize = 26.sp, color = NeerlyColors.Ink900)
+            }
+            Box(Modifier.width(1.dp).fillMaxHeight().background(NeerlyColors.Ink200))
+            Column(Modifier.weight(1f).padding(start = 18.dp)) {
+                Text(rightLabel, fontSize = 14.sp, color = NeerlyColors.Ink600)
+                Text(rightValue, fontFamily = FontFamily.Serif, fontSize = 26.sp, color = NeerlyColors.Ink900)
             }
         }
-        if (!s.loading && s.shops.isEmpty()) item { Notice(stringResource(R.string.drv_no_shop_yet), Tone.Info) }
-        s.today?.takeIf { it.drops > 0 }?.let { t -> item {
-            BoondhCard {
-                SectionLabel(stringResource(R.string.drv_today_so_far))
-                InfoRow(pluralStringResource(R.plurals.drv_drops_n, t.drops, t.drops), trailing = t.earned.rupees())
-            }
-        } }
-        // DOff: "Yesterday · 15 drops · you earned ₹610".
-        s.today?.takeIf { it.yesterdayDrops > 0 }?.let { t -> item {
-            // Opens "Past drops" on yesterday.
-            BoondhCard(onClick = { onPastDrops(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).minusDays(1).toString()) }) {
-                SectionLabel(stringResource(R.string.drv_yesterday))
-                InfoRow(pluralStringResource(R.plurals.drv_drops_n, t.yesterdayDrops, t.yesterdayDrops),
-                    trailing = t.yesterdayEarned.rupees())
-            }
-        } }
     }
 }
 
@@ -698,10 +766,10 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
     val (geo, geoVm) = rememberGeofence(job.orderId)
     DriverStepPage(eyebrow = stringResource(R.string.drv_step3_label),
         eyebrowSub = stringResource(R.string.drv_order_customer, job.orderNumber, job.customerFirstName),
-        title = stringResource(R.string.drv_ask_code_title, job.customerFirstName), onSos = onOpenSos,
+        title = stringResource(R.string.drv_ask_code_title_n, job.customerFirstName, DriverHomeViewModel.CODE_LENGTH), onSos = onOpenSos,
         footer = {
             s.deliverError?.let { Notice(it, Tone.Bad) }
-            PrimaryButton(when { s.delivering -> stringResource(R.string.drv_saving); isCash && settlement == "CASH" -> stringResource(R.string.drv_got_cash_hand, due.rupees())
+            PrimaryButton(when { s.delivering -> stringResource(R.string.drv_saving); code.length < DriverHomeViewModel.CODE_LENGTH -> stringResource(R.string.drv_enter_code_finish); isCash && settlement == "CASH" -> stringResource(R.string.drv_got_cash_hand, due.rupees())
                     isCash && settlement == "PARTIAL" -> stringResource(R.string.drv_got_part); else -> stringResource(R.string.drv_hand_over_done) },
                 { vm.deliver(code, empties, if (isCash) settlement else null, cashTaken, shortReason, photoNeeded) },
                 enabled = !s.delivering && !geo.blocked && code.length == DriverHomeViewModel.CODE_LENGTH && (s.photo is DoorPhoto.Ready || !photoNeeded) &&
@@ -714,27 +782,40 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
         }) {
         item { GeofenceCard(job.orderId, geo, geoVm, handOver = true) }
         s.codeAttemptsLeft?.takeIf { it > 0 }?.let { left -> item { Notice(pluralStringResource(R.plurals.drv_tries_left, left, left), Tone.Warn) } }
-        item { Text(stringResource(R.string.drv_ask_digit_code, DriverHomeViewModel.CODE_LENGTH), fontSize = 15.sp, color = NeerlyColors.Ink600) }
+        // Board DArrived: digit boxes the driver fills from a keypad as the customer reads the code out.
+        item { CodeBoxes(code, DriverHomeViewModel.CODE_LENGTH) }
         item {
-            OutlinedTextField(value = code, onValueChange = { v -> code = v.filter(Char::isDigit).take(DriverHomeViewModel.CODE_LENGTH) },
-                singleLine = true, placeholder = { Text(stringResource(R.string.drv_digit_code_ph, DriverHomeViewModel.CODE_LENGTH), fontSize = 22.sp) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 30.sp, letterSpacing = 8.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
-                shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp))
+            val shopCall = LocalContext.current
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.drv_type_as_read), fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink600, modifier = Modifier.weight(1f))
+                TextButton(onClick = { job.shopPhone?.let { n -> runCatching { shopCall.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL,
+                    android.net.Uri.parse("tel:$n")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } } },
+                    enabled = job.shopPhone != null, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.drv_code_issue), fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary) }
+                if (job.emptiesExpected > 0) TextButton(onClick = { if (empties >= job.emptiesExpected) empties = job.emptiesExpected - 1 },
+                    modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.drv_empties_short_link), fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary) }
+            }
         }
         item {
-            BoondhCard {
-                SectionLabel(stringResource(R.string.drv_empties_expected, job.emptiesExpected))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    OutlinedButton(onClick = { if (empties > 0) empties-- }, modifier = Modifier.size(60.dp),
-                        contentPadding = PaddingValues(0.dp)) { Text("−", fontSize = 28.sp) }
+            Column(Modifier.fillMaxWidth().background(NeerlyColors.Paper, RoundedCornerShape(NeerlyRadius.md))
+                .border(1.dp, NeerlyColors.Ink200, RoundedCornerShape(NeerlyRadius.md))) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.drv_empties_collected), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                        Text(stringResource(R.string.drv_expected_n, job.emptiesExpected), fontSize = 14.sp, color = NeerlyColors.Ink600)
+                    }
+                    val fewer = stringResource(R.string.drv_one_fewer_empty)
+                    val more = stringResource(R.string.drv_one_more_empty)
+                    OutlinedIconButton(onClick = { if (empties > 0) empties-- }, modifier = Modifier.size(56.dp).semantics { contentDescription = fewer },
+                        border = androidx.compose.foundation.BorderStroke(1.5.dp, NeerlyColors.Ink900)) { Text("−", fontSize = 26.sp, color = NeerlyColors.Ink900) }
                     val emptiesCd = pluralStringResource(R.plurals.drv_empties_collected_cd, empties, empties)
-                    Text("$empties", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900,
-                        modifier = Modifier.semantics { contentDescription = emptiesCd })
-                    OutlinedButton(onClick = { empties++ }, modifier = Modifier.size(60.dp),
-                        contentPadding = PaddingValues(0.dp)) { Text("+", fontSize = 28.sp) }
+                    Text("$empties", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900,
+                        modifier = Modifier.padding(horizontal = 18.dp).semantics { contentDescription = emptiesCd })
+                    OutlinedIconButton(onClick = { empties++ }, modifier = Modifier.size(56.dp).semantics { contentDescription = more },
+                        border = androidx.compose.foundation.BorderStroke(1.5.dp, NeerlyColors.Ink900)) { Text("+", fontSize = 26.sp, color = NeerlyColors.Ink900) }
                 }
-                if (empties < job.emptiesExpected) {
+                if (empties < job.emptiesExpected) Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // D23 — why fewer empties came back; the shop sees the reason.
                     Text(stringResource(R.string.drv_short_why, job.emptiesExpected - empties), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Warn)
                     FlowRowLite(SHORT_REASONS) { (v, label) ->
@@ -742,24 +823,29 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
                             modifier = Modifier.heightIn(min = 48.dp))
                     }
                 }
+                HorizontalDivider(color = NeerlyColors.Ink200)
+                val photoText = when (val p = s.photo) {
+                    DoorPhoto.None -> stringResource(if (photoNeeded) R.string.drv_photo_row_needed else R.string.drv_photo_row_optional)
+                    DoorPhoto.Uploading -> stringResource(R.string.drv_photo_sending)
+                    is DoorPhoto.Ready -> stringResource(R.string.drv_photo_row_saved)
+                    DoorPhoto.StorageDown -> stringResource(R.string.drv_photo_storage_down)
+                    is DoorPhoto.Failed -> p.message
+                }
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    .clickable(enabled = s.photo !is DoorPhoto.Uploading, role = Role.Button) { val f = vm.newPhotoFile(); pending = f; camera(f) }
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(if (s.photo is DoorPhoto.Ready) androidx.compose.material.icons.Icons.Filled.CheckCircle else androidx.compose.material.icons.Icons.Outlined.PhotoCamera, null,
+                        tint = if (s.photo is DoorPhoto.Ready) NeerlyColors.Ok else NeerlyColors.Ink900, modifier = Modifier.size(22.dp))
+                    Text(photoText, fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                        color = when (s.photo) { is DoorPhoto.Ready -> NeerlyColors.Ok; is DoorPhoto.Failed, DoorPhoto.StorageDown -> NeerlyColors.Err; else -> NeerlyColors.Ink900 },
+                        modifier = Modifier.weight(1f))
+                }
             }
         }
         item {
-            BoondhCard {
-                SectionLabel(stringResource(R.string.drv_photo_door))
-                when (val p = s.photo) {
-                    DoorPhoto.None -> Text(if (photoNeeded) stringResource(R.string.drv_photo_needed) else stringResource(R.string.drv_photo_optional),
-                        fontSize = 14.sp, color = NeerlyColors.Ink600)
-                    DoorPhoto.Uploading -> Text(stringResource(R.string.drv_photo_sending), fontSize = 14.sp, color = NeerlyColors.Ink600)
-                    is DoorPhoto.Ready -> Text(stringResource(R.string.drv_photo_saved), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ok)
-                    DoorPhoto.StorageDown -> Notice(stringResource(R.string.drv_photo_storage_down), Tone.Warn)
-                    is DoorPhoto.Failed -> Notice(p.message, Tone.Bad)
-                }
-                SecondaryButton(if (s.photo is DoorPhoto.Ready) stringResource(R.string.drv_take_again) else stringResource(R.string.drv_take_photo), {
-                    val f = vm.newPhotoFile(); pending = f
-                    camera(f)
-                }, enabled = s.photo !is DoorPhoto.Uploading, modifier = BIG)
-            }
+            CodeKeypad(onDigit = { d -> if (code.length < DriverHomeViewModel.CODE_LENGTH) code += d },
+                onClear = { code = "" }, onBack = { code = code.dropLast(1) })
         }
         if (isCash) {
             item { SectionLabel(stringResource(R.string.drv_collect_cash, due.rupees())) }
@@ -793,6 +879,50 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
             }
         }
     }
+}
+
+/** The code so far in one box per digit; the next empty box is outlined in navy. */
+@Composable
+private fun CodeBoxes(code: String, length: Int) {
+    val cd = stringResource(R.string.drv_code_boxes_cd, code.length, length)
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = cd }, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        repeat(length) { i ->
+            val ch = code.getOrNull(i)
+            val next = i == code.length
+            Box(Modifier.weight(1f).height(if (length > 4) 60.dp else 72.dp)
+                .background(NeerlyColors.Paper, RoundedCornerShape(NeerlyRadius.md))
+                .border(if (next) 2.dp else 1.5.dp, if (next) NeerlyColors.CustomerPrimary else NeerlyColors.Ink300, RoundedCornerShape(NeerlyRadius.md)),
+                contentAlignment = Alignment.Center) {
+                Text(ch?.toString() ?: "", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = if (length > 4) 30.sp else 38.sp, color = NeerlyColors.Ink900)
+            }
+        }
+    }
+}
+
+/** Board DArrived keypad: 1–9, Clear, 0, backspace. */
+@Composable
+private fun CodeKeypad(onDigit: (Char) -> Unit, onClear: () -> Unit, onBack: () -> Unit) {
+    val back = stringResource(R.string.drv_delete_digit)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        listOf("123", "456", "789").forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { d -> KeypadKey(Modifier.weight(1f), NeerlyColors.Paper, { onDigit(d) }) {
+                    Text(d.toString(), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900) } }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            KeypadKey(Modifier.weight(1f), NeerlyColors.Ink100, onClear) { Text(stringResource(R.string.drv_clear), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900) }
+            KeypadKey(Modifier.weight(1f), NeerlyColors.Paper, { onDigit('0') }) { Text("0", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900) }
+            KeypadKey(Modifier.weight(1f).semantics { contentDescription = back }, NeerlyColors.Ink100, onBack) {
+                Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.Backspace, null, tint = NeerlyColors.Ink900, modifier = Modifier.size(26.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun KeypadKey(modifier: Modifier, bg: Color, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(modifier.height(56.dp).clip(RoundedCornerShape(NeerlyRadius.md)).background(bg).clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center) { content() }
 }
 
 internal val SHORT_REASONS = listOf("NOT_READY" to R.string.drv_short_not_ready, "KEEPING_FOR_LATER" to R.string.drv_short_keeping,

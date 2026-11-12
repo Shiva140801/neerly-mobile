@@ -522,4 +522,27 @@
     <string name="drv_geo_approved">दुकान ने यहाँ हैंड-ओवर की अनुमति दी।</string>
     <string name="drv_geo_rejected">दुकान ने मना किया — दरवाज़े पर जाएँ।</string>
     <string name="drv_geo_rejected_note">दुकान ने मना किया: %1$s</string>
+    <string name="drv_ask_code_title_n">%1$s से %2$d अंकों का कोड पूछें</string>
+    <string name="drv_enter_code_finish">पूरा करने के लिए कोड डालें</string>
+    <string name="drv_type_as_read">जैसे वे पढ़ें, वैसे अंक टाइप करें</string>
+    <string name="drv_code_issue">कोड में दिक्कत</string>
+    <string name="drv_empties_short_link">खाली जार कम</string>
+    <string name="drv_empties_collected">लिए गए खाली जार</string>
+    <string name="drv_expected_n">अपेक्षित %1$d</string>
+    <string name="drv_one_fewer_empty">एक खाली जार कम करें</string>
+    <string name="drv_one_more_empty">एक खाली जार बढ़ाएँ</string>
+    <string name="drv_photo_row_needed">दरवाज़े पर जार की फ़ोटो · ज़रूरी</string>
+    <string name="drv_photo_row_optional">दरवाज़े पर जार की फ़ोटो · वैकल्पिक</string>
+    <string name="drv_photo_row_saved">फ़ोटो सेव हुई · दोबारा लेने के लिए दबाएँ</string>
+    <string name="drv_code_boxes_cd">कोड: %2$d में से %1$d अंक डाले</string>
+    <string name="drv_delete_digit">आखिरी अंक मिटाएँ</string>
+    <string name="drv_clear">साफ़ करें</string>
+    <string name="drv_wordmark_driver">ड्राइवर</string>
+    <string name="drv_off_duty_at">ड्यूटी पर नहीं · %1$s</string>
+    <string name="drv_off_sub_shop">%1$s पर पहुँचकर ड्यूटी शुरू करें। डिलीवरी सिर्फ़ ड्यूटी पर रहते हुए आती हैं।</string>
+    <string name="drv_off_sub_shops">आप %1$s के लिए चलाते हैं। दुकान पर पहुँचकर ड्यूटी शुरू करें।</string>
+    <string name="drv_you_earned">आपकी कमाई</string>
+    <string name="drv_add">जोड़ें</string>
+    <string name="drv_change">बदलें</string>
+    <string name="drv_location_only_on_duty">आपकी लोकेशन सिर्फ़ ड्यूटी के दौरान दुकान के साथ शेयर होती है।</string>
 </resources>
