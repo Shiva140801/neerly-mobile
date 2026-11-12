@@ -259,10 +259,12 @@ private fun HeroCard(o: OrderResponse, code: String?, s: OrderHistoryUiState, on
     Column(Modifier.fillMaxWidth().padding(bottom = 6.dp).background(NeerlyColors.CustomerDark, RoundedCornerShape(NeerlyRadius.lg))
         .clickable(onClick = onTrack).padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.cust_oh_on_way).uppercase(), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                letterSpacing = 1.4.sp, color = Boondh.Amber)
+            // The label never wraps; a long item name gives way and ellipsizes instead.
+            Text(stringResource(R.string.cust_oh_on_way).uppercase(), fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = 1.4.sp, color = Boondh.Amber, maxLines = 1, softWrap = false)
             Text(listOf(o.orderNumber.shortNo(), itemsLine(o)).filter { it.isNotBlank() }.joinToString(" · "),
-                fontSize = 14.sp, color = Boondh.MutedOnNavy, maxLines = 1)
+                Modifier.weight(1f).padding(start = 12.dp), fontSize = 14.sp, color = Boondh.MutedOnNavy, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             val name = (s.heroDriver ?: o.driverName)?.substringBefore(' ')
@@ -290,7 +292,13 @@ private fun HeroCard(o: OrderResponse, code: String?, s: OrderHistoryUiState, on
 @Composable
 private fun itemsLine(o: OrderResponse) = o.items.map { stringResource(R.string.cust_qty_item, it.quantity, it.productName) }.joinToString(", ")
 
-private fun dayKey(iso: String?): String = iso?.take(10).orEmpty()
+/** The India date an order was placed — the same day [dayHeader] prints (a 12:35 AM IST order is "today", not UTC yesterday). */
+private fun dayKey(iso: String?): String {
+    val zone = java.time.ZoneId.of("Asia/Kolkata")
+    return runCatching { java.time.OffsetDateTime.parse(iso).atZoneSameInstant(zone).toLocalDate().toString() }
+        .recoverCatching { java.time.Instant.parse(iso).atZone(zone).toLocalDate().toString() }
+        .getOrDefault(iso?.take(10).orEmpty())
+}
 
 /** "Today · Tue 10 Nov", "Yesterday · Mon 9 Nov", else "Sun 8 Nov" — uppercased by SectionLabel. */
 @Composable
