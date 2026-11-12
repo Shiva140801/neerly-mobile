@@ -34,6 +34,10 @@ import java.math.BigDecimal
 object Boondh {
     val Amber = Color(0xFFE6A321)
     val MutedOnNavy = Color(0xFFC9CEE6)
+    /** Logo colours (brand files, boondh-logo README): the app-icon gradient runs top-left to bottom-right. */
+    val BrandNavy = Color(0xFF101F5E)
+    val IconGradientStart = Color(0xFF2A56D6)
+    val IconGradientEnd = Color(0xFF0F1E5E)
 }
 
 /**

@@ -103,7 +103,7 @@ class PushActionReceiver : BroadcastReceiver() {
         if (!nm.areNotificationsEnabled()) return
         val channel = PushType.of(p.type)?.channel ?: PushChannel.CUST_ORDERS
         nm.notify(tag, id, NotificationCompat.Builder(context, channel.id)
-            .setSmallIcon(R.drawable.ic_stat_drop)
+            .setSmallIcon(R.drawable.ic_stat_boondh)
             .setColor(PushColors.INDIGO)
             .setContentTitle(p.title ?: context.getString(channel.title))
             .setContentText(context.getString(if (ok) R.string.push_reply_sent else R.string.push_reply_failed))

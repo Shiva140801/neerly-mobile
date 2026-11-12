@@ -279,7 +279,7 @@ private fun ProductHero(product: ProductResponse) {
                 modifier = Modifier.fillMaxWidth().height(150.dp)
             )
         } else {
-            Text("💧", fontSize = 56.sp)
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.boondh_mark), null, modifier = Modifier.height(64.dp))
         }
     }
 }

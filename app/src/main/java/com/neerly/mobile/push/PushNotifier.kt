@@ -38,7 +38,7 @@ class PushNotifier @Inject constructor(
         val accent = PushColors.accent(n.role, n.channel)
         val title = n.title.ifBlank { context.getString(n.channel.title) }
         val b = NotificationCompat.Builder(context, n.channel.id)
-            .setSmallIcon(R.drawable.ic_stat_drop)
+            .setSmallIcon(R.drawable.ic_stat_boondh)
             .setColor(accent)
             .setContentTitle(title)
             .setContentText(n.body)
@@ -109,7 +109,7 @@ class PushNotifier @Inject constructor(
 
     private fun publicVersion(n: PushPlanner.Planned, accent: Int) =
         NotificationCompat.Builder(context, n.channel.id)
-            .setSmallIcon(R.drawable.ic_stat_drop)
+            .setSmallIcon(R.drawable.ic_stat_boondh)
             .setColor(accent)
             .setContentTitle(n.publicTitle ?: n.type?.publicTitle?.let(context::getString) ?: context.getString(n.channel.title))
             .setContentText(n.publicBody ?: n.type?.publicBody?.let(context::getString) ?: context.getString(R.string.push_pub_money_body))
@@ -118,7 +118,7 @@ class PushNotifier @Inject constructor(
     @SuppressLint("MissingPermission")
     private fun postSummary(role: PushRole) {
         val s = NotificationCompat.Builder(context, PushChannel.defaultFor(role).id)
-            .setSmallIcon(R.drawable.ic_stat_drop)
+            .setSmallIcon(R.drawable.ic_stat_boondh)
             .setColor(if (role == PushRole.DRIVER) PushColors.TURMERIC else PushColors.INDIGO)
             .setContentTitle(context.getString(role.groupName))
             .setGroup(role.groupId)
@@ -153,13 +153,13 @@ class PushNotifier @Inject constructor(
                 val pi = PendingIntent.getBroadcast(context, reqCode(n.id, index),
                     PushActionReceiver.intent(context, a, p, n.tag, n.id),
                     PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0))
-                return NotificationCompat.Action.Builder(R.drawable.ic_stat_drop, label, pi)
+                return NotificationCompat.Action.Builder(R.drawable.ic_stat_boondh, label, pi)
                     .addRemoteInput(RemoteInput.Builder(PushActionReceiver.KEY_REPLY).setLabel(context.getString(R.string.push_reply_hint)).build())
                     .setAllowGeneratedReplies(false)
                     .build()
             }
         }
-        return NotificationCompat.Action.Builder(R.drawable.ic_stat_drop, label, pi).build()
+        return NotificationCompat.Action.Builder(R.drawable.ic_stat_boondh, label, pi).build()
     }
 
     /** Taps open MainActivity at the link; NeerlyNavHost routes it once past sign-in. */

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the Boondh brand files (~/Downloads/boondh-logo 2). Do not hand-edit. -->
+<!-- Themed (Android 13+) icon: the one-colour drop with its swirl cut. Only alpha is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="31" android:translateY="26.4" android:scaleX="0.46" android:scaleY="0.46"><group><clip-path android:pathData="M47,4 C67,38 29,70 48,114 L0,114 L0,0Z"/><path android:pathData="M50,4 C50,4 14,48 14,78 A36,36 0,0 0,86 78 C86,48 50,4 50,4Z" android:fillColor="#FF000000"/></group><group><clip-path android:pathData="M53,4 C73,38 35,70 54,114 L100,114 L100,0Z"/><path android:pathData="M50,4 C50,4 14,48 14,78 A36,36 0,0 0,86 78 C86,48 50,4 50,4Z" android:fillColor="#FF000000"/></group></group>
+</vector>

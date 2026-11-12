@@ -216,7 +216,8 @@ private fun OffDutyScreen(s: DriverHomeUiState, vm: DriverHomeViewModel, onPastD
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("boondh", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = NeerlyColors.Ink900)
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.boondh_logo), stringResource(R.string.app_name),
+                        modifier = Modifier.height(26.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.drv_wordmark_driver), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, color = NeerlyColors.Ink600,
                         modifier = Modifier.weight(1f))

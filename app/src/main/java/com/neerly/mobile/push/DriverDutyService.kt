@@ -96,7 +96,7 @@ class DriverDutyService : Service() {
         val text = listOfNotNull(line, next).joinToString("\n")
         val open = notifier.openIntent("${DeepLinks.SCHEME}driver", TAG, NOTIF_ID, 0)
         val b = NotificationCompat.Builder(this, PushChannel.DRIVER_DUTY.id)
-            .setSmallIcon(R.drawable.ic_stat_drop)
+            .setSmallIcon(R.drawable.ic_stat_boondh)
             .setColor(PushColors.TURMERIC)
             .setContentTitle(title)
             .setContentText(line)
@@ -115,11 +115,11 @@ class DriverDutyService : Service() {
             val nav = PendingIntent.getActivity(this, 1, Intent(Intent.ACTION_VIEW,
                 Uri.parse("google.navigation:q=${card.nextLat},${card.nextLng}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            b.addAction(R.drawable.ic_stat_drop, getString(R.string.push_duty_navigate), nav)
+            b.addAction(R.drawable.ic_stat_boondh, getString(R.string.push_duty_navigate), nav)
         }
         if (card != null && !card.onBreak) {
             val p = PushPayload(v = 1, type = null, role = "DRIVER")
-            b.addAction(R.drawable.ic_stat_drop, getString(R.string.push_duty_break),
+            b.addAction(R.drawable.ic_stat_boondh, getString(R.string.push_duty_break),
                 PendingIntent.getBroadcast(this, 2, PushActionReceiver.intent(this, PushAction.TAKE_BREAK, p, TAG, NOTIF_ID),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         }
@@ -131,7 +131,7 @@ class DriverDutyService : Service() {
         val nm = NotificationManagerCompat.from(this)
         if (!nm.areNotificationsEnabled()) return
         val n = NotificationCompat.Builder(this, PushChannel.DRIVER_QUIET.id)
-            .setSmallIcon(R.drawable.ic_stat_drop)
+            .setSmallIcon(R.drawable.ic_stat_boondh)
             .setColor(PushColors.TURMERIC)
             .setContentTitle(getString(R.string.push_duty_ended_title))
             .setContentText(cash?.takeIf { it.signum() > 0 }?.let { getString(R.string.push_duty_ended_body, it.rupees()) })

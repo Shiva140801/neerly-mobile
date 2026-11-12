@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Centered water-drop glyph — matches Neerly canvas hue. -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,30 C64,44 70,54 70,64 C70,72 62,78 54,78 C46,78 38,72 38,64 C38,54 44,44 54,30 Z" />
+<!-- Generated from the Boondh brand files (~/Downloads/boondh-logo 2). Do not hand-edit. -->
+<!-- Adaptive icon foreground: the white drop with the ice half, inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="31" android:translateY="26.4" android:scaleX="0.46" android:scaleY="0.46"><path android:pathData="M50,4 C50,4 14,48 14,78 A36,36 0,0 0,86 78 C86,48 50,4 50,4Z" android:fillColor="#FFFFFFFF"/><group><clip-path android:pathData="M50,4 C50,4 14,48 14,78 A36,36 0,0 0,86 78 C86,48 50,4 50,4Z"/><path android:pathData="M50,4 C70,38 32,70 51,114 L100,114 L100,0Z" android:fillColor="#FFCFE6FF"/></group></group>
 </vector>

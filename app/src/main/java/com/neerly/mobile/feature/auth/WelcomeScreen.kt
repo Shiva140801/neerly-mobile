@@ -44,8 +44,10 @@ fun WelcomeScreen(
             Spacer(Modifier.height(12.dp))
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("boondh", fontFamily = FontFamily.Serif, fontSize = 24.sp, color = NeerlyColors.CustomerPrimary,
-                modifier = Modifier.weight(1f))
+            Box(Modifier.weight(1f)) {
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.boondh_logo), stringResource(R.string.app_name),
+                    modifier = Modifier.height(28.dp))
+            }
             listOf("en" to "EN", "te" to "తె", "hi" to "हि").forEach { (tag, label) ->
                 TextButton(onClick = { AppLocale.set(context, tag) }, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink700)
@@ -53,8 +55,8 @@ fun WelcomeScreen(
             }
         }
         Spacer(Modifier.height(40.dp))
-        Box(Modifier.size(72.dp).background(NeerlyColors.CustomerDark, RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
-            Text("💧", fontSize = 34.sp)
+        Box(Modifier.size(72.dp).background(com.neerly.mobile.core.design.Boondh.BrandNavy, RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.boondh_mark_reverse), null, modifier = Modifier.height(42.dp))
         }
         Spacer(Modifier.height(28.dp))
         Text(stringResource(R.string.cust_welcome_title), fontFamily = FontFamily.Serif,
