@@ -1,5 +1,16 @@
 package com.neerly.mobile.feature.order
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.filled.Navigation
+import kotlin.math.roundToInt
 import com.neerly.mobile.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -65,7 +76,14 @@ import java.time.Instant
  * per [FOLLOW_MS] — and stand down for [PAN_GRACE_MS] after the customer pans.
  */
 @Composable
-fun OrderLiveMap(tracking: OrderTrackingResponse, modifier: Modifier = Modifier, glideMs: Long = 10_000L) {
+fun OrderLiveMap(
+    tracking: OrderTrackingResponse,
+    modifier: Modifier = Modifier,
+    glideMs: Long = 10_000L,
+    /** Live-tracking page (design v91): edge to edge, labelled pins, room left for the sheet. */
+    fullScreen: Boolean = false,
+    contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues()
+) {
     val drop = tracking.dropLat?.let { lat -> tracking.dropLng?.let { LatLng(lat, it) } }
     val pickup = tracking.pickupLat?.let { lat -> tracking.pickupLng?.let { LatLng(lat, it) } }
     val fix = tracking.driverLat?.let { lat -> tracking.driverLng?.let { LatLng(lat, it) } }
@@ -75,6 +93,8 @@ fun OrderLiveMap(tracking: OrderTrackingResponse, modifier: Modifier = Modifier,
     val points = listOfNotNull(target, drop, pickup)
     if (points.isEmpty()) return
 
+    // Full screen keeps a few streets around the door in view, as the design does.
+    val maxZoom = if (fullScreen) 16f else 17f
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(points.first(), 15f)
     }
@@ -112,11 +132,11 @@ fun OrderLiveMap(tracking: OrderTrackingResponse, modifier: Modifier = Modifier,
         if (!mapLoaded || framed != 0L) return@LaunchedEffect
         val ok = runCatching {
             if (points.size == 1) {
-                cameraPositionState.move(CameraUpdateFactory.newLatLngZoom(points.first(), 16f))
+                cameraPositionState.move(CameraUpdateFactory.newLatLngZoom(points.first(), minOf(16f, maxZoom)))
             } else {
                 val bounds = LatLngBounds.builder().apply { (points + road).forEach(::include) }.build()
                 cameraPositionState.move(CameraUpdateFactory.newLatLngBounds(bounds, 110))
-                if (cameraPositionState.position.zoom > 17f) cameraPositionState.move(CameraUpdateFactory.zoomTo(17f))
+                if (cameraPositionState.position.zoom > maxZoom) cameraPositionState.move(CameraUpdateFactory.zoomTo(maxZoom))
             }
         }.isSuccess
         if (ok) framed = System.currentTimeMillis()
@@ -129,18 +149,19 @@ fun OrderLiveMap(tracking: OrderTrackingResponse, modifier: Modifier = Modifier,
         if (now - pannedAt < PAN_GRACE_MS || now - lastFollowAt < FOLLOW_MS || framed == 0L) return@LaunchedEffect
         lastFollowAt = now
         runCatching {
-            if (drop != null && metersBetween(t, drop) < 2_500) {
+            if (drop != null && (fullScreen || metersBetween(t, drop) < 2_500)) {
                 val b = LatLngBounds.builder().include(t).include(drop).build()
                 cameraPositionState.animate(CameraUpdateFactory.newLatLngBounds(b, 140), 800)
-                if (cameraPositionState.position.zoom > 17f) cameraPositionState.animate(CameraUpdateFactory.zoomTo(17f), 300)
+                if (cameraPositionState.position.zoom > maxZoom) cameraPositionState.animate(CameraUpdateFactory.zoomTo(maxZoom), 300)
             } else cameraPositionState.animate(CameraUpdateFactory.newLatLng(t), 800)
         }
     }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        EtaCard(tracking)
+        if (!fullScreen) EtaCard(tracking)
         Box(
-            Modifier
+            if (fullScreen) Modifier.fillMaxSize()
+            else Modifier
                 .fillMaxWidth()
                 .height(280.dp)
                 .clip(RoundedCornerShape(NeerlyRadius.md))
@@ -150,6 +171,10 @@ fun OrderLiveMap(tracking: OrderTrackingResponse, modifier: Modifier = Modifier,
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = cameraPositionState,
                 onMapLoaded = { mapLoaded = true },
+                contentPadding = contentPadding,
+                // Design v91: a quiet grey map — no shop/restaurant pins competing with the rider.
+                properties = if (fullScreen) com.google.maps.android.compose.MapProperties(
+                    mapStyleOptions = com.google.android.gms.maps.model.MapStyleOptions(QUIET_MAP_STYLE)) else com.google.maps.android.compose.MapProperties(),
                 uiSettings = MapUiSettings(zoomControlsEnabled = false, mapToolbarEnabled = false, myLocationButtonEnabled = false)
             ) {
                 val riderIcon = remember { vectorIcon(context, R.drawable.ic_map_rider) }
@@ -161,6 +186,21 @@ fun OrderLiveMap(tracking: OrderTrackingResponse, modifier: Modifier = Modifier,
                     Polyline(points = listOf(here) + road.drop(1), color = NeerlyColors.CustomerPrimary, width = 14f,
                         jointType = JointType.ROUND, startCap = RoundCap(), endCap = RoundCap())
                 }
+                if (fullScreen) {
+                    // Design v91: only the door and the rider, each with a name chip.
+                    drop?.let {
+                        com.google.maps.android.compose.MarkerComposable(
+                            state = remember(it) { MarkerState(position = it) }, anchor = Offset(0.5f, 1f), zIndex = 1f
+                        ) { HomePin(stringResource(R.string.cust_lt_home)) }
+                    }
+                    if (target != null) {
+                        val name = tracking.driverName?.substringBefore(' ') ?: stringResource(R.string.cust_lt_driver)
+                        val turn = (bearing / 10f).roundToInt() * 10
+                        com.google.maps.android.compose.MarkerComposable(
+                            name, turn, state = riderState, anchor = Offset(0.5f, 0.5f), zIndex = 2f
+                        ) { RiderPin(name, turn.toFloat()) }
+                    }
+                } else {
                 pickup?.let {
                     Marker(state = remember(it) { MarkerState(position = it) }, title = stringResource(R.string.cust_map_pickup),
                         icon = shopIcon, anchor = Offset(0.5f, 0.5f))
@@ -175,13 +215,65 @@ fun OrderLiveMap(tracking: OrderTrackingResponse, modifier: Modifier = Modifier,
                         snippet = tracking.vehicle, icon = riderIcon, anchor = Offset(0.5f, 0.5f),
                         rotation = bearing, flat = true, zIndex = 2f)
                 }
+                }
             }
             FreshnessChip(
                 recordedAt = tracking.driverLocationAt,
-                modifier = Modifier.align(Alignment.TopStart).padding(10.dp)
+                modifier = if (fullScreen) Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 58.dp)
+                           else Modifier.align(Alignment.TopStart).padding(10.dp)
             )
         }
     }
+}
+
+private const val QUIET_MAP_STYLE = """[
+ {"featureType":"poi","elementType":"labels","stylers":[{"visibility":"off"}]},
+ {"featureType":"poi.business","stylers":[{"visibility":"off"}]},
+ {"featureType":"transit","stylers":[{"visibility":"off"}]}
+]"""
+
+/** Space either side so the pin's tip sits at the marker anchor whatever the label's width. */
+private val PinBoxWidth = 200.dp
+
+/** Navy teardrop with a house, "Home" chip to its left; anchored at the tip. */
+@Composable
+private fun HomePin(label: String) = Box(Modifier.width(PinBoxWidth).height(52.dp)) {
+    Box(Modifier.align(Alignment.Center).size(40.dp, 52.dp)) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val w = size.width; val r = w / 2
+            drawPath(androidx.compose.ui.graphics.Path().apply {
+                moveTo(w / 2, size.height)
+                cubicTo(w * 0.30f, size.height * 0.78f, 0f, r * 1.45f, 0f, r)
+                arcTo(androidx.compose.ui.geometry.Rect(0f, 0f, w, w), 180f, 180f, false)
+                cubicTo(w, r * 1.45f, w * 0.70f, size.height * 0.78f, w / 2, size.height); close()
+            }, NeerlyColors.CustomerPrimary)
+        }
+        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Home, null, tint = Color.White,
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp).size(24.dp))
+    }
+    NameChip(label, Modifier.align(Alignment.CenterEnd).padding(end = PinBoxWidth / 2 + 26.dp).offset(y = (-6).dp))
+}
+
+/** Soft halo, navy dot with an amber heading arrow, name chip to the right; anchored at the dot. */
+@Composable
+private fun RiderPin(name: String, bearing: Float) = Box(Modifier.width(PinBoxWidth).height(56.dp)) {
+    Box(Modifier.align(Alignment.Center).size(56.dp).background(NeerlyColors.CustomerPrimary.copy(alpha = 0.14f), androidx.compose.foundation.shape.CircleShape),
+        contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).background(Color.White, androidx.compose.foundation.shape.CircleShape).padding(2.dp)
+            .background(NeerlyColors.CustomerPrimary, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Navigation, null,
+                tint = com.neerly.mobile.core.design.Boondh.Amber, modifier = Modifier.size(18.dp).rotate(bearing))
+        }
+    }
+    NameChip(name, Modifier.align(Alignment.CenterStart).padding(start = PinBoxWidth / 2 + 32.dp))
+}
+
+@Composable
+private fun NameChip(text: String, modifier: Modifier) = Surface(
+    color = Color.White, shape = RoundedCornerShape(NeerlyRadius.pill), shadowElevation = 2.dp, modifier = modifier
+) {
+    Text(text, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold,
+        color = NeerlyColors.Ink900, maxLines = 1)
 }
 
 /** "Arriving in 6 min · 1.2 km" — the line people actually look at. */

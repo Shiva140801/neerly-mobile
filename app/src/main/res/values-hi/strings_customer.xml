@@ -994,4 +994,25 @@
         <item quantity="one">%d ऑर्डर इंतज़ार में</item>
         <item quantity="other">%d ऑर्डर इंतज़ार में</item>
     </plurals>
+    <!-- Live tracking (user design v91: on the way / at your door) -->
+    <string name="cust_lt_label_on_way">रास्ते में</string>
+    <string name="cust_lt_label_door">आपके दरवाज़े पर</string>
+    <string name="cust_lt_km_to_go">%1$s कि.मी. बाकी</string>
+    <plurals name="cust_lt_delivered_times">
+        <item quantity="one">आपको %1$d बार डिलीवरी की है</item>
+        <item quantity="other">आपको %1$d बार डिलीवरी की है</item>
+    </plurals>
+    <string name="cust_lt_here">%1$s आ गए हैं</string>
+    <string name="cust_lt_door_sub">दरवाज़ा खोलें और %1$s को अपना कोड बताएँ.</string>
+    <string name="cust_lt_code">डिलीवरी कोड</string>
+    <string name="cust_lt_code_ask">%1$s दरवाज़े पर यह पूछेंगे</string>
+    <string name="cust_lt_your_code">आपका डिलीवरी कोड</string>
+    <string name="cust_lt_code_safe">कोड नहीं, तो डिलीवरी नहीं. इससे आपका पानी सुरक्षित रहता है.</string>
+    <string name="cust_lt_send_family">परिवार को कोड भेजें</string>
+    <string name="cust_lt_share_text">ऑर्डर %1$s का Boondh डिलीवरी कोड: %2$s. %3$s दरवाज़े पर यह पूछेंगे.</string>
+    <string name="cust_lt_help">मदद</string>
+    <string name="cust_lt_call_shop">दुकान को कॉल करें</string>
+    <string name="cust_lt_call">%1$s को कॉल करें</string>
+    <string name="cust_lt_home">घर</string>
+    <string name="cust_lt_driver">ड्राइवर</string>
 </resources>

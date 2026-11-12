@@ -994,4 +994,25 @@
         <item quantity="one">%d ఆర్డర్ వేచి ఉంది</item>
         <item quantity="other">%d ఆర్డర్లు వేచి ఉన్నాయి</item>
     </plurals>
+    <!-- Live tracking (user design v91: on the way / at your door) -->
+    <string name="cust_lt_label_on_way">దారిలో ఉంది</string>
+    <string name="cust_lt_label_door">మీ ఇంటి దగ్గర</string>
+    <string name="cust_lt_km_to_go">ఇంకా %1$s కి.మీ.</string>
+    <plurals name="cust_lt_delivered_times">
+        <item quantity="one">మీకు ఒకసారి డెలివరీ చేశారు</item>
+        <item quantity="other">మీకు %1$d సార్లు డెలివరీ చేశారు</item>
+    </plurals>
+    <string name="cust_lt_here">%1$s వచ్చేశారు</string>
+    <string name="cust_lt_door_sub">తలుపు తీసి %1$s కి మీ కోడ్ చెప్పండి.</string>
+    <string name="cust_lt_code">డెలివరీ కోడ్</string>
+    <string name="cust_lt_code_ask">%1$s తలుపు దగ్గర అడుగుతారు</string>
+    <string name="cust_lt_your_code">మీ డెలివరీ కోడ్</string>
+    <string name="cust_lt_code_safe">కోడ్ లేకపోతే అప్పగించరు. ఇది మీ నీళ్ళను సురక్షితంగా ఉంచుతుంది.</string>
+    <string name="cust_lt_send_family">కుటుంబానికి కోడ్ పంపండి</string>
+    <string name="cust_lt_share_text">ఆర్డర్ %1$s కి Boondh డెలివరీ కోడ్: %2$s. %3$s తలుపు దగ్గర అడుగుతారు.</string>
+    <string name="cust_lt_help">సహాయం</string>
+    <string name="cust_lt_call_shop">షాప్‌కు కాల్ చేయండి</string>
+    <string name="cust_lt_call">%1$s కి కాల్ చేయండి</string>
+    <string name="cust_lt_home">ఇల్లు</string>
+    <string name="cust_lt_driver">డ్రైవర్</string>
 </resources>

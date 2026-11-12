@@ -994,4 +994,25 @@
         <item quantity="one">%d order waiting</item>
         <item quantity="other">%d orders waiting</item>
     </plurals>
+    <!-- Live tracking (user design v91: on the way / at your door) -->
+    <string name="cust_lt_label_on_way">On the way</string>
+    <string name="cust_lt_label_door">At your door</string>
+    <string name="cust_lt_km_to_go">%1$s km to go</string>
+    <plurals name="cust_lt_delivered_times">
+        <item quantity="one">delivered to you once</item>
+        <item quantity="other">delivered to you %1$d times</item>
+    </plurals>
+    <string name="cust_lt_here">%1$s is here</string>
+    <string name="cust_lt_door_sub">Open the door and tell %1$s your code.</string>
+    <string name="cust_lt_code">Delivery code</string>
+    <string name="cust_lt_code_ask">%1$s will ask for it at the door</string>
+    <string name="cust_lt_your_code">Your delivery code</string>
+    <string name="cust_lt_code_safe">No code, no handover. It keeps your water safe.</string>
+    <string name="cust_lt_send_family">Send code to family</string>
+    <string name="cust_lt_share_text">Boondh delivery code for order %1$s: %2$s. %3$s will ask for it at the door.</string>
+    <string name="cust_lt_help">Help</string>
+    <string name="cust_lt_call_shop">Call the shop</string>
+    <string name="cust_lt_call">Call %1$s</string>
+    <string name="cust_lt_home">Home</string>
+    <string name="cust_lt_driver">Driver</string>
 </resources>

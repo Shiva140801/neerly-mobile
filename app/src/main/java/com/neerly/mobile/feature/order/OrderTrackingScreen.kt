@@ -90,6 +90,12 @@ fun OrderTrackingScreen(
                 onCancel = { onCancel(order.id) }, onHelp = { onFileComplaint(order.id) }, shopCard = state.shop)
             return
         }
+        // User design v91: once a driver has it, the map fills the screen under a sheet.
+        if (order.status in OrderTrackingViewModel.IN_FLIGHT && t != null) {
+            LiveTrackingPage(order, t, state.deliveryCode, state.codeRequesting, vm::requestNewDeliveryCode,
+                onBack = onBack, onHelp = { onFileComplaint(order.id) }, onCancel = { onCancel(order.id) })
+            return
+        }
         // No shop took it (failed before any driver) keeps the existing "See other shops" state.
         val noShop = order.status == "FAILED" && order.driverId == null
         if (order.status in OrderTrackingViewModel.TERMINAL && !awaitingChoice && !noShop) {

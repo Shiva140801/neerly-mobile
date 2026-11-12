@@ -260,7 +260,9 @@ private fun HeroCard(o: OrderResponse, code: String?, s: OrderHistoryUiState, on
         .clickable(onClick = onTrack).padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // The label never wraps; a long item name gives way and ellipsizes instead.
-            Text(stringResource(R.string.cust_oh_on_way).uppercase(), fontSize = 14.sp, fontWeight = FontWeight.Bold,
+            // Same words as the tracking sheet once the driver is at the door.
+            val atDoor = o.status == "ARRIVING"
+            Text(stringResource(if (atDoor) R.string.cust_lt_label_door else R.string.cust_oh_on_way).uppercase(), fontSize = 14.sp, fontWeight = FontWeight.Bold,
                 letterSpacing = 1.4.sp, color = Boondh.Amber, maxLines = 1, softWrap = false)
             Text(listOf(o.orderNumber.shortNo(), itemsLine(o)).filter { it.isNotBlank() }.joinToString(" · "),
                 Modifier.weight(1f).padding(start = 12.dp), fontSize = 14.sp, color = Boondh.MutedOnNavy, maxLines = 1,
@@ -270,6 +272,7 @@ private fun HeroCard(o: OrderResponse, code: String?, s: OrderHistoryUiState, on
             val name = (s.heroDriver ?: o.driverName)?.substringBefore(' ')
             val eta = s.heroEtaSeconds
             Text(when {
+                name != null && o.status == "ARRIVING" -> stringResource(R.string.cust_lt_here, name)
                 name == null -> stringResource(R.string.cust_home_on_the_way)
                 eta == null -> stringResource(R.string.cust_tr_driver_on_way, name)
                 eta < 60 || s.heroNear -> stringResource(R.string.cust_tr_driver_arriving_now, name)
