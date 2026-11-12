@@ -77,7 +77,9 @@ fun OrderTrackingScreen(
         } ?: stringResource(R.string.cust_home_on_the_way)
         "DELIVERED" -> stringResource(R.string.cust_tr_delivered)
         "CANCELLED" -> stringResource(R.string.cust_tr_cancelled)
-        else -> stringResource(R.string.cust_tr_failed)
+        // Failed before any driver means no shop took it, not a missed drop.
+        else -> if (order.status == "FAILED" && order.driverId == null) stringResource(R.string.cust_end_title_no_shop)
+            else stringResource(R.string.cust_tr_failed)
     }
     // User designs: waiting for the shop to accept, and the ended-order page. A failed drop
     // still waiting for the customer's choice keeps the DeliveryFailed card below.
