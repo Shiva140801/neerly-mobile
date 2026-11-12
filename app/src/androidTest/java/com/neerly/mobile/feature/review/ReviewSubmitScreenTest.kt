@@ -5,77 +5,63 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.neerly.mobile.core.design.NeerlyTheme
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 
+/**
+ * Board RateOrder: one row of stars for the whole delivery. The backend keeps a delivery and a
+ * water score, so the one rating fills both — the callback gets the same number three times.
+ */
 class ReviewSubmitScreenTest {
 
     @get:Rule val rule = createComposeRule()
 
-    @Test
-    fun reviewScreen_rendersHeadingAndTwoAxes() {
-        rule.setContent {
-            NeerlyTheme {
-                ReviewSubmitScreen(
-                    orderId = "abc12345",
-                    vendorName = "Sri Ganesh Water Supply",
-                    onSubmit = { _, _, _, _, _, _ -> },
-                    onBack = {}
-                )
-            }
+    private val vm = mockk<ReviewSubmitViewModel>(relaxed = true) {
+        every { state } returns MutableStateFlow(ReviewSubmitUiState())
+        every { order } returns MutableStateFlow(null)
+        every { hasJars } returns MutableStateFlow(true)
+    }
+
+    private fun show(onSubmit: (Int, Int, Int, String?) -> Unit = { _, _, _, _ -> }) = rule.setContent {
+        NeerlyTheme {
+            ReviewSubmitScreen(orderId = "abc12345", vendorName = "Sri Ganesh Water Supply",
+                onSubmit = { r, v, w, text, _, _ -> onSubmit(r, v, w, text) }, onBack = {}, vm = vm)
         }
-        rule.onNodeWithText("Sri Ganesh Water Supply").assertIsDisplayed()
-        rule.onNodeWithText("Vendor experience").assertIsDisplayed()
-        rule.onNodeWithText("Water quality").assertIsDisplayed()
-        rule.onNodeWithText("Submit review").assertIsDisplayed().assertIsNotEnabled()
     }
 
     @Test
-    fun reviewScreen_bothAxesRated_enablesSubmit() {
-        rule.setContent {
-            NeerlyTheme {
-                ReviewSubmitScreen(
-                    orderId = "abc12345",
-                    vendorName = "Sri Ganesh",
-                    onSubmit = { _, _, _, _, _, _ -> },
-                    onBack = {}
-                )
-            }
-        }
-        // 10 star buttons in total (5 vendor + 5 water). Tap the 5th and 10th.
-        val stars = rule.onAllNodesWithText("★")
-        stars[4].performClick()   // 5-star vendor
-        stars[9].performClick()   // 5-star water
-        rule.waitForIdle()
-        rule.onNodeWithText("Submit review").assertIsEnabled()
+    fun reviewScreen_rendersOneStarRow_sendDisabled() {
+        show()
+        rule.onNodeWithText("How was your delivery?").assertIsDisplayed()
+        rule.onNodeWithText("From Sri Ganesh Water Supply").assertIsDisplayed()
+        rule.onAllNodesWithText("☆").assertCountEquals(5)
+        rule.onNodeWithText("Send feedback").assertIsNotEnabled()
     }
 
     @Test
-    fun reviewScreen_submitFiresCallbackWithBothAxes() {
-        var captured: Quadruple<Int, Int, Int, String?>? = null
-        rule.setContent {
-            NeerlyTheme {
-                ReviewSubmitScreen(
-                    orderId = "o",
-                    vendorName = "V",
-                    onSubmit = { overall, vendor, water, text, _, _ ->
-                        captured = Quadruple(overall, vendor, water, text)
-                    },
-                    onBack = {}
-                )
-            }
-        }
-        val stars = rule.onAllNodesWithText("★")
-        stars[4].performClick()   // 5-star vendor
-        stars[9].performClick()   // 5-star water
+    fun reviewScreen_starEnablesSend() {
+        show()
+        rule.onAllNodesWithText("☆")[3].performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Submit review").performClick()
+        rule.onAllNodesWithText("★").assertCountEquals(4)
+        rule.onNodeWithText("Send feedback").assertIsEnabled()
+    }
+
+    @Test
+    fun reviewScreen_oneRatingFillsAllScores() {
+        var got: List<Any?>? = null
+        show { r, v, w, text -> got = listOf(r, v, w, text) }
+        rule.onAllNodesWithText("☆")[4].performClick()
         rule.waitForIdle()
-        assert(captured?.b == 5 && captured?.c == 5) { "expected 5/5, got $captured" }
+        rule.onNodeWithText("Send feedback").performClick()
+        rule.waitForIdle()
+        assert(got == listOf(5, 5, 5, null)) { "expected 5/5/5 with no text, got $got" }
     }
 }
-
-private data class Quadruple<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)

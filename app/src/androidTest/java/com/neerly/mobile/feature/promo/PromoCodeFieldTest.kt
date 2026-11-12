@@ -3,6 +3,7 @@ package com.neerly.mobile.feature.promo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.neerly.mobile.core.design.NeerlyTheme
 import org.junit.Rule
 import org.junit.Test
@@ -47,8 +48,10 @@ class PromoCodeFieldTest {
         rule.onNodeWithText("Min order value is 100.00").assertIsDisplayed()
     }
 
+    /** Whole-rupee amounts drop the paise (asRupees): "₹100 off", applied to "₹500". */
     @Test
     fun field_showsAppliedDiscount() {
+        var removed = false
         rule.setContent {
             NeerlyTheme {
                 PromoCodeField(
@@ -57,11 +60,14 @@ class PromoCodeFieldTest {
                     currentDiscount = BigDecimal("100.00"),
                     currentReason = null,
                     onQuote = {},
-                    onRemove = {}
+                    onRemove = { removed = true }
                 )
             }
         }
-        rule.onNodeWithText("₹100.00 off").assertIsDisplayed()
-        rule.onNodeWithText("Remove").assertIsDisplayed()
+        rule.onNodeWithText("₹100 off").assertIsDisplayed()
+        rule.onNodeWithText("Applied to order subtotal of ₹500").assertIsDisplayed()
+        rule.onNodeWithText("Remove").assertIsDisplayed().performClick()
+        rule.waitForIdle()
+        assert(removed) { "expected onRemove to fire" }
     }
 }

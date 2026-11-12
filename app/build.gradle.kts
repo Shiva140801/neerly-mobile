@@ -77,7 +77,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    // JUnit 5 jars (via mockk-android) each carry LICENSE.md / LICENSE-notice.md; the test APK needs one set.
+    packaging { resources.excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/LICENSE.md", "/META-INF/LICENSE-notice.md") }
     testOptions {
         // MockK inline instrumentation is heap-hungry; the 512m default OOMs
         // when the whole suite runs in one JVM.
