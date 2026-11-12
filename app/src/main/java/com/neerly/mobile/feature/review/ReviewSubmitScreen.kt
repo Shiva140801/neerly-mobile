@@ -7,6 +7,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import com.neerly.mobile.feature.checkout.findActivity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -41,12 +44,15 @@ internal fun reviewText(tags: Collection<String>, note: String, order: List<Stri
 fun ReviewSubmitScreen(
     orderId: String,
     vendorName: String,
-    onSubmit: (rating: Int, vendorRating: Int, waterQualityRating: Int, text: String?) -> Unit,
+    /** [tip] is null when the customer gave none; [activity] opens Razorpay when the wallet can't cover it. */
+    onSubmit: (rating: Int, vendorRating: Int, waterQualityRating: Int, text: String?, tip: java.math.BigDecimal?, activity: android.app.Activity?) -> Unit,
     onBack: () -> Unit,
     vm: ReviewSubmitViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
     var stars by remember { mutableIntStateOf(0) }
+    var tip by remember { mutableStateOf<java.math.BigDecimal?>(null) }
+    val activity = androidx.compose.ui.platform.LocalContext.current.findActivity()
     var note by remember { mutableStateOf("") }
     var picked by remember { mutableStateOf(setOf<String>()) }
     val o by vm.order.collectAsState()
@@ -73,9 +79,14 @@ fun ReviewSubmitScreen(
         topAction = { SkipButton(onBack) },
         footer = {
             state.error?.let { Notice(it, Tone.Bad) }
-            PrimaryButton(if (state.submitting) stringResource(R.string.cust_rv_sending) else stringResource(R.string.cust_rv_send), {
-                onSubmit(stars, stars, stars, reviewText(picked, note, tagLabels))
-            }, enabled = stars in 1..5 && !state.submitting)
+            state.notice?.let { Notice(it, Tone.Info) }
+            PrimaryButton(when {
+                state.submitting -> stringResource(R.string.cust_rv_sending)
+                tip != null -> stringResource(R.string.cust_rv_send_tip, "₹" + tip!!.toPlainString())
+                else -> stringResource(R.string.cust_rv_send)
+            }, {
+                onSubmit(stars, stars, stars, reviewText(picked, note, tagLabels), tip, activity)
+            }, enabled = (stars in 1..5 || state.reviewed) && !state.submitting)
         }
     ) {
         if (driver != null) item {
@@ -127,6 +138,51 @@ fun ReviewSubmitScreen(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
                 placeholder = { Text(stringResource(R.string.cust_rv_note_hint), color = NeerlyColors.Ink600) })
         }
+        // Board RateOrder: "Say thanks with a tip — all of it goes to Ramesh". Only when a driver brought it.
+        if (driver != null) item { TipPicker(driver, tip) { tip = it } }
+    }
+}
+
+@Composable
+private fun TipPicker(driver: String, tip: java.math.BigDecimal?, onTip: (java.math.BigDecimal?) -> Unit) {
+    val cfg = com.neerly.mobile.data.config.LocalAppConfig.current
+    val presets = listOf(10, 20, 30).map { java.math.BigDecimal(it) }
+    var other by remember { mutableStateOf(tip != null && tip !in presets) }
+    var otherText by remember { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(androidx.compose.ui.text.buildAnnotatedString {
+            append(stringResource(R.string.cust_rv_tip_title))
+            pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Normal, color = NeerlyColors.Ink600))
+            append(stringResource(R.string.cust_rv_tip_goes_to, driver)); pop()
+        }, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            presets.forEach { p ->
+                // Tap again to take the tip back off.
+                TipChip("₹$p", !other && tip == p, Modifier.weight(1f)) { other = false; onTip(if (tip == p) null else p) }
+            }
+            TipChip(stringResource(R.string.cust_rv_tip_other), other, Modifier.weight(1f)) {
+                other = !other; onTip(if (other) otherText.toBigDecimalOrNull()?.takeIf { it in cfg.tipMin..cfg.tipMax } else null)
+            }
+        }
+        if (other) OutlinedTextField(value = otherText,
+            onValueChange = { v -> otherText = v.filter(Char::isDigit).take(4)
+                onTip(otherText.toBigDecimalOrNull()?.takeIf { it in cfg.tipMin..cfg.tipMax }) },
+            singleLine = true, modifier = Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+            prefix = { Text("₹") },
+            placeholder = { Text(stringResource(R.string.cust_rv_tip_other_hint, "₹" + cfg.tipMin.toPlainString(), "₹" + cfg.tipMax.toPlainString()), color = NeerlyColors.Ink600) })
+    }
+}
+
+@Composable
+private fun TipChip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+    Box(modifier.heightIn(min = 52.dp)
+        .background(if (selected) NeerlyColors.CustomerSoft else NeerlyColors.Paper, shape)
+        .border(if (selected) 2.dp else 1.dp, if (selected) NeerlyColors.CustomerPrimary else NeerlyColors.Ink300, shape)
+        .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center) {
+        Text(label, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
     }
 }
 

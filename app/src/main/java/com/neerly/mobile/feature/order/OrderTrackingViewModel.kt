@@ -125,6 +125,9 @@ class OrderTrackingViewModel @Inject constructor(
         updateFrom(order, tracking)
         if (timeline != null) _state.value = _state.value.copy(timeline = timeline)
         _state.value = _state.value.copy(routing = routing ?: _state.value.routing.takeIf { order.status in SEARCHING })
+        // A booked slot still waiting on its shop: is the shop paused or shut right now?
+        if (order.status in SEARCHING && order.requestedSlotStart != null && order.vendorId != null && _state.value.shop == null)
+            _state.value = _state.value.copy(shop = runCatching { repo.vendor(order.vendorId) }.getOrNull())
     }
 
     private fun updateFrom(o: OrderResponse, t: OrderTrackingResponse?) {
@@ -203,5 +206,7 @@ data class OrderTrackingUiState(
     val codeError: String? = null,
     val reviewed: Boolean = false,
     val timeline: com.neerly.mobile.data.dto.OrderTimelineResponse? = null,
-    val routing: com.neerly.mobile.data.dto.OrderRoutingResponse? = null
+    val routing: com.neerly.mobile.data.dto.OrderRoutingResponse? = null,
+    /** The shop of a booked slot still waiting for a yes (paused / closed copy). */
+    val shop: com.neerly.mobile.data.dto.VendorCardResponse? = null
 )

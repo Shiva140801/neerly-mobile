@@ -26,7 +26,9 @@ data class InvoiceDetailsDto(
     val orderKind: String = "ONE_TIME",
     /** DEPOSIT_NOT_SALE or NO_DEPOSIT. */
     val depositNote: String = "NO_DEPOSIT",
-    val helpRequestOpen: Boolean = false
+    val helpRequestOpen: Boolean = false,
+    /** The customer's tip for the driver — a footnote, not part of the shop's sale. */
+    val tip: java.math.BigDecimal? = null
 )
 
 /** kind: ITEM, DELIVERY, CHARGE or DISCOUNT. [name], [swap] and [unitPrice] are set on items. */

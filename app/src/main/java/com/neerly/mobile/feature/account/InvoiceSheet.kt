@@ -76,7 +76,8 @@ fun InvoiceDetailsDto.toSheet(locale: Locale, s: (Int, Array<out Any>) -> String
     val notes = listOfNotNull(
         str(if (depositNote == "DEPOSIT_NOT_SALE") R.string.inv_deposit_not_sale else R.string.inv_no_deposit),
         str(R.string.inv_bill_of_supply_note).takeIf { documentType == "BILL_OF_SUPPLY" },
-        str(R.string.inv_help_open).takeIf { helpRequestOpen }
+        str(R.string.inv_help_open).takeIf { helpRequestOpen },
+        tip?.takeIf { it.signum() > 0 }?.let { str(R.string.inv_tip_note, "₹" + it.setScale(0, java.math.RoundingMode.HALF_UP).toPlainString()) }
     )
     val ids = listOfNotNull(sellerGstin?.let { str(R.string.inv_gstin, it) }, sellerFssai?.let { str(R.string.inv_fssai, it) })
     return InvoiceSheet(

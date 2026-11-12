@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tips, and the no-shop / scheduled-order copy from the 2026-11-12 customer pass. -->
+<resources>
+    <string name="cust_rv_tip_title">టిప్‌తో ధన్యవాదాలు చెప్పండి</string>
+    <string name="cust_rv_tip_goes_to">\u0020— మొత్తం %1$sకే వెళ్తుంది</string>
+    <string name="cust_rv_tip_other">ఇతర</string>
+    <string name="cust_rv_tip_other_hint">మొత్తం, %1$s–%2$s</string>
+    <string name="cust_rv_send_tip">ఫీడ్‌బ్యాక్ పంపండి · టిప్ %1$s</string>
+    <string name="cust_rv_tip_failed">మీ ఫీడ్‌బ్యాక్ అందింది. టిప్ వెళ్లలేదు: %1$s</string>
+    <string name="cust_rv_tip_pay_desc">%1$sకి టిప్</string>
+    <string name="cust_rv_tip_confirming">మీ ఫీడ్‌బ్యాక్ అందింది. టిప్‌ను మీ బ్యాంక్‌తో నిర్ధారిస్తున్నాం — అయ్యాక అది డ్రైవర్‌కి చేరుతుంది.</string>
+    <string name="cust_tip_line">టిప్ %1$s · షాప్ అమ్మకంలో భాగం కాదు</string>
+    <string name="inv_tip_note">టిప్ %1$s · షాప్ అమ్మకంలో భాగం కాదు.</string>
+    <string name="drv_with_tips">%1$s · టిప్‌లు %2$s</string>
+    <string name="cust_nv_body_wallet">%1$s మీ వాలెట్‌లోకి తిరిగి వచ్చింది — షాప్ ఒప్పుకున్నప్పుడే మీరు చెల్లిస్తారు.</string>
+    <string name="cust_nv_body_refund">మీ %1$s రీఫండ్ %3$d–%4$d పని దినాల్లో మీ %2$sకి వస్తుంది. షాప్ ఒప్పుకున్నప్పుడే మీరు చెల్లిస్తారు.</string>
+    <string name="cust_nv_upi">UPI</string>
+    <string name="cust_nv_card">కార్డ్</string>
+    <string name="cust_wait_closed_slot">వాళ్ళు తిరిగి వచ్చాక జవాబిస్తారు — మీ స్లాట్ %1$s.</string>
+    <string name="cust_placed_title_booked">%1$sకి బుక్ అయింది</string>
+</resources>

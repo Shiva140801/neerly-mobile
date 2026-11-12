@@ -343,7 +343,8 @@ fun DriverWeekContent(onDay: (String) -> Unit = {}, vm: DriverWeekViewModel = hi
                     Text(if (vm.isThisWeek) stringResource(R.string.drv_this_week) else stringResource(R.string.drv_that_week), fontSize = 14.sp, color = Boondh.MutedOnNavy)
                     Text(w.totalEarned.rupees(), fontSize = 36.sp, fontFamily = FontFamily.Serif, color = NeerlyColors.Paper)
                     val dropsText = pluralStringResource(R.plurals.drv_drops_n, w.totalDrops, w.totalDrops)
-                    Text(w.totalBonus.takeIf { it.signum() > 0 }?.let { stringResource(R.string.drv_with_bonus, dropsText, it.rupees()) } ?: dropsText,
+                    val withBonus = w.totalBonus.takeIf { it.signum() > 0 }?.let { stringResource(R.string.drv_with_bonus, dropsText, it.rupees()) } ?: dropsText
+                    Text(w.totalTips.takeIf { it.signum() > 0 }?.let { stringResource(R.string.drv_with_tips, withBonus, it.rupees()) } ?: withBonus,
                         fontSize = 14.sp, color = Boondh.MutedOnNavy)
                     // Honest: there's no driver payout run yet, so no "paid on" date is promised.
                     Text(if (w.payoutStatus == "NOT_PAID_YET") (w.payoutUpi?.let { stringResource(R.string.drv_not_paid_to, it) } ?: stringResource(R.string.drv_not_paid_add_upi))

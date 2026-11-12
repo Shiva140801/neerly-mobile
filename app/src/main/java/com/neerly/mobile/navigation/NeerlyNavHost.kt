@@ -446,8 +446,8 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
             ReviewSubmitScreen(
                 orderId = orderId,
                 vendorName = vendorName,
-                onSubmit = { _, vendor, water, text ->
-                    vm.submit(orderId, vendor, water, text) { nav.popBackStack() }
+                onSubmit = { _, vendor, water, text, tip, activity ->
+                    vm.submit(orderId, vendor, water, text, tip, activity) { nav.popBackStack() }
                 },
                 onBack = { nav.popBackStack() }
             )

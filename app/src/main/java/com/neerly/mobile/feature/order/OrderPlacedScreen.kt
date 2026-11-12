@@ -172,7 +172,13 @@ fun OrderPlacedScreen(orderId: String, orderNumber: String, onTrack: () -> Unit,
             .padding(horizontal = 20.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Spacer(Modifier.height(24.dp))
             DropCheck()
-            PageTitle(if (o?.hasJars != false) stringResource(R.string.cust_placed_title) else stringResource(R.string.cust_placed_title_item), size = 34)
+            // A booked slot isn't "on its way" yet: say when it's booked for.
+            val booked = o?.takeIf { it.requestedSlotStart != null }
+            PageTitle(when {
+                booked != null -> stringResource(R.string.cust_placed_title_booked, slotPhrase(booked))
+                o?.hasJars != false -> stringResource(R.string.cust_placed_title)
+                else -> stringResource(R.string.cust_placed_title_item)
+            }, size = 34)
             Text(stringResource(R.string.cust_placed_subtitle, o?.vendorName ?: stringResource(R.string.cust_the_shop)),
                 fontSize = 16.sp, lineHeight = 23.sp, color = NeerlyColors.Ink600)
             Column(Modifier.fillMaxWidth().background(NeerlyColors.Paper, RoundedCornerShape(14.dp))
@@ -233,6 +239,10 @@ private fun DropCheck() {
         drawPath(tick, Color.White, style = Stroke(width = w * 0.11f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
+
+/** "Today, 5–9 PM" / "Tomorrow, 6–9 AM" / "Sat 14 Nov, 6–9 AM" for a booked slot. */
+@Composable
+internal fun slotPhrase(o: OrderResponse): String = arrivingText(o, null)
 
 /** "Tomorrow, 6–9 AM" for a booked slot; otherwise the shop's estimate, or the admin-default one. */
 @Composable

@@ -95,6 +95,8 @@ data class AppConfig(
     val eventMinAdvanceHours get() = int("events.min_advance_hours", 72)
     /** Board EventBooking: "We suggest about 1 jar per 15 people". */
     val eventGuestsPerJar get() = int("events.guests_per_jar", 15)
+    val tipMin get() = decimal("tips.min_amount", "5")
+    val tipMax get() = decimal("tips.max_amount", "500")
     val topupMin get() = decimal("wallet.topup_min", "10")
     val topupMax get() = decimal("wallet.topup_max", "9999")
 

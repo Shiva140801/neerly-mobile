@@ -37,7 +37,6 @@ import com.neerly.mobile.core.design.LoadState
 import com.neerly.mobile.core.design.NeerlyColors
 import com.neerly.mobile.core.design.Notice
 import com.neerly.mobile.core.design.SectionLabel
-import com.neerly.mobile.core.design.SecondaryButton
 import com.neerly.mobile.core.design.Tone
 import com.neerly.mobile.core.util.asRupees
 import com.neerly.mobile.core.util.userMessage
@@ -80,6 +79,8 @@ class NoVendorViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { api.alternatives(orderId) }
                 .onSuccess { _state.value = _state.value.copy(loading = false, data = it) }
+            // What happened to the money, so "Nothing was charged" is only said when true.
+            runCatching { repo.order(orderId) }.onSuccess { _state.value = _state.value.copy(order = it) }
                 .onFailure { _state.value = _state.value.copy(loading = false,
                     error = it.userMessage(context = "no-vendor alternatives", fallback = strings.get(R.string.cust_nv_load_failed))) }
         }
@@ -125,7 +126,8 @@ data class NoVendorUiState(
     /** vendorId being sent to, while the request runs. */
     val sending: String? = null,
     /** The new order once rerouted — the screen moves to its tracking. */
-    val rerouted: String? = null
+    val rerouted: String? = null,
+    val order: com.neerly.mobile.data.dto.OrderResponse? = null
 )
 
 @Composable
@@ -147,9 +149,16 @@ fun NoVendorScreen(
         title = "",
         onBack = onBack,
         footer = {
-            if (shop != null) SecondaryButton(stringResource(R.string.cust_nv_wait, shop), {
-                scope.launch { if (vm.refillCartForOriginalShop()) onPickLaterSlot() }
-            }, modifier = Modifier.border(1.dp, NeerlyColors.CustomerPrimary, androidx.compose.foundation.shape.RoundedCornerShape(14.dp)))
+            // Wraps to two centred lines for a long shop name; it never cuts off.
+            if (shop != null) androidx.compose.material3.OutlinedButton(
+                onClick = { scope.launch { if (vm.refillCartForOriginalShop()) onPickLaterSlot() } },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(1.5.dp, NeerlyColors.CustomerPrimary)
+            ) {
+                Text(stringResource(R.string.cust_nv_wait, shop), fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                    color = NeerlyColors.CustomerPrimary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
             TextButton(onClick = onDrop, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.cust_nv_drop), color = NeerlyColors.Ink600, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
@@ -159,7 +168,7 @@ fun NoVendorScreen(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 BlankJar()
                 PageTitle(shop?.let { stringResource(R.string.cust_nv_title, it) } ?: stringResource(R.string.cust_nv_title_generic), 30)
-                Text(stringResource(R.string.cust_nv_body), fontSize = 16.sp, lineHeight = 24.sp, color = NeerlyColors.Ink600)
+                Text(moneyLine(s.order), fontSize = 16.sp, lineHeight = 24.sp, color = NeerlyColors.Ink600)
             }
         }
         if (s.loading) { item { LoadState(true, null, vm::load) }; return@BoondhPage }
@@ -171,6 +180,20 @@ fun NoVendorScreen(
             AlternativeCard(a, shop, first = i == 0, sending = s.sending == a.vendorId, enabled = s.sending == null) { vm.sendTo(a) }
         } }
     }
+}
+
+/**
+ * "Nothing was charged" only when nothing was: a prepaid order that came back says where
+ * the money went — the wallet now, or the UPI/card refund and when (final test 2026-11-12).
+ */
+@Composable
+private fun moneyLine(o: com.neerly.mobile.data.dto.OrderResponse?): String {
+    val back = o?.refundedAmount?.takeIf { it.signum() > 0 && o.paymentMethod != "COD" }
+        ?: return stringResource(R.string.cust_nv_body)
+    if (o.refundMode == "WALLET" || o.paymentMethod == "WALLET") return stringResource(R.string.cust_nv_body_wallet, back.asRupees())
+    val cfg = com.neerly.mobile.data.config.LocalAppConfig.current
+    return stringResource(R.string.cust_nv_body_refund, back.asRupees(),
+        stringResource(if (o.paymentMethod == "CARD") R.string.cust_nv_card else R.string.cust_nv_upi), cfg.refundDaysMin, cfg.refundDaysMax)
 }
 
 /** The board's jar with a flat mouth: outline, cap and a straight-line face. Decorative. */

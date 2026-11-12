@@ -84,7 +84,9 @@ private fun itemsText(o: OrderResponse): String {
 @Composable
 fun WaitingForShop(
     o: OrderResponse, code: String?, shopPhone: String?, routing: com.neerly.mobile.data.dto.OrderRoutingResponse?,
-    onBack: () -> Unit, onCancel: () -> Unit, onHelp: () -> Unit
+    onBack: () -> Unit, onCancel: () -> Unit, onHelp: () -> Unit,
+    /** The shop as last read — set only for a booked slot, so a paused shop isn't said to answer in minutes. */
+    shopCard: com.neerly.mobile.data.dto.VendorCardResponse? = null
 ) {
     val cfg = com.neerly.mobile.data.config.LocalAppConfig.current
     val mins = (cfg.vendorAcceptWindowSec + 59) / 60
@@ -97,8 +99,11 @@ fun WaitingForShop(
             rings = { ShopRings(initials(o.vendorName)) },
             title = stringResource(R.string.cust_wait_title, shop),
             // The design's two sentences; the "won't be charged twice" line only once the order has been re-routed.
-            body = androidx.compose.ui.res.pluralStringResource(R.plurals.cust_wait_body, mins, mins) +
-                if ((routing?.shopsAsked ?: 0) > 1) " " + stringResource(R.string.cust_wait_reassure) else "",
+            // A booked slot at a paused or closed shop: they answer once they're back, not in minutes.
+            body = com.neerly.mobile.core.design.shopClosedLine(shopCard.takeIf { o.requestedSlotStart != null })
+                ?.let { "$it. " + stringResource(R.string.cust_wait_closed_slot, slotPhrase(o)) }
+                ?: (androidx.compose.ui.res.pluralStringResource(R.plurals.cust_wait_body, mins, mins) +
+                    if ((routing?.shopsAsked ?: 0) > 1) " " + stringResource(R.string.cust_wait_reassure) else ""),
             pill = { secs -> stringResource(R.string.cust_wait_asked, secs) }, since = since,
             firstStep = stringResource(R.string.cust_wait_step_accepts),
             left = { CallShopButton(shopPhone, Modifier.weight(1f)) }, onCancel = onCancel, onHelp = onHelp)
@@ -450,6 +455,10 @@ private fun BillCard(o: OrderResponse, delivered: Boolean, failed: Boolean, refu
                 Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
             Text(when { delivered -> o.totalAmount.rupees(); refunded != null -> refunded.rupees(); else -> stringResource(R.string.cust_cx_zero) },
                 fontFamily = FontFamily.Serif, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+        }
+        // The driver's tip is outside the shop's bill: shown under it, never added to it.
+        o.tipAmount?.takeIf { it.signum() > 0 }?.let {
+            Text(stringResource(R.string.cust_tip_line, it.rupees()), fontSize = 14.sp, color = NeerlyColors.Ink600)
         }
     }
 }

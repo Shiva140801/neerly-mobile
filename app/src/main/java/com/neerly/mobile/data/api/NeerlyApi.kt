@@ -230,6 +230,10 @@ interface NeerlyApi {
     @GET("api/v1/customer/orders/{id}")
     suspend fun order(@Path("id") id: String): OrderResponse
 
+    /** Board RateOrder tip — all of it to the driver. */
+    @POST("api/v1/customer/orders/{id}/tip")
+    suspend fun tipOrder(@Path("id") id: String, @Body body: com.neerly.mobile.data.dto.TipRequest): com.neerly.mobile.data.dto.TipResponse
+
     @GET("api/v1/customer/orders/{id}/tracking")
     suspend fun orderTracking(@Path("id") id: String): OrderTrackingResponse
 

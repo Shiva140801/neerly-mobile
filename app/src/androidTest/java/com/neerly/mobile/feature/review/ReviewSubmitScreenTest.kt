@@ -22,7 +22,7 @@ class ReviewSubmitScreenTest {
                 ReviewSubmitScreen(
                     orderId = "abc12345",
                     vendorName = "Sri Ganesh Water Supply",
-                    onSubmit = { _, _, _, _ -> },
+                    onSubmit = { _, _, _, _, _, _ -> },
                     onBack = {}
                 )
             }
@@ -40,7 +40,7 @@ class ReviewSubmitScreenTest {
                 ReviewSubmitScreen(
                     orderId = "abc12345",
                     vendorName = "Sri Ganesh",
-                    onSubmit = { _, _, _, _ -> },
+                    onSubmit = { _, _, _, _, _, _ -> },
                     onBack = {}
                 )
             }
@@ -61,7 +61,7 @@ class ReviewSubmitScreenTest {
                 ReviewSubmitScreen(
                     orderId = "o",
                     vendorName = "V",
-                    onSubmit = { overall, vendor, water, text ->
+                    onSubmit = { overall, vendor, water, text, _, _ ->
                         captured = Quadruple(overall, vendor, water, text)
                     },
                     onBack = {}

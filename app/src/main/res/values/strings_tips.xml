@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tips, and the no-shop / scheduled-order copy from the 2026-11-12 customer pass. -->
+<resources>
+    <string name="cust_rv_tip_title">Say thanks with a tip</string>
+    <string name="cust_rv_tip_goes_to">\u0020— all of it goes to %1$s</string>
+    <string name="cust_rv_tip_other">Other</string>
+    <string name="cust_rv_tip_other_hint">Amount, %1$s–%2$s</string>
+    <string name="cust_rv_send_tip">Send feedback · tip %1$s</string>
+    <string name="cust_rv_tip_failed">Your feedback is in. The tip didn\'t go through: %1$s</string>
+    <string name="cust_rv_tip_pay_desc">Tip for %1$s</string>
+    <string name="cust_rv_tip_confirming">Your feedback is in. We\'re confirming the tip with your bank — it reaches the driver once it\'s through.</string>
+    <string name="cust_tip_line">Tip %1$s · not part of the shop\'s sale</string>
+    <string name="inv_tip_note">Tip %1$s · not part of the shop\'s sale.</string>
+    <string name="drv_with_tips">%1$s · tips %2$s</string>
+    <string name="cust_nv_body_wallet">%1$s is back in your wallet — you only pay once a shop says yes.</string>
+    <string name="cust_nv_body_refund">Your %1$s refund is on its way to your %2$s in %3$d–%4$d working days. You only pay once a shop says yes.</string>
+    <string name="cust_nv_upi">UPI</string>
+    <string name="cust_nv_card">card</string>
+    <string name="cust_wait_closed_slot">They\'ll answer once they\'re back — your slot is %1$s.</string>
+    <string name="cust_placed_title_booked">Booked for %1$s</string>
+</resources>

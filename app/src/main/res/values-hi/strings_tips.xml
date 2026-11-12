@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tips, and the no-shop / scheduled-order copy from the 2026-11-12 customer pass. -->
+<resources>
+    <string name="cust_rv_tip_title">टिप देकर शुक्रिया कहें</string>
+    <string name="cust_rv_tip_goes_to">\u0020— पूरी रकम %1$s को जाती है</string>
+    <string name="cust_rv_tip_other">अन्य</string>
+    <string name="cust_rv_tip_other_hint">रकम, %1$s–%2$s</string>
+    <string name="cust_rv_send_tip">फ़ीडबैक भेजें · टिप %1$s</string>
+    <string name="cust_rv_tip_failed">आपका फ़ीडबैक मिल गया। टिप नहीं गई: %1$s</string>
+    <string name="cust_rv_tip_pay_desc">%1$s के लिए टिप</string>
+    <string name="cust_rv_tip_confirming">आपका फ़ीडबैक मिल गया। हम आपके बैंक से टिप पक्की कर रहे हैं — होते ही यह ड्राइवर तक पहुँचेगी।</string>
+    <string name="cust_tip_line">टिप %1$s · दुकान की बिक्री का हिस्सा नहीं</string>
+    <string name="inv_tip_note">टिप %1$s · दुकान की बिक्री का हिस्सा नहीं।</string>
+    <string name="drv_with_tips">%1$s · टिप %2$s</string>
+    <string name="cust_nv_body_wallet">%1$s आपके वॉलेट में वापस आ गए — दुकान के हाँ कहने पर ही आप चुकाते हैं।</string>
+    <string name="cust_nv_body_refund">आपका %1$s रिफ़ंड %3$d–%4$d कामकाजी दिनों में आपके %2$s पर आएगा। दुकान के हाँ कहने पर ही आप चुकाते हैं।</string>
+    <string name="cust_nv_upi">UPI</string>
+    <string name="cust_nv_card">कार्ड</string>
+    <string name="cust_wait_closed_slot">लौटने के बाद वे जवाब देंगे — आपका स्लॉट %1$s है।</string>
+    <string name="cust_placed_title_booked">%1$s के लिए बुक हुआ</string>
+</resources>

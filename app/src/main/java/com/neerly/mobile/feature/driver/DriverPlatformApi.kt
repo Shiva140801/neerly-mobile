@@ -115,6 +115,8 @@ data class DriverWeek(
     val totalEarned: BigDecimal = BigDecimal.ZERO,
     val totalDrops: Int = 0,
     val totalBonus: BigDecimal = BigDecimal.ZERO,
+    /** Customers' tips, already inside [totalEarned]. */
+    val totalTips: BigDecimal = BigDecimal.ZERO,
     val payoutStatus: String = "NOT_PAID_YET",
     val payoutUpi: String? = null
 )

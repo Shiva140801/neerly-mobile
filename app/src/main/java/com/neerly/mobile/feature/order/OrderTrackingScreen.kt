@@ -85,7 +85,7 @@ fun OrderTrackingScreen(
         val awaitingChoice = order.status == "FAILED" && order.failedDelivery?.state in setOf("AWAITING", "DISPUTED")
         if (order.status in OrderTrackingViewModel.SEARCHING) {
             WaitingForShop(order, state.deliveryCode, t?.shopPhone, state.routing, onBack,
-                onCancel = { onCancel(order.id) }, onHelp = { onFileComplaint(order.id) })
+                onCancel = { onCancel(order.id) }, onHelp = { onFileComplaint(order.id) }, shopCard = state.shop)
             return
         }
         // No shop took it (failed before any driver) keeps the existing "See other shops" state.

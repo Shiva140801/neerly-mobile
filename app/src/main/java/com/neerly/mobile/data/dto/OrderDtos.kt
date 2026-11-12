@@ -65,6 +65,8 @@ data class OrderResponse(
     /** Booked window of a scheduled order (ISO instants); null for right now. */
     val requestedSlotStart: String? = null,
     val requestedSlotEnd: String? = null,
+    /** The customer's tip for the driver, once paid — not part of the shop's sale. */
+    val tipAmount: java.math.BigDecimal? = null,
     /** Cancelled/failed only: NOT_CHARGED | REFUNDED | REFUND_PENDING | REFUND_FAILED (server truth). */
     val moneyState: String? = null,
     val refundedAmount: java.math.BigDecimal? = null,
@@ -192,4 +194,18 @@ data class TimelineEntryDto(
     val emptiesCollected: Int? = null,
     val redeliveryOrderNumber: String? = null,
     val redeliveryOrderId: String? = null
+)
+
+/** POST /customer/orders/{id}/tip — WALLET settles at once; UPI/CARD comes back PENDING with the payment to open. */
+@JsonClass(generateAdapter = true)
+data class TipRequest(val amount: BigDecimal, val method: String)
+
+@JsonClass(generateAdapter = true)
+data class TipResponse(
+    val orderId: String,
+    val amount: BigDecimal,
+    val method: String,
+    /** PAID | PENDING */
+    val status: String,
+    val payment: InitiatePaymentResult? = null
 )
