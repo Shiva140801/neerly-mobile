@@ -1175,4 +1175,14 @@
     <string name="vend_cp_under_review">Under review</string>
     <string name="vend_cp_not_accepted">Not accepted · %1$s</string>
     <string name="vend_cp_edit_details">Edit what it is</string>
+    <string name="vend_ring_left_cd">%1$d minutes %2$d seconds left to accept</string>
+    <string name="vend_ring_head_km">%1$s, %2$s km away</string>
+    <string name="vend_accept_order">Accept order</string>
+    <plurals name="vend_ring_minutes_to_accept"><item quantity="one">You have %1$d minute to accept.</item><item quantity="other">You have %1$d minutes to accept.</item></plurals>
+    <string name="vend_call_named">Call %1$s</string>
+    <string name="vend_add_driver_short">Add driver</string>
+    <string name="vend_drivers_live_sub">Live · %1$s · Boondh pays them weekly</string>
+    <plurals name="vend_drops_done_n"><item quantity="one">%1$d done</item><item quantity="other">%1$d done</item></plurals>
+    <plurals name="vend_count_card"><item quantity="one">%1$s should bring %2$s in cash from %3$d drop today. Count it together when they finish.</item><item quantity="other">%1$s should bring %2$s in cash from %3$d drops today. Count it together when they finish.</item></plurals>
+    <string name="vend_counted_ok_named">Counted with %1$s tonight · all there</string>
 </resources>

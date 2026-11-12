@@ -4,6 +4,11 @@ import com.neerly.mobile.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -186,37 +191,122 @@ fun VendorNewOrderScreen(
         OfferStage.Declined -> BoondhPage(stringResource(R.string.vend_declined_title), subtitle = stringResource(R.string.vend_declined_sub),
             footer = { PrimaryButton(stringResource(R.string.vend_back_to_today), onDone) }) {}
         OfferStage.Declining -> Decline(s, vm, onCatalog, onCloseForHours)
-        else -> BoondhPage(
-            title = left?.let { if (it > 0) mmss(it) else "0:00" } ?: stringResource(R.string.vend_new_order),
-            subtitle = o?.let { stringResource(R.string.vend_offer_sub, it.orderNumber) },
-            footer = {
-                s.error?.let { Notice(it, Tone.Bad) }
-                PrimaryButton(if (s.working) stringResource(R.string.vend_accepting) else stringResource(R.string.vend_accept_earn, o?.yourEarning?.rupees() ?: ""), vm::accept,
-                    enabled = o != null && !s.working && (left ?: 1) > 0, color = NeerlyColors.Ok)
-                SecondaryButton(stringResource(R.string.vend_cant_take), vm::startDecline, enabled = !s.working, color = NeerlyColors.Err)
+        else -> OfferRing(o, left, s, vm)
+    }
+}
+
+/**
+ * Board VNewOrder: a navy full screen while it rings — the countdown ring, "7 jars, 2.3 km
+ * away", the bill on a paper card ending in "You earn", amber Accept and a quiet "Can't take".
+ */
+@Composable
+private fun OfferRing(o: VendorOrderView?, left: Long?, s: NewOrderUiState, vm: VendorNewOrderViewModel) {
+    val windowSec = com.neerly.mobile.data.config.LocalAppConfig.current.vendorAcceptWindowSec.coerceAtLeast(1)
+    Column(Modifier.fillMaxSize().background(NeerlyColors.CustomerDark).statusBarsPadding().navigationBarsPadding()
+        .padding(horizontal = 24.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Spacer(Modifier.height(28.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.vend_new_order_caps), fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp,
+                    color = Color.White, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Assertive })
+                o?.let { Text(it.orderNumber, fontSize = 14.sp, color = Boondh.MutedOnNavy) }
             }
-        ) {
-            if (o == null) { item { LoadState(true, null, {}) }; return@BoondhPage }
-            item {
-                Text(stringResource(R.string.vend_new_order_caps), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp,
-                    color = NeerlyColors.Warn, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
-            }
-            item {
-                BoondhCard {
-                    Text(o.customerFirstName, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
-                    o.customerOrderCount?.takeIf { it > 0 }?.let { n ->
-                        Text(if (n == 1) stringResource(R.string.vend_first_order_with_you)
-                            else stringResource(R.string.vend_nth_order_with_you, orderOrdinal(n)),
-                            fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.VendorPrimary)
+            Spacer(Modifier.height(20.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                val secs = (left ?: windowSec.toLong()).coerceAtLeast(0)
+                val frac = (secs.toFloat() / windowSec).coerceIn(0f, 1f)
+                val clockCd = stringResource(R.string.vend_ring_left_cd, (secs / 60).toInt(), (secs % 60).toInt())
+                Box(Modifier.size(112.dp).semantics { contentDescription = clockCd }, contentAlignment = Alignment.Center) {
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 9.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                        val inset = stroke.width / 2
+                        val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke.width, size.height - stroke.width)
+                        val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
+                        drawArc(Color.White.copy(alpha = 0.16f), 0f, 360f, false, topLeft, arcSize, style = stroke)
+                        drawArc(Boondh.Amber, -90f, -360f * frac, false, topLeft, arcSize, style = stroke)
                     }
-                    val km = o.distanceKm?.let { stringResource(R.string.vend_km, it.stripTrailingZeros().toPlainString()) }
-                    Text(listOfNotNull(o.deliveryAddress.ifBlank { null }, km)
-                        .joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink600)
+                    Text(if (left != null) mmss(secs) else "–:––", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                        fontSize = 30.sp, color = Color.White)
+                }
+                Column(Modifier.weight(1f)) {
+                    if (o != null) {
+                        val what = if (o.jarsGoingOut > 0) pluralStringResource(R.plurals.vend_n_jars, o.jarsGoingOut, o.jarsGoingOut)
+                            else { val n = o.items.sumOf { it.quantity }; pluralStringResource(R.plurals.vend_n_items, n, n) }
+                        Text(o.distanceKm?.let { stringResource(R.string.vend_ring_head_km, what, it.stripTrailingZeros().toPlainString()) } ?: what,
+                            fontFamily = FontFamily.Serif, fontSize = 24.sp, lineHeight = 29.sp, color = Color.White)
+                    }
+                    val mins = (windowSec + 59) / 60
+                    Text(pluralStringResource(R.plurals.vend_ring_minutes_to_accept, mins, mins), fontSize = 15.sp, color = Boondh.MutedOnNavy)
                 }
             }
-            item { BillCard(o) }
-            o.notes?.let { n -> item { Notice(stringResource(R.string.vend_customer_note, n), Tone.Info) } }
+            Spacer(Modifier.height(24.dp))
+            if (o == null) LoadState(true, null, {}) else RingBill(o)
+            o?.notes?.let { n -> Spacer(Modifier.height(12.dp)); Notice(stringResource(R.string.vend_customer_note, n), Tone.Info) }
+            Spacer(Modifier.height(16.dp))
         }
+        s.error?.let { Notice(it, Tone.Bad); Spacer(Modifier.height(8.dp)) }
+        Button(onClick = vm::accept, enabled = o != null && !s.working && (left ?: 1) > 0,
+            colors = ButtonDefaults.buttonColors(containerColor = Boondh.Amber, contentColor = NeerlyColors.Ink900,
+                disabledContainerColor = Boondh.Amber.copy(alpha = 0.5f), disabledContentColor = NeerlyColors.Ink900.copy(alpha = 0.6f)),
+            shape = RoundedCornerShape(NeerlyRadius.lg), modifier = Modifier.fillMaxWidth().height(64.dp)) {
+            Icon(androidx.compose.material.icons.Icons.Filled.Check, null, Modifier.size(24.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(if (s.working) stringResource(R.string.vend_accepting) else stringResource(R.string.vend_accept_order), fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        }
+        TextButton(onClick = vm::startDecline, enabled = !s.working, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Text(stringResource(R.string.vend_cant_take), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** The paper card on the navy ring: who, the lines with dotted leaders, the fee, "You earn". */
+@Composable
+private fun RingBill(o: VendorOrderView) {
+    Column(Modifier.fillMaxWidth().background(NeerlyColors.Paper, RoundedCornerShape(NeerlyRadius.lg)).padding(horizontal = 18.dp, vertical = 16.dp)) {
+        Text(o.customerFirstName, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+        val area = (com.neerly.mobile.feature.driver.splitAddress(o.deliveryAddress).second ?: o.deliveryAddress).replace(Regex("[,\\s]*\\d{6}$"), "")
+        val sub = listOfNotNull(area.ifBlank { null },
+            o.distanceKm?.let { stringResource(R.string.vend_km, it.stripTrailingZeros().toPlainString()) },
+            o.customerOrderCount?.takeIf { it > 0 }?.let { n -> if (n == 1) stringResource(R.string.vend_first_order_with_you)
+                else stringResource(R.string.vend_nth_order_with_you, orderOrdinal(n)) })
+        Text(sub.joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink600)
+        DashedRule()
+        val (_, delivery, boondhCut) = vendorBill(o)
+        o.items.forEach { RingLeader(stringResource(R.string.vend_bill_line, it.quantity, it.productName), (it.unitPrice * it.quantity.toBigDecimal()).rupees()) }
+        if (delivery.signum() > 0) RingLeader(stringResource(R.string.vend_bill_delivery), delivery.rupees())
+        if (boondhCut.signum() > 0) RingLeader(stringResource(R.string.vend_bill_fee_gst), stringResource(R.string.vend_minus, boondhCut.rupees()), muted = true)
+        DashedRule()
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            Text(stringResource(R.string.vend_bill_earn), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900, modifier = Modifier.weight(1f))
+            Text(o.yourEarning.rupees(), fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = NeerlyColors.Ink900)
+        }
+        val foot = listOfNotNull(
+            o.emptiesExpected?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.vend_collect_empties, it, it) },
+            stringResource(if (o.paidOnline) R.string.vend_paid_online else R.string.vend_cash_door))
+        Spacer(Modifier.height(6.dp))
+        Text(foot.joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink600)
+    }
+}
+
+@Composable
+private fun RingLeader(label: String, value: String, muted: Boolean = false) {
+    val c = if (muted) NeerlyColors.Ink600 else NeerlyColors.Ink900
+    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Bottom) {
+        Text(label, fontSize = 16.sp, color = c, maxLines = 2)
+        androidx.compose.foundation.Canvas(Modifier.weight(1f).padding(horizontal = 6.dp).padding(bottom = 6.dp).height(2.dp)) {
+            drawLine(NeerlyColors.Ink300, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height),
+                strokeWidth = 1.5f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(2f, 5f)))
+        }
+        Text(value, fontSize = 16.sp, color = c)
+    }
+}
+
+@Composable
+private fun DashedRule() {
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().padding(vertical = 10.dp).height(1.dp)) {
+        drawLine(NeerlyColors.Ink300, androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset(size.width, 0f),
+            strokeWidth = 2f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
     }
 }
 

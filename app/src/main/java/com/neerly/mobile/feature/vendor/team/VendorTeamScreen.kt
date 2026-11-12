@@ -5,6 +5,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -42,9 +44,19 @@ fun VendorTeamScreen(
 @Composable
 private fun Drivers(s: VendorTeamUiState, onBack: () -> Unit, vm: VendorTeamViewModel) {
     var confirmRemove by remember { mutableStateOf<TeamDriver?>(null) }
+    val now = remember { java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Kolkata")) }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val stamp = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM, h:mm a", locale).format(now)
     BoondhPage(stringResource(R.string.vend_your_drivers), onBack = onBack,
-        subtitle = stringResource(R.string.vend_drivers_sub),
-        footer = { PrimaryButton(stringResource(R.string.vend_add_driver), vm::startInvite, color = NeerlyColors.VendorPrimary) }) {
+        subtitle = stringResource(R.string.vend_drivers_live_sub, stamp),
+        topAction = {
+            OutlinedButton(onClick = vm::startInvite, shape = RoundedCornerShape(NeerlyRadius.pill),
+                border = androidx.compose.foundation.BorderStroke(1.dp, NeerlyColors.Ink300), modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(androidx.compose.material.icons.Icons.Filled.Add, null, tint = NeerlyColors.VendorPrimary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.vend_add_driver_short), color = NeerlyColors.VendorPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            }
+        }) {
         s.error?.let { item { Notice(it, Tone.Bad) } }
         if (s.members.isEmpty()) {
             item { LoadState(s.loading, null, vm::refresh, stringResource(R.string.vend_no_drivers),
@@ -53,48 +65,25 @@ private fun Drivers(s: VendorTeamUiState, onBack: () -> Unit, vm: VendorTeamView
         }
         // Cash still to count tonight first, then whoever is out, then the busiest — the
         // driver at the counter shouldn't be under a page of idle drivers.
-        val toCount = s.cash.filter { it.drops > 0 && it.confirmation == null && it.cashExpected.signum() > 0 }
-        if (toCount.isNotEmpty()) item {
-            Notice(pluralStringResource(R.plurals.vend_to_count_tonight, toCount.size, toCount.size,
-                toCount.fold(java.math.BigDecimal.ZERO) { a, c -> a + c.cashExpected }.rupees()), Tone.Warn)
-        }
-        teamOrder(s.members, s.cash).forEach { d -> item(key = d.membershipId) {
-            val cash = s.cash.firstOrNull { it.driverId == d.driverId }
-            BoondhCard {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(44.dp).background(NeerlyColors.VendorSoft, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                        Text((d.name ?: "?").split(' ').take(2).joinToString("") { it.take(1) }.uppercase(),
-                            fontWeight = FontWeight.Bold, color = NeerlyColors.VendorPrimary)
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(d.name ?: stringResource(R.string.vend_driver), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
-                        Text(listOfNotNull(d.phoneMasked, d.notes).joinToString(" · "), fontSize = 13.sp, color = NeerlyColors.Ink600)
-                    }
-                    when (d.liveStatus) {
-                        "ON_DROP" -> Pill(stringResource(R.string.vend_on_a_drop), Tone.Info)
-                        "ON_SHIFT" -> Pill(stringResource(R.string.vend_on_shift), Tone.Ok)
-                        else -> Pill(stringResource(R.string.vend_off), Tone.Neutral)
-                    }
-                }
-                InfoRow(pluralStringResource(R.plurals.vend_drops_today_n2, d.dropsToday, d.dropsToday),
-                    trailing = if (d.cashHeld.signum() > 0) stringResource(R.string.vend_holding_cash, d.cashHeld.rupees()) else null)
-                if (cash != null && (cash.drops > 0 || cash.confirmation != null)) {
-                    val done = cash.confirmation
-                    if (done != null) Text(when {
-                            !done.shortfall -> stringResource(R.string.vend_counted_ok)
-                            done.emptiesShortfall > 0 -> pluralStringResource(R.plurals.vend_counted_short_jars, done.emptiesShortfall,
-                                shortDay(done.confirmedAt), done.cashShortfall.rupees(), done.emptiesShortfall)
-                            else -> stringResource(R.string.vend_counted_short, shortDay(done.confirmedAt), done.cashShortfall.rupees())
-                        }, fontSize = 13.sp, color = if (done.shortfall) NeerlyColors.Warn else NeerlyColors.Ok)
-                    SecondaryButton(if (done == null) stringResource(R.string.vend_tonight_count_with, (d.name ?: stringResource(R.string.vend_driver_lc)).substringBefore(' ')) else stringResource(R.string.vend_count_again),
-                        { vm.startCount(d.driverId) })
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CallButton(d.phone, color = NeerlyColors.VendorPrimary)
-                    Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { confirmRemove = d }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.vend_remove_from_team), color = NeerlyColors.Err) }
-                }
+        teamOrder(s.members, s.cash).forEach { d -> item(key = d.membershipId) { DriverRow(d, onRemove = { confirmRemove = d }) } }
+        // Board VTeam: the evening count sits in one card under the list.
+        // Still to count first; counted ones after.
+        val counts = s.cash.filter { it.drops > 0 || it.confirmation != null }.sortedBy { it.confirmation != null }
+        counts.forEach { c -> item(key = "count-" + c.driverId) {
+            val d = s.members.firstOrNull { it.driverId == c.driverId } ?: return@item
+            val first = (d.name ?: stringResource(R.string.vend_driver_lc)).substringBefore(' ')
+            Spacer(Modifier.height(8.dp))
+            BoondhCard(onClick = { vm.startCount(d.driverId) }) {
+                val done = c.confirmation
+                Text(when {
+                    done == null -> pluralStringResource(R.plurals.vend_count_card, c.drops, first, c.cashExpected.rupees(), c.drops)
+                    !done.shortfall -> stringResource(R.string.vend_counted_ok_named, first)
+                    done.emptiesShortfall > 0 -> first + " · " + pluralStringResource(R.plurals.vend_counted_short_jars, done.emptiesShortfall,
+                        shortDay(done.confirmedAt), done.cashShortfall.rupees(), done.emptiesShortfall)
+                    else -> first + " · " + stringResource(R.string.vend_counted_short, shortDay(done.confirmedAt), done.cashShortfall.rupees())
+                }, fontSize = 16.sp, lineHeight = 23.sp, color = if (done?.shortfall == true) NeerlyColors.Warn else NeerlyColors.Ink900)
+                Text((if (done == null) stringResource(R.string.vend_tonight_count_with, first) else stringResource(R.string.vend_count_again)) + " ›",
+                    fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.VendorPrimary)
             }
         } }
     }
@@ -227,6 +216,47 @@ private fun CashCount(c: CountState, vm: VendorTeamViewModel) {
             OutlinedTextField(c.note, vm::typeNote, label = { Text(stringResource(R.string.vend_note_optional2)) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
         }
         c.problem?.let { item { Notice(it, Tone.Bad) } }
+    }
+}
+
+/** One driver on board VTeam: initial with a status dot, what they're doing, call, remove. */
+@Composable
+private fun DriverRow(d: TeamDriver, onRemove: () -> Unit) {
+    val dot = when (d.liveStatus) { "ON_DROP" -> Boondh.Amber; "ON_SHIFT" -> NeerlyColors.Ok; else -> null }
+    val status = when (d.liveStatus) { "ON_DROP" -> stringResource(R.string.vend_on_a_drop); "ON_SHIFT" -> stringResource(R.string.vend_on_shift)
+        else -> stringResource(R.string.vend_off) }
+    val line = listOfNotNull(status, pluralStringResource(R.plurals.vend_drops_done_n, d.dropsToday, d.dropsToday),
+        d.cashHeld.takeIf { it.signum() > 0 }?.let { stringResource(R.string.vend_holding_cash, it.rupees()) }, d.notes?.ifBlank { null })
+    Column {
+        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(48.dp)) {
+                Box(Modifier.fillMaxSize().background(NeerlyColors.VendorSoft, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                    Text((d.name ?: "?").take(1).uppercase(), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.VendorPrimary)
+                }
+                if (dot != null) Box(Modifier.align(Alignment.BottomEnd).size(16.dp)
+                    .background(NeerlyColors.Canvas, RoundedCornerShape(5.dp)).padding(2.dp).background(dot, RoundedCornerShape(4.dp)))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(d.name ?: stringResource(R.string.vend_driver), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                Text(line.joinToString(" · "), fontSize = 14.sp, lineHeight = 19.sp, color = NeerlyColors.Ink600)
+            }
+            CallCircle(d.phone, stringResource(R.string.vend_call_named, d.name ?: stringResource(R.string.vend_driver_lc)))
+            TextButton(onClick = onRemove, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.vend_remove), color = NeerlyColors.Err, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+        }
+        HorizontalDivider(color = NeerlyColors.Ink200)
+    }
+}
+
+/** A round outlined phone button that opens the dialer with the number filled in. */
+@Composable
+private fun CallCircle(phone: String?, label: String) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    OutlinedIconButton(onClick = { phone?.let { runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL,
+            android.net.Uri.parse("tel:$it")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } } },
+        enabled = phone != null, border = androidx.compose.foundation.BorderStroke(1.dp, NeerlyColors.Ink300),
+        modifier = Modifier.size(48.dp).semantics { contentDescription = label }) {
+        Icon(androidx.compose.material.icons.Icons.Outlined.Call, null, tint = NeerlyColors.VendorPrimary, modifier = Modifier.size(22.dp))
     }
 }
 

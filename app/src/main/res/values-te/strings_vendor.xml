@@ -1175,4 +1175,14 @@
     <string name="vend_cp_under_review">తనిఖీలో ఉంది</string>
     <string name="vend_cp_not_accepted">అంగీకరించలేదు · %1$s</string>
     <string name="vend_cp_edit_details">ఇది ఏమిటో మార్చండి</string>
+    <string name="vend_ring_left_cd">అంగీకరించడానికి %1$d నిమిషాలు %2$d సెకన్లు మిగిలి ఉన్నాయి</string>
+    <string name="vend_ring_head_km">%1$s, %2$s కి.మీ. దూరం</string>
+    <string name="vend_accept_order">ఆర్డర్ అంగీకరించండి</string>
+    <plurals name="vend_ring_minutes_to_accept"><item quantity="one">అంగీకరించడానికి మీకు %1$d నిమిషం ఉంది.</item><item quantity="other">అంగీకరించడానికి మీకు %1$d నిమిషాలు ఉన్నాయి.</item></plurals>
+    <string name="vend_call_named">%1$sకి కాల్ చేయండి</string>
+    <string name="vend_add_driver_short">డ్రైవర్‌ను జోడించండి</string>
+    <string name="vend_drivers_live_sub">లైవ్ · %1$s · Boondh వారానికోసారి చెల్లిస్తుంది</string>
+    <plurals name="vend_drops_done_n"><item quantity="one">%1$d పూర్తయింది</item><item quantity="other">%1$d పూర్తయ్యాయి</item></plurals>
+    <plurals name="vend_count_card"><item quantity="one">ఈ రోజు %3$d డెలివరీ నుండి %1$s %2$s నగదు తీసుకురావాలి. వారు పని ముగించాక కలిసి లెక్కించండి.</item><item quantity="other">ఈ రోజు %3$d డెలివరీల నుండి %1$s %2$s నగదు తీసుకురావాలి. వారు పని ముగించాక కలిసి లెక్కించండి.</item></plurals>
+    <string name="vend_counted_ok_named">ఈ రాత్రి %1$sతో లెక్కించారు · అంతా సరిగ్గా ఉంది</string>
 </resources>
