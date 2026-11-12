@@ -21,7 +21,10 @@ data class ProfileUiState(
     val error: String? = null,
     val grantedRoles: List<String> = emptyList(),
     /** "Home, Parents' place, Work" — the row value on board Profile. */
-    val addressLabels: List<String> = emptyList()
+    val addressLabels: List<String> = emptyList(),
+    /** Row values on the redesigned Profile ("None pending", "2 open"); null when unknown. */
+    val pendingRefunds: Int? = null,
+    val openRequests: Int? = null
 )
 
 @HiltViewModel
@@ -43,9 +46,16 @@ class ProfileViewModel @Inject constructor(
                 .onSuccess { _state.value = _state.value.copy(loading = false, user = it, grantedRoles = auth.getGrantedRoles(),
                     stats = runCatching { api.profileStats() }.getOrNull(),
                     wallet = runCatching { repo.wallet().availableAmount }.getOrNull(),
-                    addressLabels = runCatching { repo.addresses() }.getOrNull().orEmpty().map { it.label }) }
+                    addressLabels = runCatching { repo.addresses() }.getOrNull().orEmpty().map { it.label },
+                    pendingRefunds = runCatching { api.myRefunds().content.count { it.status in PENDING_REFUND } }.getOrNull(),
+                    openRequests = runCatching { api.myComplaints().count { it.status !in CLOSED_COMPLAINT } }.getOrNull()) }
                 .onFailure { _state.value = _state.value.copy(loading = false, error = it.message) }
         }
+    }
+
+    private companion object {
+        val PENDING_REFUND = setOf("REQUESTED", "APPROVED", "PROCESSING")
+        val CLOSED_COMPLAINT = setOf("CLOSED", "WITHDRAWN", "RESOLVED")
     }
 
     fun updateLanguage(code: String) {

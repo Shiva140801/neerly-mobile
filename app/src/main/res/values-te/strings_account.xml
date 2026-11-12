@@ -694,4 +694,22 @@
     <string name="acct_refund_not_by">%1$s లోపు మీ ఖాతాలో రాలేదా?</string>
     <string name="acct_refund_tip">UPI రీఫండ్‌లకు బ్యాంకులు సమయం తీసుకుంటాయి. తదుపరి సారి వెంటనే కావాలా?</string>
     <string name="acct_refund_tip_link">రీఫండ్‌లను వాలెట్‌కి పంపండి</string>
+    <!-- Profile redesign: section labels, row values -->
+    <string name="acct_profile_sec_deliveries">డెలివరీలు</string>
+    <string name="acct_profile_sec_money">డబ్బు</string>
+    <string name="acct_profile_sec_app">యాప్</string>
+    <string name="acct_profile_sec_help">సహాయం</string>
+    <string name="acct_profile_jars_value">మీ దగ్గర %1$d</string>
+    <string name="acct_profile_refunds_none">పెండింగ్ ఏమీ లేవు</string>
+    <plurals name="acct_profile_refunds_pending">
+        <item quantity="one">%d పెండింగ్</item>
+        <item quantity="other">%d పెండింగ్</item>
+    </plurals>
+    <string name="acct_profile_requests_none">తెరిచినవి ఏమీ లేవు</string>
+    <plurals name="acct_profile_requests_open">
+        <item quantity="one">%d తెరిచి ఉంది</item>
+        <item quantity="other">%d తెరిచి ఉన్నాయి</item>
+    </plurals>
+    <string name="acct_profile_refer_friend">వాళ్లకు మొదటి ఆర్డర్‌పై %1$s తగ్గింపు.</string>
+    <string name="acct_profile_supply_switch">నేను నీళ్లు సరఫరా చేస్తాను · షాప్ యాప్‌కు మారండి</string>
 </resources>

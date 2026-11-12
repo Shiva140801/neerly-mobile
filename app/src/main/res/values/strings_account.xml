@@ -694,4 +694,22 @@
     <string name="acct_refund_not_by">Not in your account by %1$s?</string>
     <string name="acct_refund_tip">Banks take time on UPI refunds. Want it instantly next time?</string>
     <string name="acct_refund_tip_link">Send refunds to the wallet</string>
+    <!-- Profile redesign: section labels, row values -->
+    <string name="acct_profile_sec_deliveries">Deliveries</string>
+    <string name="acct_profile_sec_money">Money</string>
+    <string name="acct_profile_sec_app">App</string>
+    <string name="acct_profile_sec_help">Help</string>
+    <string name="acct_profile_jars_value">%1$d with you</string>
+    <string name="acct_profile_refunds_none">None pending</string>
+    <plurals name="acct_profile_refunds_pending">
+        <item quantity="one">%d pending</item>
+        <item quantity="other">%d pending</item>
+    </plurals>
+    <string name="acct_profile_requests_none">None open</string>
+    <plurals name="acct_profile_requests_open">
+        <item quantity="one">%d open</item>
+        <item quantity="other">%d open</item>
+    </plurals>
+    <string name="acct_profile_refer_friend">They get %1$s off their first order.</string>
+    <string name="acct_profile_supply_switch">I supply water · switch to the seller app</string>
 </resources>
