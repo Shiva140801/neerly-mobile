@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -127,7 +128,9 @@ fun DriverHomeScreen(
                     onPastDrops = { onPastDrops(null) })
             }
         }
-        DriverTabBar(current = tab, onSelect = { tab = it }, offerWaiting = state.offer != null && tab != DriverTab.Tasks)
+        // Board DArrived has no tab bar: the hand-over keeps the whole keypad on screen.
+        if (!(tab == DriverTab.Tasks && showsHandOver(state)))
+            DriverTabBar(current = tab, onSelect = { tab = it }, offerWaiting = state.offer != null && tab != DriverTab.Tasks)
     }
     state.endCheck?.let { EndDutyDialog(it, state, vm) }
 }
@@ -187,6 +190,12 @@ private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () ->
         else -> OnDutyScreen(s, vm, onOpenSos, onAskLocation)
     }
 }
+
+/** True when the Tasks tab is on the hand-over step — mirrors the order of [TasksTab]'s branches. */
+internal fun showsHandOver(s: DriverHomeUiState): Boolean =
+    !s.loading && s.failed == null && s.done == null && s.jobGone == null && !(s.notHome != null && s.activeAssignment != null) &&
+        s.offer == null && s.missed == null && !s.choosingShop && s.isOnDuty && s.gps == null && !s.onBreak &&
+        s.activeAssignment != null && s.step == DropStep.HAND_OVER && !s.codeLocked
 
 /** D01 / board DOff — off duty: greeting, Start duty inline, yesterday, the vehicle. */
 @Composable
@@ -265,7 +274,14 @@ private fun OffDutyScreen(s: DriverHomeUiState, vm: DriverHomeViewModel, onPastD
                     }
                 }
             }
-            item { Notice(stringResource(R.string.drv_location_only_on_duty), Tone.Info) }
+            // Board DOff: ⓘ, then the note, on the soft water tint.
+            item {
+                Row(Modifier.fillMaxWidth().background(NeerlyColors.Water100, RoundedCornerShape(NeerlyRadius.md)).padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(androidx.compose.material.icons.Icons.Outlined.Info, null, tint = NeerlyColors.CustomerPrimary, modifier = Modifier.size(22.dp))
+                    Text(stringResource(R.string.drv_location_only_on_duty), fontSize = 15.sp, lineHeight = 21.sp, color = NeerlyColors.CustomerPrimary)
+                }
+            }
         }
     }
 }
@@ -776,10 +792,7 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
                     (!isCash || settlement != "PARTIAL" || partAmount != null) &&
                     (empties >= job.emptiesExpected || shortReason != null),
                 modifier = BIG, color = NeerlyColors.Ok)
-            // "Nobody home" is a claim about the door — only from the door (server checks too).
-            TextButton(onClick = vm::openNotHome, enabled = !geo.blocked, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.drv_nobody_door), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
-        }) {
+        }, itemSpacing = 10.dp) {
         item { GeofenceCard(job.orderId, geo, geoVm, handOver = true) }
         s.codeAttemptsLeft?.takeIf { it > 0 }?.let { left -> item { Notice(pluralStringResource(R.plurals.drv_tries_left, left, left), Tone.Warn) } }
         // Board DArrived: digit boxes the driver fills from a keypad as the customer reads the code out.
@@ -800,19 +813,19 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
         item {
             Column(Modifier.fillMaxWidth().background(NeerlyColors.Paper, RoundedCornerShape(NeerlyRadius.md))
                 .border(1.dp, NeerlyColors.Ink200, RoundedCornerShape(NeerlyRadius.md))) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.drv_empties_collected), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
                         Text(stringResource(R.string.drv_expected_n, job.emptiesExpected), fontSize = 14.sp, color = NeerlyColors.Ink600)
                     }
                     val fewer = stringResource(R.string.drv_one_fewer_empty)
                     val more = stringResource(R.string.drv_one_more_empty)
-                    OutlinedIconButton(onClick = { if (empties > 0) empties-- }, modifier = Modifier.size(56.dp).semantics { contentDescription = fewer },
+                    OutlinedIconButton(onClick = { if (empties > 0) empties-- }, modifier = Modifier.size(48.dp).semantics { contentDescription = fewer },
                         border = androidx.compose.foundation.BorderStroke(1.5.dp, NeerlyColors.Ink900)) { Text("−", fontSize = 26.sp, color = NeerlyColors.Ink900) }
                     val emptiesCd = pluralStringResource(R.plurals.drv_empties_collected_cd, empties, empties)
                     Text("$empties", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900,
                         modifier = Modifier.padding(horizontal = 18.dp).semantics { contentDescription = emptiesCd })
-                    OutlinedIconButton(onClick = { empties++ }, modifier = Modifier.size(56.dp).semantics { contentDescription = more },
+                    OutlinedIconButton(onClick = { empties++ }, modifier = Modifier.size(48.dp).semantics { contentDescription = more },
                         border = androidx.compose.foundation.BorderStroke(1.5.dp, NeerlyColors.Ink900)) { Text("+", fontSize = 26.sp, color = NeerlyColors.Ink900) }
                 }
                 if (empties < job.emptiesExpected) Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -831,9 +844,9 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
                     DoorPhoto.StorageDown -> stringResource(R.string.drv_photo_storage_down)
                     is DoorPhoto.Failed -> p.message
                 }
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     .clickable(enabled = s.photo !is DoorPhoto.Uploading, role = Role.Button) { val f = vm.newPhotoFile(); pending = f; camera(f) }
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(if (s.photo is DoorPhoto.Ready) androidx.compose.material.icons.Icons.Filled.CheckCircle else androidx.compose.material.icons.Icons.Outlined.PhotoCamera, null,
                         tint = if (s.photo is DoorPhoto.Ready) NeerlyColors.Ok else NeerlyColors.Ink900, modifier = Modifier.size(22.dp))
@@ -846,6 +859,11 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
         item {
             CodeKeypad(onDigit = { d -> if (code.length < DriverHomeViewModel.CODE_LENGTH) code += d },
                 onClear = { code = "" }, onBack = { code = code.dropLast(1) })
+        }
+        // "Nobody home" is a claim about the door — only from the door (server checks too).
+        item {
+            TextButton(onClick = vm::openNotHome, enabled = !geo.blocked, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.drv_nobody_door), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
         }
         if (isCash) {
             item { SectionLabel(stringResource(R.string.drv_collect_cash, due.rupees())) }
@@ -889,11 +907,11 @@ private fun CodeBoxes(code: String, length: Int) {
         repeat(length) { i ->
             val ch = code.getOrNull(i)
             val next = i == code.length
-            Box(Modifier.weight(1f).height(if (length > 4) 60.dp else 72.dp)
+            Box(Modifier.weight(1f).height(if (length > 4) 52.dp else 64.dp)
                 .background(NeerlyColors.Paper, RoundedCornerShape(NeerlyRadius.md))
                 .border(if (next) 2.dp else 1.5.dp, if (next) NeerlyColors.CustomerPrimary else NeerlyColors.Ink300, RoundedCornerShape(NeerlyRadius.md)),
                 contentAlignment = Alignment.Center) {
-                Text(ch?.toString() ?: "", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = if (length > 4) 30.sp else 38.sp, color = NeerlyColors.Ink900)
+                Text(ch?.toString() ?: "", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = if (length > 4) 28.sp else 36.sp, color = NeerlyColors.Ink900)
             }
         }
     }
@@ -903,14 +921,14 @@ private fun CodeBoxes(code: String, length: Int) {
 @Composable
 private fun CodeKeypad(onDigit: (Char) -> Unit, onClear: () -> Unit, onBack: () -> Unit) {
     val back = stringResource(R.string.drv_delete_digit)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("123", "456", "789").forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { d -> KeypadKey(Modifier.weight(1f), NeerlyColors.Paper, { onDigit(d) }) {
                     Text(d.toString(), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900) } }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KeypadKey(Modifier.weight(1f), NeerlyColors.Ink100, onClear) { Text(stringResource(R.string.drv_clear), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900) }
             KeypadKey(Modifier.weight(1f), NeerlyColors.Paper, { onDigit('0') }) { Text("0", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900) }
             KeypadKey(Modifier.weight(1f).semantics { contentDescription = back }, NeerlyColors.Ink100, onBack) {
@@ -921,7 +939,7 @@ private fun CodeKeypad(onDigit: (Char) -> Unit, onClear: () -> Unit, onBack: () 
 
 @Composable
 private fun KeypadKey(modifier: Modifier, bg: Color, onClick: () -> Unit, content: @Composable () -> Unit) {
-    Box(modifier.height(56.dp).clip(RoundedCornerShape(NeerlyRadius.md)).background(bg).clickable(role = Role.Button, onClick = onClick),
+    Box(modifier.height(48.dp).clip(RoundedCornerShape(NeerlyRadius.md)).background(bg).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center) { content() }
 }
 

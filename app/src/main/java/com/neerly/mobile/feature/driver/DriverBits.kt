@@ -72,6 +72,8 @@ internal fun DriverStepPage(
     onSos: (() -> Unit)? = null,
     eyebrowColor: Color = NeerlyColors.Ink600,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
+    /** Gap between items; the hand-over page tightens it so the keypad fits without scrolling. */
+    itemSpacing: androidx.compose.ui.unit.Dp = 14.dp,
     content: LazyListScope.() -> Unit
 ) {
     Scaffold(containerColor = NeerlyColors.Canvas, bottomBar = {
@@ -79,7 +81,7 @@ internal fun DriverStepPage(
             verticalArrangement = Arrangement.spacedBy(8.dp), content = footer)
     }) { padding ->
         LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxSize().padding(padding)) {
+            verticalArrangement = Arrangement.spacedBy(itemSpacing), modifier = Modifier.fillMaxSize().padding(padding)) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
