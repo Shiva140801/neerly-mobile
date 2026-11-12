@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inv_share">షేర్ చేయండి</string>
+    <string name="inv_download">PDF డౌన్‌లోడ్</string>
+    <string name="inv_share_title">ఇన్‌వాయిస్ షేర్ చేయండి</string>
+    <string name="inv_saved">ఇన్‌వాయిస్ సేవ్ అయింది.</string>
+    <string name="inv_pdf_failed">PDF తయారు కాలేదు. మళ్ళీ ప్రయత్నించండి.</string>
+    <string name="inv_title_tax">పన్ను ఇన్‌వాయిస్</string>
+    <string name="inv_title_bill_of_supply">సరఫరా బిల్లు</string>
+    <string name="inv_sold_by">అమ్మినవారు</string>
+    <string name="inv_billed_to">బిల్లు ఎవరికి</string>
+    <string name="inv_gstin">GSTIN %1$s</string>
+    <string name="inv_fssai">FSSAI %1$s</string>
+    <string name="inv_order">ఆర్డర్ %1$s</string>
+    <string name="inv_col_item">వస్తువు</string>
+    <string name="inv_col_qty">సంఖ్య</string>
+    <string name="inv_col_amount">మొత్తం</string>
+    <string name="inv_line_swap">%1$s (మార్పిడి)</string>
+    <string name="inv_line_each">%1$s (ఒక్కొక్కటి %2$s)</string>
+    <string name="inv_line_delivery">డెలివరీ</string>
+    <string name="inv_line_busy">రద్దీ సమయ ఛార్జ్</string>
+    <string name="inv_line_discount">ప్రోమో తగ్గింపు</string>
+    <string name="inv_taxable">పన్ను విధించదగిన విలువ</string>
+    <string name="inv_taxable_hsn">పన్ను విధించదగిన విలువ · HSN %1$s</string>
+    <string name="inv_cgst">CGST %1$s%% (కలిపి)</string>
+    <string name="inv_sgst">SGST %1$s%% (కలిపి)</string>
+    <string name="inv_igst">IGST %1$s%% (కలిపి)</string>
+    <string name="inv_total_paid">చెల్లించిన మొత్తం</string>
+    <string name="inv_total_payable">చెల్లించాల్సిన మొత్తం</string>
+    <string name="inv_pay_wallet">Boondh వాలెట్ నుండి చెల్లించారు</string>
+    <string name="inv_pay_upi">UPI ద్వారా చెల్లించారు</string>
+    <string name="inv_pay_card">కార్డ్ ద్వారా చెల్లించారు</string>
+    <string name="inv_pay_cash">నగదుగా చెల్లించారు</string>
+    <string name="inv_pay_cash_due">నగదుగా చెల్లించాలి</string>
+    <string name="inv_kind_sub">సబ్‌స్క్రిప్షన్ డెలివరీ</string>
+    <string name="inv_kind_event">ఈవెంట్ ఆర్డర్</string>
+    <string name="inv_kind_once">ఒక్కసారి ఆర్డర్</string>
+    <string name="inv_footnote">%1$s · %2$s. %3$s</string>
+    <string name="inv_deposit_not_sale">జార్ డిపాజిట్ అమ్మకం కాదు, ఇందులో కలపలేదు.</string>
+    <string name="inv_no_deposit">ఇవి తిరిగి ఇచ్చేవి కావు, కాబట్టి డిపాజిట్ లేదు.</string>
+    <string name="inv_bill_of_supply_note">ఈ షాప్ GSTలో నమోదు కాలేదు, కాబట్టి GST వసూలు చేయలేదు.</string>
+    <string name="inv_help_open">ఈ ఆర్డర్‌పై సహాయ అభ్యర్థన తెరిచి ఉంది.</string>
+</resources>

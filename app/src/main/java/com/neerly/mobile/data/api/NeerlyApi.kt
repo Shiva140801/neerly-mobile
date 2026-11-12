@@ -346,9 +346,9 @@ interface NeerlyApi {
     @GET("api/v1/customer/vendors/{id}/slots")
     suspend fun vendorSlots(@Path("id") vendorId: String, @Query("date") date: String): List<com.neerly.mobile.data.dto.SlotRow>
 
-    /** HTML tax invoice for a delivered order. */
-    @GET("api/v1/customer/invoices/{orderId}")
-    suspend fun invoiceHtml(@Path("orderId") orderId: String): okhttp3.ResponseBody
+    /** The shop's invoice for a delivered order — laid out (and made into a PDF) on the phone. */
+    @GET("api/v1/customer/invoices/{orderId}/details")
+    suspend fun invoiceDetails(@Path("orderId") orderId: String): com.neerly.mobile.data.dto.InvoiceDetailsDto
 
     @POST("api/v1/customer/complaints/{id}/withdraw")
     suspend fun withdrawComplaint(@Path("id") id: String): ComplaintResponse

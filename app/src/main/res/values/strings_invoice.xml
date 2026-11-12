@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Customer invoice, boards Invoice / Invoice04160 / Invoice04194. GSTIN, FSSAI, HSN, CGST, SGST and IGST stay as printed codes. -->
+<resources>
+    <string name="inv_share">Share</string>
+    <string name="inv_download">Download PDF</string>
+    <string name="inv_share_title">Share invoice</string>
+    <string name="inv_saved">Invoice saved.</string>
+    <string name="inv_pdf_failed">Couldn\'t make the PDF. Please try again.</string>
+    <string name="inv_title_tax">Tax invoice</string>
+    <string name="inv_title_bill_of_supply">Bill of supply</string>
+    <string name="inv_wordmark" translatable="false">boondh</string>
+    <string name="inv_sold_by">Sold by</string>
+    <string name="inv_billed_to">Billed to</string>
+    <string name="inv_gstin">GSTIN %1$s</string>
+    <string name="inv_fssai">FSSAI %1$s</string>
+    <string name="inv_order">Order %1$s</string>
+    <string name="inv_col_item">Item</string>
+    <string name="inv_col_qty">Qty</string>
+    <string name="inv_col_amount">Amount</string>
+    <string name="inv_line_swap">%1$s (swap)</string>
+    <string name="inv_line_each">%1$s (%2$s each)</string>
+    <string name="inv_line_delivery">Delivery</string>
+    <string name="inv_line_busy">Busy-hour charge</string>
+    <string name="inv_line_discount">Promo discount</string>
+    <string name="inv_taxable">Taxable value</string>
+    <string name="inv_taxable_hsn">Taxable value · HSN %1$s</string>
+    <string name="inv_cgst">CGST %1$s%% (incl.)</string>
+    <string name="inv_sgst">SGST %1$s%% (incl.)</string>
+    <string name="inv_igst">IGST %1$s%% (incl.)</string>
+    <string name="inv_total_paid">Total paid</string>
+    <string name="inv_total_payable">Total payable</string>
+    <string name="inv_pay_wallet">Paid from Boondh wallet</string>
+    <string name="inv_pay_upi">Paid by UPI</string>
+    <string name="inv_pay_card">Paid by card</string>
+    <string name="inv_pay_cash">Paid in cash</string>
+    <string name="inv_pay_cash_due">To be paid in cash</string>
+    <string name="inv_kind_sub">subscription delivery</string>
+    <string name="inv_kind_event">event order</string>
+    <string name="inv_kind_once">one-time order</string>
+    <string name="inv_footnote">%1$s · %2$s. %3$s</string>
+    <string name="inv_deposit_not_sale">Jar deposit is not a sale and is not included.</string>
+    <string name="inv_no_deposit">These items aren\'t returnable, so there is no deposit.</string>
+    <string name="inv_bill_of_supply_note">The shop isn\'t registered for GST, so no GST is charged.</string>
+    <string name="inv_help_open">A help request is open for this order.</string>
+</resources>

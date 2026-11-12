@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inv_share">शेयर करें</string>
+    <string name="inv_download">PDF डाउनलोड करें</string>
+    <string name="inv_share_title">इनवॉइस शेयर करें</string>
+    <string name="inv_saved">इनवॉइस सेव हो गया।</string>
+    <string name="inv_pdf_failed">PDF नहीं बन पाया। फिर से कोशिश करें।</string>
+    <string name="inv_title_tax">टैक्स इनवॉइस</string>
+    <string name="inv_title_bill_of_supply">आपूर्ति बिल</string>
+    <string name="inv_sold_by">विक्रेता</string>
+    <string name="inv_billed_to">बिल किसके नाम</string>
+    <string name="inv_gstin">GSTIN %1$s</string>
+    <string name="inv_fssai">FSSAI %1$s</string>
+    <string name="inv_order">ऑर्डर %1$s</string>
+    <string name="inv_col_item">सामान</string>
+    <string name="inv_col_qty">मात्रा</string>
+    <string name="inv_col_amount">राशि</string>
+    <string name="inv_line_swap">%1$s (बदली)</string>
+    <string name="inv_line_each">%1$s (%2$s प्रति)</string>
+    <string name="inv_line_delivery">डिलीवरी</string>
+    <string name="inv_line_busy">व्यस्त समय शुल्क</string>
+    <string name="inv_line_discount">प्रोमो छूट</string>
+    <string name="inv_taxable">कर योग्य मूल्य</string>
+    <string name="inv_taxable_hsn">कर योग्य मूल्य · HSN %1$s</string>
+    <string name="inv_cgst">CGST %1$s%% (शामिल)</string>
+    <string name="inv_sgst">SGST %1$s%% (शामिल)</string>
+    <string name="inv_igst">IGST %1$s%% (शामिल)</string>
+    <string name="inv_total_paid">कुल भुगतान</string>
+    <string name="inv_total_payable">कुल देय</string>
+    <string name="inv_pay_wallet">Boondh वॉलेट से भुगतान</string>
+    <string name="inv_pay_upi">UPI से भुगतान</string>
+    <string name="inv_pay_card">कार्ड से भुगतान</string>
+    <string name="inv_pay_cash">नकद भुगतान</string>
+    <string name="inv_pay_cash_due">नकद देना है</string>
+    <string name="inv_kind_sub">सब्सक्रिप्शन डिलीवरी</string>
+    <string name="inv_kind_event">इवेंट ऑर्डर</string>
+    <string name="inv_kind_once">एक बार का ऑर्डर</string>
+    <string name="inv_footnote">%1$s · %2$s. %3$s</string>
+    <string name="inv_deposit_not_sale">जार जमा राशि बिक्री नहीं है और इसमें शामिल नहीं है।</string>
+    <string name="inv_no_deposit">ये सामान वापस नहीं होते, इसलिए कोई जमा राशि नहीं है।</string>
+    <string name="inv_bill_of_supply_note">यह दुकान GST में पंजीकृत नहीं है, इसलिए GST नहीं लिया गया।</string>
+    <string name="inv_help_open">इस ऑर्डर पर मदद का अनुरोध खुला है।</string>
+</resources>

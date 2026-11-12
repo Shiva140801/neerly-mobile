@@ -25,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -628,33 +627,4 @@ private fun Stat(value: String, label: String, modifier: Modifier) = BoondhCard(
     Text(label, fontSize = 13.sp, color = NeerlyColors.Ink600)
 }
 
-// ============================== Invoice (57) ==============================
-
-@HiltViewModel
-class InvoiceViewModel @Inject constructor(private val api: NeerlyApi, saved: SavedStateHandle, private val strings: com.neerly.mobile.core.util.Strings) : ViewModel() {
-    private val orderId: String = checkNotNull(saved["orderId"])
-    val html = MutableStateFlow<String?>(null)
-    val error = MutableStateFlow<String?>(null)
-    init { load() }
-    fun load() { viewModelScope.launch {
-        error.value = null
-        runCatching { api.invoiceHtml(orderId).string() }.onSuccess { html.value = it }
-            .onFailure { error.value = it.userMessage("invoice", R.string.acct_invoice_not_ready, strings) }
-    } }
-}
-
-/** Board 57 — the backend renders the GST tax invoice; the app shows it as-is. */
-@Composable
-fun InvoiceScreen(onBack: () -> Unit, vm: InvoiceViewModel = hiltViewModel()) {
-    val html by vm.html.collectAsState(); val error by vm.error.collectAsState()
-    Column(Modifier.fillMaxSize()) {
-        TextButton(onClick = onBack, modifier = Modifier.padding(horizontal = 12.dp).heightIn(min = 44.dp)) {
-            Text("‹ " + stringResource(R.string.acct_order), color = NeerlyColors.CustomerPrimary, fontSize = 15.sp) }
-        when {
-            html != null -> AndroidView(factory = { ctx -> android.webkit.WebView(ctx).apply { settings.javaScriptEnabled = false } },
-                update = { it.loadDataWithBaseURL(null, html!!, "text/html", "utf-8", null) }, modifier = Modifier.fillMaxSize())
-            error != null -> Box(Modifier.padding(20.dp)) { LoadState(false, error, vm::load) }
-            else -> LoadState(true, null, {})
-        }
-    }
-}
+// Invoice (57) lives in InvoiceScreen.kt.

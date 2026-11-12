@@ -4,4 +4,6 @@
     <cache-path name="delivery_photos" path="delivery-photos/" />
     <!-- Seller payout files (order list CSV, fee invoice) shared to another app; cache only. -->
     <cache-path name="payout_files" path="payout-files/" />
+    <!-- Customer invoice PDFs handed to the share sheet; cache only. -->
+    <cache-path name="invoice_files" path="invoice-files/" />
 </paths>
