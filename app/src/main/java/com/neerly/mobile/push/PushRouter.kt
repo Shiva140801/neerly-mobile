@@ -28,7 +28,8 @@ class PushRouter @Inject constructor(
             appForeground = AppForeground.isForeground && !forceBackground,
             nowMs = System.currentTimeMillis(),
             speedMps = ticker.freshFix()?.takeIf { it.hasSpeed() }?.speed,
-            onDuty = duty.onDuty.value
+            onDuty = duty.onDuty.value,
+            grantedRoles = tokens.grantedRoles.mapNotNull(PushRole::of).toSet().takeIf { it.isNotEmpty() }
         )
         val decision = PushPlanner.decide(payload, env)
         Timber.d("push %s → %s", payload.type, decision::class.simpleName)

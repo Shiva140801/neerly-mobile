@@ -21,6 +21,24 @@ class PushPlannerTest {
 
     private fun show(d: PushPlanner.Decision) = (d as PushPlanner.Decision.Show).n
 
+    @Test fun pushForARoleTheAccountDoesntHold_isDropped() {
+        val e = PushPlanner.Env(activeRole = PushRole.CUSTOMER, appForeground = false, nowMs = now,
+            grantedRoles = setOf(PushRole.CUSTOMER))
+        assertTrue(PushPlanner.decide(p(PushType.SELLER_PAYOUT_SENT), e) is PushPlanner.Decision.Ignore)
+    }
+
+    @Test fun pushForAHeldButInactiveRole_showsWithSwitchHint() {
+        val e = PushPlanner.Env(activeRole = PushRole.CUSTOMER, appForeground = false, nowMs = now,
+            grantedRoles = setOf(PushRole.CUSTOMER, PushRole.SELLER))
+        assertTrue(show(PushPlanner.decide(p(PushType.SELLER_PAYOUT_SENT), e)).otherRole)
+    }
+
+    @Test fun ownRolePush_unaffectedByGrantedRoles() {
+        val e = PushPlanner.Env(activeRole = PushRole.CUSTOMER, appForeground = false, nowMs = now,
+            grantedRoles = setOf(PushRole.CUSTOMER))
+        assertTrue(PushPlanner.decide(p(PushType.CUST_ORDER_ACCEPTED), e) is PushPlanner.Decision.Show)
+    }
+
     @Test fun everyCatalogRow_hasAChannelInItsOwnRoleGroup() {
         PushType.entries.forEach { t -> assertEquals(t.name, t.role, t.channel.role) }
         assertEquals(18, PushType.entries.count { it.role == PushRole.CUSTOMER })

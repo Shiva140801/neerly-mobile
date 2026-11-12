@@ -17,7 +17,9 @@ object PushPlanner {
         /** Last known speed of the phone (driver location ticker), null when unknown. */
         val speedMps: Float? = null,
         /** Driver is on an open shift (rings only on duty, rule 2). Null = unknown. */
-        val onDuty: Boolean? = null
+        val onDuty: Boolean? = null,
+        /** Roles this account holds; null = unknown (then only the active role is trusted). */
+        val grantedRoles: Set<PushRole>? = null
     )
 
     sealed interface Decision {
@@ -59,6 +61,11 @@ object PushPlanner {
         val id = idFor(tag)
         if (env.activeRole == null) return Decision.Ignore("signed out")
         if (p.op == PushPayload.Op.CANCEL) return Decision.Cancel(tag, id)
+        // A push for a role this account doesn't hold (an old token, a shared phone): showing it
+        // only produced a card whose tap went nowhere. Pushes for a role it holds but isn't in
+        // still show, with the "switch" hint, and the tap goes through the role gate.
+        if (env.grantedRoles != null && target != env.activeRole && target !in env.grantedRoles)
+            return Decision.Ignore("role not on this account")
 
         val expires = p.expiresAtMs
         if (expires != null && expires <= env.nowMs) return Decision.Ignore("expired")
