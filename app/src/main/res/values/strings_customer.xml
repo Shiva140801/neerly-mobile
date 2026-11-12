@@ -795,6 +795,8 @@
     <string name="cust_ps_per_jar">%1$s/jar</string>
     <string name="cust_ps_a_jar">%1$s a jar</string>
     <string name="cust_ps_bill_water">Water · %1$d × %2$s</string>
+    <string name="cust_ps_each">%1$s each</string>
+    <string name="cust_ps_bill_item">%1$d × %2$s</string>
     <string name="cust_ps_jar_deposit">Jar deposit</string>
     <string name="cust_ps_pay_today_line">You pay today</string>
     <string name="cust_ps_close">Close</string>

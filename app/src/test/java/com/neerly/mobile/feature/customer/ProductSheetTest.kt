@@ -85,4 +85,12 @@ class ProductSheetTest {
     fun defaultMode_neitherFlagSet_fallsBackToKeep_matchingTheBackend() {
         assertEquals(ContainerMode.KEEP, defaultModeFor(allowKeep = false, allowTransfer = false))
     }
+
+    @Test
+    fun oneWay_onlyWhenNothingComesBack() {
+        // Ice bag: no keep, no swap, no deposit -> priced "each", not "a jar".
+        assertEquals(true, isOneWay(allowKeep = false, allowTransfer = false, allowsDeposit = false))
+        assertEquals(false, isOneWay(allowKeep = false, allowTransfer = true, allowsDeposit = false))
+        assertEquals(false, isOneWay(allowKeep = false, allowTransfer = false, allowsDeposit = true))
+    }
 }

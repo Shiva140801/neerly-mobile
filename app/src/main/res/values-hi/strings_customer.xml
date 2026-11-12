@@ -795,6 +795,8 @@
     <string name="cust_ps_per_jar">%1$s/जार</string>
     <string name="cust_ps_a_jar">%1$s प्रति जार</string>
     <string name="cust_ps_bill_water">पानी · %1$d × %2$s</string>
+    <string name="cust_ps_each">%1$s प्रति नग</string>
+    <string name="cust_ps_bill_item">%1$d × %2$s</string>
     <string name="cust_ps_jar_deposit">जार जमा</string>
     <string name="cust_ps_pay_today_line">आज आप देंगे</string>
     <string name="cust_ps_close">बंद करें</string>

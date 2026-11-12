@@ -138,6 +138,10 @@ fun payTodayFor(
  * default to keep (it would quote a deposit the vendor never charges); a
  * product with neither flag is treated as keep, mirroring the backend.
  */
+/** Ice bags, sealed cases, tankers: no container comes back, so the sheet talks about items, not jars. */
+fun isOneWay(allowKeep: Boolean, allowTransfer: Boolean, allowsDeposit: Boolean): Boolean =
+    !allowKeep && !allowTransfer && !allowsDeposit
+
 fun defaultModeFor(allowKeep: Boolean, allowTransfer: Boolean): ContainerMode =
     // Board Product opens on "Swap at the door · No deposit": the cheaper, usual choice.
     // Defaulting to keep quoted a ₹300 deposit on a ₹50 jar unless the customer noticed.
@@ -158,6 +162,7 @@ fun ProductSheetContent(
     val allowsKeep = product.allowKeepContainer
     val allowsTransfer = product.allowTransferAndReturn
     val bothModes = allowsKeep && allowsTransfer
+    val oneWay = isOneWay(allowsKeep, allowsTransfer, product.template.allowsDeposit)
 
     // A product with neither flag set still has to be orderable; the backend
     // treats that as keep-container, so mirror it rather than dead-ending.
@@ -179,7 +184,7 @@ fun ProductSheetContent(
             .padding(horizontal = NeerlySpacing.x5)
             .padding(bottom = NeerlySpacing.x5)
     ) {
-        SheetHeader(product, vendorName, onClose)
+        SheetHeader(product, vendorName, oneWay, onClose)
 
         if (bothModes) {
             Text(stringResource(R.string.cust_ps_jar_q), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900,
@@ -199,7 +204,7 @@ fun ProductSheetContent(
                 selected = mode == ContainerMode.KEEP,
                 onClick = { mode = ContainerMode.KEEP }
             )
-        } else if (!allowsKeep && !allowsTransfer && !product.template.allowsDeposit) {
+        } else if (oneWay) {
             // Ice bags, sealed cases, tankers: nothing comes back, so no jar talk at all.
             Spacer(Modifier.height(NeerlySpacing.x4))
             Text(stringResource(R.string.cust_ps_one_way), fontSize = 13.sp, color = NeerlyColors.Ink600)
@@ -215,7 +220,7 @@ fun ProductSheetContent(
         // the separate deposit card the old sheet showed isn't on the board.
         Spacer(Modifier.height(NeerlySpacing.x3))
         BillCard(qty = qty, price = product.price, waterTotal = waterTotal, depositTotal = depositTotal,
-            payToday = payToday, showDeposit = hasDeposit || allowsKeep)
+            payToday = payToday, showDeposit = hasDeposit || allowsKeep, oneWay = oneWay)
 
         Spacer(Modifier.height(NeerlySpacing.x4))
         Row(
@@ -676,7 +681,7 @@ private fun StepperButton(
 
 /** Board Product header: jar tile, serif name, shop line, the "₹60 A JAR" chip, close ✕. */
 @Composable
-private fun SheetHeader(product: ProductResponse, vendorName: String?, onClose: (() -> Unit)?) {
+private fun SheetHeader(product: ProductResponse, vendorName: String?, oneWay: Boolean, onClose: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(top = NeerlySpacing.x2), verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(NeerlySpacing.x3)) {
         Box(Modifier.size(72.dp).clip(RoundedCornerShape(NeerlyRadius.md)).background(NeerlyColors.WarnSoft),
@@ -691,7 +696,7 @@ private fun SheetHeader(product: ProductResponse, vendorName: String?, onClose: 
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontSize = 22.sp, lineHeight = 26.sp,
                 fontWeight = FontWeight.Medium, color = NeerlyColors.Ink900)
             vendorName?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 14.sp, color = NeerlyColors.Ink600) }
-            Text(stringResource(R.string.cust_ps_a_jar, product.price.asRupees()).uppercase(), fontSize = 12.sp,
+            Text(stringResource(if (oneWay) R.string.cust_ps_each else R.string.cust_ps_a_jar, product.price.asRupees()).uppercase(), fontSize = 12.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp, color = NeerlyColors.CustomerPrimary,
                 modifier = Modifier.background(NeerlyColors.CustomerSofter, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 3.dp))
         }
@@ -705,11 +710,12 @@ private fun SheetHeader(product: ProductResponse, vendorName: String?, onClose: 
 
 /** Board Product bill: dotted leaders, the deposit marked REFUNDABLE, "You pay today" in serif. */
 @Composable
-private fun BillCard(qty: Int, price: BigDecimal, waterTotal: BigDecimal, depositTotal: BigDecimal, payToday: BigDecimal, showDeposit: Boolean) {
+private fun BillCard(qty: Int, price: BigDecimal, waterTotal: BigDecimal, depositTotal: BigDecimal, payToday: BigDecimal, showDeposit: Boolean,
+                     oneWay: Boolean = false) {
     Column(Modifier.fillMaxWidth().background(NeerlyColors.Paper, RoundedCornerShape(NeerlyRadius.md))
         .border(1.dp, NeerlyColors.Ink200, RoundedCornerShape(NeerlyRadius.md)).padding(horizontal = NeerlySpacing.x4, vertical = NeerlySpacing.x3),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LeaderRow(stringResource(R.string.cust_ps_bill_water, qty, price.asRupees()), null, waterTotal.asRupees())
+        LeaderRow(stringResource(if (oneWay) R.string.cust_ps_bill_item else R.string.cust_ps_bill_water, qty, price.asRupees()), null, waterTotal.asRupees())
         if (showDeposit) LeaderRow(stringResource(R.string.cust_ps_jar_deposit), stringResource(R.string.cust_ps_refundable_pill), depositTotal.asRupees())
         HorizontalDivider(color = NeerlyColors.Ink200)
         Row(verticalAlignment = Alignment.CenterVertically) {

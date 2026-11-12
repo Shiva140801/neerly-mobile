@@ -795,6 +795,8 @@
     <string name="cust_ps_per_jar">%1$s/జార్</string>
     <string name="cust_ps_a_jar">జార్‌కు %1$s</string>
     <string name="cust_ps_bill_water">నీళ్లు · %1$d × %2$s</string>
+    <string name="cust_ps_each">ఒక్కొక్కటి %1$s</string>
+    <string name="cust_ps_bill_item">%1$d × %2$s</string>
     <string name="cust_ps_jar_deposit">జార్ డిపాజిట్</string>
     <string name="cust_ps_pay_today_line">ఈరోజు మీరు కట్టేది</string>
     <string name="cust_ps_close">మూసివేయండి</string>
