@@ -96,8 +96,9 @@ fun WaitingForShop(
         WaitLayout(o, code, onBack,
             rings = { ShopRings(initials(o.vendorName)) },
             title = stringResource(R.string.cust_wait_title, shop),
+            // The design's two sentences; the "won't be charged twice" line only once the order has been re-routed.
             body = androidx.compose.ui.res.pluralStringResource(R.plurals.cust_wait_body, mins, mins) +
-                " " + stringResource(R.string.cust_wait_reassure),
+                if ((routing?.shopsAsked ?: 0) > 1) " " + stringResource(R.string.cust_wait_reassure) else "",
             pill = { secs -> stringResource(R.string.cust_wait_asked, secs) }, since = since,
             firstStep = stringResource(R.string.cust_wait_step_accepts),
             left = { CallShopButton(shopPhone, Modifier.weight(1f)) }, onCancel = onCancel, onHelp = onHelp)
@@ -128,7 +129,7 @@ private fun WaitLayout(
     val secs = (java.time.Duration.between(since, now).seconds).coerceAtLeast(0)
     Scaffold(containerColor = NeerlyColors.Canvas, bottomBar = {
         Column(Modifier.fillMaxWidth().background(NeerlyColors.Canvas).navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 left()
@@ -308,7 +309,7 @@ fun EndedOrderPage(
 
     Scaffold(containerColor = NeerlyColors.Canvas, bottomBar = {
         Column(Modifier.fillMaxWidth().background(NeerlyColors.Canvas).navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (delivered) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!reviewed) SecondaryButton(stringResource(R.string.cust_oh_rate), onRate, modifier = Modifier.weight(1f), color = NeerlyColors.Ink900)
@@ -333,7 +334,8 @@ fun EndedOrderPage(
             if (!delivered) MoneyCard(o, refund, refunded, toWallet, tripFee, onWallet, onRefunds)
             if (entries.isNotEmpty()) Timeline(o, entries, shop, onPhoto)
             BillCard(o, delivered, failed, refunded, tripFee)
-            Spacer(Modifier.height(8.dp))
+            // Breathing room so the receipt's last line clears the sticky bar when scrolled to the end.
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
