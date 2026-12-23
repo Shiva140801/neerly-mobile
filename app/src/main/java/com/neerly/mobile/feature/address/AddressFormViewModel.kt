@@ -223,7 +223,7 @@ class AddressFormViewModel @Inject constructor(
         val s = _state.value
         if (!s.isValid()) {
             _state.value = s.copy(error = if (!s.locationCaptured) strings.get(R.string.cust_addr_need_pin)
-                else strings.get(R.string.cust_addr_fill_fields))
+                else strings.get(R.string.cust_addr_fill_fields), saveAttempt = s.saveAttempt + 1)
             return
         }
         // Moving a saved pin away from a subscribed shop pauses that subscription — ask first.
@@ -321,6 +321,8 @@ data class AddressFormUiState(
     val loading: Boolean = false,
     val saving: Boolean = false,
     val error: String? = null,
+    /** Bumped on every refused save, so the screen scrolls to the empty fields again on a second tap. */
+    val saveAttempt: Int = 0,
     val locationCaptured: Boolean = false,
     val locating: Boolean = false,
     val locationError: String? = null,

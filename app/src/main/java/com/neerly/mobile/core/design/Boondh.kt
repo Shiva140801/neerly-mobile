@@ -60,6 +60,8 @@ fun BoondhPage(
     inlineTitle: Boolean = false,
     /** Top-right action on the chevron row (boards Complaints, Notifications). */
     topAction: (@Composable () -> Unit)? = null,
+    /** Pass one in to scroll the page from the screen (e.g. to the first field a failed save needs). */
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
     content: LazyListScope.() -> Unit
 ) {
     Scaffold(containerColor = NeerlyColors.Canvas, bottomBar = {
@@ -73,6 +75,7 @@ fun BoondhPage(
         }
     }) { padding ->
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.fillMaxSize().padding(padding)

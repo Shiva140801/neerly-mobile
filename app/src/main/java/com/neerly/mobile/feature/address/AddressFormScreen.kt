@@ -70,7 +70,17 @@ fun AddressFormScreen(
         }
         onLocationChoiceHandled()
     }
+    // A save refused for empty fields: bring "The door" fields up, they sit below the fold under the map.
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val fillFields = stringResource(R.string.cust_addr_fill_fields)
+    LaunchedEffect(s.error, s.saveAttempt) {
+        if (s.error == fillFields) {
+            // Items before the door label: back row, title, map card, [move confirm], search label, search, save-as label, chips.
+            listState.animateScrollToItem(7 + if (s.confirmMove) 1 else 0)
+        }
+    }
     BoondhPage(
+        listState = listState,
         title = if (s.editing) stringResource(R.string.cust_addr_edit) else stringResource(R.string.cust_home_where_deliver),
         onBack = onBack,
         subtitle = stringResource(R.string.cust_addr_subtitle),
