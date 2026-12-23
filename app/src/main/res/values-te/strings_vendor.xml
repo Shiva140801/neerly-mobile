@@ -1189,4 +1189,6 @@
     <string name="vend_counted_ok_named">ఈ రాత్రి %1$sతో లెక్కించారు · అంతా సరిగ్గా ఉంది</string>
     <string name="vend_cash_waiting">%1$s మీకు %2$s ఇచ్చామని చెప్పారు</string>
     <string name="vend_cash_waiting_sub">వారు కౌంటర్ వద్ద వేచి ఉన్నారు — కలిసి లెక్కించండి.</string>
+    <string name="vend_declined_sub_none">దగ్గర్లోని వేరే షాప్ ఏదీ దీన్ని తీసుకోలేకపోయింది, కాబట్టి కస్టమర్ తర్వాత ఏం చేయాలో ఎంచుకుంటారు. మీ కారణం మీకు సరైన ఆర్డర్లు పంపడానికి సహాయపడుతుంది.</string>
+    <string name="vend_declined_sub_looking">దగ్గర్లోని వేరే షాప్ కోసం చూస్తున్నాం. మీ కారణం మీకు సరైన ఆర్డర్లు పంపడానికి సహాయపడుతుంది.</string>
 </resources>

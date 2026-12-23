@@ -86,9 +86,12 @@ class VendorOrderOpsTest {
         assertFalse(vm.state.value.canDecline)  // "Something else" needs words
         vm.pick(DeclineReason.Far)
         assertTrue(vm.state.value.canDecline)
+        coEvery { repo.reject("o1", any()) } returns com.neerly.mobile.data.dto.RejectOutcome("FAILED")
         vm.decline(); advanceUntilIdle()
         coVerify { repo.reject("o1", "Too far for us today") }
         assertEquals(OfferStage.Declined, vm.state.value.stage)
+        // No other shop took it: the page mustn't claim it went to the next shop.
+        assertEquals("FAILED", vm.state.value.afterDecline)
     }
 
     @Test fun newOrder_alreadyGone_showsTimedOut() = runTest(dispatcher) {

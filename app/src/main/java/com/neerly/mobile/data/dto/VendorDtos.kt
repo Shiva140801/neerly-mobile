@@ -51,6 +51,9 @@ data class AcceptOrderRequest(val driverId: String? = null)
 @JsonClass(generateAdapter = true)
 data class RejectOrderRequest(val reason: String)
 
+/** What became of an order after the shop said no: rerouting runs inside the same call. */
+data class RejectOutcome(val status: String? = null)
+
 @JsonClass(generateAdapter = true)
 data class DispatchOrderRequest(val driverId: String)
 

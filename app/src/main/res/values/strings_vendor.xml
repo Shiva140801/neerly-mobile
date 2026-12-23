@@ -1189,4 +1189,6 @@
     <string name="vend_counted_ok_named">Counted with %1$s tonight · all there</string>
     <string name="vend_cash_waiting">%1$s says they handed you %2$s</string>
     <string name="vend_cash_waiting_sub">They\'re waiting at the counter — count it together.</string>
+    <string name="vend_declined_sub_none">No other shop nearby could take it, so the customer will choose what to do next. Your reason helps us send you the right orders.</string>
+    <string name="vend_declined_sub_looking">We\'re looking for another shop nearby. Your reason helps us send you the right orders.</string>
 </resources>

@@ -464,7 +464,7 @@ interface NeerlyApi {
     suspend fun vendorRejectOrder(
         @Path("id") id: String,
         @Body body: com.neerly.mobile.data.dto.RejectOrderRequest
-    ): Unit  // body ignored; callers re-read the order
+    ): com.neerly.mobile.data.dto.RejectOutcome
 
     @POST("api/v1/vendor/orders/{id}/ready")
     suspend fun vendorMarkReady(@Path("id") id: String): Unit  // body ignored; callers re-read the order

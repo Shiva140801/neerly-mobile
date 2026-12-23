@@ -56,7 +56,9 @@ data class NewOrderUiState(
     val working: Boolean = false,
     val error: String? = null,
     /** Offers this shop let run out in the last 7 days (board V20), once known. */
-    val missedThisWeek: Long? = null
+    val missedThisWeek: Long? = null,
+    /** The order's status once declined: VENDOR_ASSIGNED (another shop has it) or FAILED (none could take it). */
+    val afterDecline: String? = null
 ) {
     val canDecline get() = reason != null && (reason != DeclineReason.Other || otherText.isNotBlank()) && !working
 }
@@ -137,7 +139,7 @@ class VendorNewOrderViewModel @Inject constructor(
         _state.value = s.copy(working = true, error = null)
         viewModelScope.launch {
             runCatching { repo.reject(orderId, text) }
-                .onSuccess { _state.value = _state.value.copy(working = false, stage = OfferStage.Declined) }
+                .onSuccess { out -> _state.value = _state.value.copy(working = false, stage = OfferStage.Declined, afterDecline = out.status) }
                 .onFailure { _state.value = _state.value.copy(working = false,
                     error = it.userMessage(context = "decline order", fallback = strings.get(R.string.vend_err_decline))) }
         }
@@ -193,7 +195,12 @@ fun VendorNewOrderScreen(
         OfferStage.Withdrawn -> BoondhPage(stringResource(R.string.vend_withdrawn_title),
             subtitle = o?.let { stringResource(R.string.vend_withdrawn_sub, it.customerFirstName, it.orderNumber) },
             footer = { PrimaryButton(stringResource(R.string.vend_back_to_today), onDone) }) {}
-        OfferStage.Declined -> BoondhPage(stringResource(R.string.vend_declined_title), subtitle = stringResource(R.string.vend_declined_sub),
+        // Say what really happened: it went to another shop, no shop could take it, or (unknown) we're looking.
+        OfferStage.Declined -> BoondhPage(stringResource(R.string.vend_declined_title), subtitle = stringResource(when (s.afterDecline) {
+                "VENDOR_ASSIGNED" -> R.string.vend_declined_sub
+                "FAILED" -> R.string.vend_declined_sub_none
+                else -> R.string.vend_declined_sub_looking
+            }),
             footer = { PrimaryButton(stringResource(R.string.vend_back_to_today), onDone) }) {}
         OfferStage.Declining -> Decline(s, vm, onCatalog, onCloseForHours)
         else -> OfferRing(o, left, s, vm)

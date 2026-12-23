@@ -1189,4 +1189,6 @@
     <string name="vend_counted_ok_named">आज रात %1$s के साथ गिना · सब पूरा है</string>
     <string name="vend_cash_waiting">%1$s ने बताया कि आपको %2$s दिए</string>
     <string name="vend_cash_waiting_sub">वे काउंटर पर इंतज़ार कर रहे हैं — साथ में गिन लें।</string>
+    <string name="vend_declined_sub_none">पास की कोई और दुकान इसे नहीं ले सकी, इसलिए ग्राहक आगे क्या करना है चुनेंगे। आपका कारण हमें सही ऑर्डर भेजने में मदद करता है।</string>
+    <string name="vend_declined_sub_looking">हम पास की दूसरी दुकान ढूँढ रहे हैं। आपका कारण हमें सही ऑर्डर भेजने में मदद करता है।</string>
 </resources>
