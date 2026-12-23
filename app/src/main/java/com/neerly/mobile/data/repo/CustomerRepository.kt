@@ -50,7 +50,8 @@ class CustomerRepository @Inject constructor(private val api: NeerlyApi) {
     // Home / browse
     suspend fun vendors(pincode: String, lat: Double? = null, lng: Double? = null): List<VendorCardResponse> =
         api.vendors(pincode, lat = lat, lng = lng).content
-    suspend fun vendor(id: String): VendorCardResponse = api.vendor(id)
+    /** Pass the delivery point so the arrival window and distance match the Home card for the same shop. */
+    suspend fun vendor(id: String, lat: Double? = null, lng: Double? = null): VendorCardResponse = api.vendor(id, lat, lng)
     suspend fun vendorProducts(vendorId: String): List<ProductResponse> = api.vendorProducts(vendorId)
     suspend fun search(q: String): List<ProductResponse> = api.search(q)
 

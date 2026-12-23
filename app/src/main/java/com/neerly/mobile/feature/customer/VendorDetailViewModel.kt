@@ -52,7 +52,12 @@ class VendorDetailViewModel @Inject constructor(
                 // failure propagates past `runCatching` to viewModelScope's parent
                 // job and kills the app instead of landing in the error state.
                 coroutineScope {
-                    val vendor = async { repo.vendor(vendorId) }
+                    // Without the delivery point the server answers a generic window ("20–30 min")
+                    // while Home and the cart showed this address's own ("10–20 min").
+                    val vendor = async {
+                        val at = runCatching { repo.addresses().let { a -> a.firstOrNull { it.isPrimary } ?: a.firstOrNull() } }.getOrNull()
+                        repo.vendor(vendorId, at?.latitude, at?.longitude)
+                    }
                     val products = async { repo.vendorProducts(vendorId) }
                     vendor.await() to products.await()
                 }
