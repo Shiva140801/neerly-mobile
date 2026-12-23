@@ -158,7 +158,10 @@ private fun headline(atDoor: Boolean, name: String, t: OrderTrackingResponse): S
 private fun subline(atDoor: Boolean, name: String, t: OrderTrackingResponse): String? {
     if (atDoor) return stringResource(R.string.cust_lt_door_sub, name)
     val km = t.routeDistanceMeters?.takeIf { it >= 80 }?.let { stringResource(R.string.cust_lt_km_to_go, "%.1f".format(it / 1000.0)) }
-    val times = t.deliveriesWithCustomer?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.cust_lt_delivered_times, it, it) }
+    val n = t.deliveriesWithCustomer?.takeIf { it > 0 }
+    // After "3.4 km to go · " the short half reads on; alone (the driver is under 80 m away)
+    // it needs its subject, or the line is just "delivered to you once".
+    val times = n?.let { pluralStringResource(if (km != null) R.plurals.cust_lt_delivered_times else R.plurals.cust_tr_delivered_times, it, it) }
     return listOfNotNull(km, times).joinToString(" · ").ifBlank { null }
 }
 

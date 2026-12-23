@@ -332,6 +332,11 @@
         <item quantity="one">%d empty to bring back</item>
         <item quantity="other">%d empties to bring back</item>
     </plurals>
+    <string name="drv_swap_at_door">Swap at the door: take their empty for the full one</string>
+    <plurals name="drv_swap_take_empties">
+        <item quantity="one">Take %d empty jar back for the swap</item>
+        <item quantity="other">Take %d empty jars back for the swap</item>
+    </plurals>
     <plurals name="drv_space_empties">
         <item quantity="one">Space for %d empty</item>
         <item quantity="other">Space for %d empties</item>

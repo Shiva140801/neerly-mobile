@@ -654,6 +654,9 @@ private fun PickupScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driver
         add(job.product to stringResource(if (job.jarsGoingOut > 0) R.string.drv_check_seal else R.string.drv_check_item))
         if (job.emptiesExpected > 0) add(pluralStringResource(R.plurals.drv_space_empties, job.emptiesExpected, job.emptiesExpected) to
             stringResource(R.string.drv_bring_back_home))
+        // A swap brings an empty back too — the auto needs the room, and the driver needs reminding.
+        if (job.swapEmpties > 0) add(pluralStringResource(R.plurals.drv_space_empties, job.swapEmpties, job.swapEmpties) to
+            stringResource(R.string.drv_swap_at_door))
         if (job.paymentMethod == "COD") add(stringResource(R.string.drv_collect_cash, (job.codAmount ?: BigDecimal.ZERO).rupees()) to
             stringResource(R.string.drv_customer_pays_door))
     }
@@ -767,7 +770,9 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
     var shortReason by remember(job.orderId) { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     var code by remember(job.orderId) { mutableStateOf("") }
-    var empties by remember(job.orderId) { mutableIntStateOf(job.emptiesExpected) }
+    // Empties to take at the door: deposit jars coming home plus one per swapped jar.
+    val expectedBack = job.emptiesExpected + job.swapEmpties
+    var empties by remember(job.orderId) { mutableIntStateOf(expectedBack) }
     val isCash = job.paymentMethod == "COD"
     var settlement by remember(job.orderId) { mutableStateOf("CASH") }
     var partGot by remember(job.orderId) { mutableStateOf("") }
@@ -791,7 +796,7 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
                 { vm.deliver(code, empties, if (isCash) settlement else null, cashTaken, shortReason, photoNeeded) },
                 enabled = !s.delivering && !geo.blocked && code.length == DriverHomeViewModel.CODE_LENGTH && (s.photo is DoorPhoto.Ready || !photoNeeded) &&
                     (!isCash || settlement != "PARTIAL" || partAmount != null) &&
-                    (empties >= job.emptiesExpected || shortReason != null),
+                    (empties >= expectedBack || shortReason != null),
                 modifier = BIG, color = NeerlyColors.Ok)
         }, itemSpacing = 10.dp) {
         item { GeofenceCard(job.orderId, geo, geoVm, handOver = true) }
@@ -813,7 +818,7 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
                         android.net.Uri.parse("tel:$n")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } } },
                         enabled = job.shopPhone != null, contentPadding = linkPad, modifier = Modifier.heightIn(min = 44.dp)) {
                         Text(stringResource(R.string.drv_code_issue), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary) }
-                    if (job.emptiesExpected > 0) TextButton(onClick = { if (empties >= job.emptiesExpected) empties = job.emptiesExpected - 1 },
+                    if (expectedBack > 0) TextButton(onClick = { if (empties >= expectedBack) empties = expectedBack - 1 },
                         contentPadding = linkPad, modifier = Modifier.heightIn(min = 44.dp)) {
                         Text(stringResource(R.string.drv_empties_short_link), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.CustomerPrimary) }
                     // "Nobody home" is a claim about the door — only from the door (server checks too).
@@ -823,13 +828,14 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
                 }
             }
         }
+        if (job.swapEmpties > 0) item { Notice(pluralStringResource(R.plurals.drv_swap_take_empties, job.swapEmpties, job.swapEmpties), Tone.Info) }
         item {
             Column(Modifier.fillMaxWidth().background(NeerlyColors.Paper, RoundedCornerShape(NeerlyRadius.md))
                 .border(1.dp, NeerlyColors.Ink200, RoundedCornerShape(NeerlyRadius.md))) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.drv_empties_collected), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
-                        Text(stringResource(R.string.drv_expected_n, job.emptiesExpected), fontSize = 14.sp, color = NeerlyColors.Ink600)
+                        Text(stringResource(R.string.drv_expected_n, expectedBack), fontSize = 14.sp, color = NeerlyColors.Ink600)
                     }
                     val fewer = stringResource(R.string.drv_one_fewer_empty)
                     val more = stringResource(R.string.drv_one_more_empty)
@@ -841,9 +847,9 @@ private fun HandOverScreen(job: DriverAssignment, s: DriverHomeUiState, vm: Driv
                     OutlinedIconButton(onClick = { empties++ }, modifier = Modifier.size(48.dp).semantics { contentDescription = more },
                         border = androidx.compose.foundation.BorderStroke(1.5.dp, NeerlyColors.Ink900)) { Text("+", fontSize = 26.sp, color = NeerlyColors.Ink900) }
                 }
-                if (empties < job.emptiesExpected) Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (empties < expectedBack) Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // D23 — why fewer empties came back; the shop sees the reason.
-                    Text(stringResource(R.string.drv_short_why, job.emptiesExpected - empties), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Warn)
+                    Text(stringResource(R.string.drv_short_why, expectedBack - empties), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Warn)
                     FlowRowLite(SHORT_REASONS) { (v, label) ->
                         com.neerly.mobile.core.design.ChoiceChip(selected = shortReason == v, onClick = { shortReason = v }, label = stringResource(label),
                             modifier = Modifier.heightIn(min = 48.dp))

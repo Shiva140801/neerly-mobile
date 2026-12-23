@@ -18,4 +18,5 @@
     <string name="cust_nv_card">కార్డ్</string>
     <string name="cust_wait_closed_slot">వాళ్ళు తిరిగి వచ్చాక జవాబిస్తారు — మీ స్లాట్ %1$s.</string>
     <string name="cust_placed_title_booked">%1$sకి బుక్ అయింది</string>
+    <string name="cust_oh_add_tip">టిప్ ఇవ్వండి</string>
 </resources>

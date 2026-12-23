@@ -18,4 +18,5 @@
     <string name="cust_nv_card">कार्ड</string>
     <string name="cust_wait_closed_slot">लौटने के बाद वे जवाब देंगे — आपका स्लॉट %1$s है।</string>
     <string name="cust_placed_title_booked">%1$s के लिए बुक हुआ</string>
+    <string name="cust_oh_add_tip">टिप दें</string>
 </resources>

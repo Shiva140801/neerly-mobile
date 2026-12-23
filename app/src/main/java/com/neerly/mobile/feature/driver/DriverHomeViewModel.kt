@@ -367,7 +367,7 @@ class DriverHomeViewModel @Inject constructor(
                 val r = platform.deliver(job.orderId, DeliverBody(code, key,
                     codCollected = if (isCash && safeSettlement != "NOT_COLLECTED") cashTaken ?: job.codAmount else null,
                     emptiesCollected = emptiesCollected, codSettlement = safeSettlement,
-                    emptiesShortReason = emptiesShortReason.takeIf { emptiesCollected < job.emptiesExpected }))
+                    emptiesShortReason = emptiesShortReason.takeIf { emptiesCollected < job.emptiesExpected + job.swapEmpties }))
                 if (!r.isSuccessful) throw HttpException(r)
             }.onSuccess {
                 val earning = runCatching { ops.dropEarning(job.orderId) }.getOrNull()

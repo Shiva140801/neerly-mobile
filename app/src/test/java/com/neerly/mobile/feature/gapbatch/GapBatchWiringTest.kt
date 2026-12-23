@@ -60,7 +60,8 @@ class GapBatchWiringTest {
     }
 
     @Test fun timeline_readsLikeTheShopTalks() {
-        assertEquals("Left the shop", com.neerly.mobile.support.TestStrings.get(stepLabelRes("DISPATCHED")!!))
+        // DISPATCHED is stamped when a driver is assigned, before they load — not when they leave.
+        assertEquals("Given to the driver", com.neerly.mobile.support.TestStrings.get(stepLabelRes("DISPATCHED")!!))
         assertEquals("You accepted", com.neerly.mobile.support.TestStrings.get(stepLabelRes("VENDOR_ACCEPTED")!!))
         assertEquals("Something new", stepFallback("SOMETHING_NEW"))
     }

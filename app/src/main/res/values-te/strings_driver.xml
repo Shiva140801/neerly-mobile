@@ -332,6 +332,11 @@
         <item quantity="one">%d ఖాళీ జార్ వెనక్కి తేవాలి</item>
         <item quantity="other">%d ఖాళీ జార్లు వెనక్కి తేవాలి</item>
     </plurals>
+    <string name="drv_swap_at_door">తలుపు వద్ద మార్పు: నిండు జార్‌కు బదులు వారి ఖాళీ జార్ తీసుకోండి</string>
+    <plurals name="drv_swap_take_empties">
+        <item quantity="one">మార్పుకు %d ఖాళీ జార్ తిరిగి తీసుకోండి</item>
+        <item quantity="other">మార్పుకు %d ఖాళీ జార్లు తిరిగి తీసుకోండి</item>
+    </plurals>
     <plurals name="drv_space_empties">
         <item quantity="one">%d ఖాళీ జార్‌కి చోటు</item>
         <item quantity="other">%d ఖాళీ జార్లకు చోటు</item>

@@ -748,7 +748,8 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
                 onCompliance = { nav.navigate(Routes.VendorCompliance) },
                 onRunSheet = { nav.navigate(Routes.VendorSubscriptionsToday) },
                 onEvents = { nav.navigate(Routes.VendorEvents) },
-                onJars = { nav.navigate(Routes.VendorJarPickups) }
+                onJars = { nav.navigate(Routes.VendorJarPickups) },
+                onTeam = { nav.navigate(Routes.VendorTeam) }
             )
         }
         composable(Routes.VendorOrders) {

@@ -769,7 +769,7 @@
     <string name="vend_step_docs_sub">%1$s · फ़ोन की साफ़ फ़ोटो काफ़ी है। इन्हें सिर्फ़ हमारी जाँच टीम देखती है।</string>
     <string name="vend_step_door">दरवाज़े पर</string>
     <string name="vend_step_failed">डिलीवर नहीं हो सका</string>
-    <string name="vend_step_left">दुकान से निकला</string>
+    <string name="vend_step_left">ड्राइवर को सौंपा</string>
     <string name="vend_step_offered">आपको भेजा गया</string>
     <string name="vend_step_packed">पैक हुआ</string>
     <string name="vend_step_placed">ग्राहक ने ऑर्डर किया</string>
@@ -1175,7 +1175,9 @@
     <string name="vend_cp_under_review">जाँच में</string>
     <string name="vend_cp_not_accepted">स्वीकार नहीं · %1$s</string>
     <string name="vend_cp_edit_details">यह क्या है, बदलें</string>
-    <string name="vend_ring_left_cd">स्वीकार करने के लिए %1$d मिनट %2$d सेकंड बाकी</string>
+    <string name="vend_ring_left_cd">स्वीकार करने के लिए %1$s %2$s बाकी</string>
+    <plurals name="vend_ring_min_n"><item quantity="one">%d मिनट</item><item quantity="other">%d मिनट</item></plurals>
+    <plurals name="vend_ring_sec_n"><item quantity="one">%d सेकंड</item><item quantity="other">%d सेकंड</item></plurals>
     <string name="vend_ring_head_km">%1$s, %2$s कि.मी. दूर</string>
     <string name="vend_accept_order">ऑर्डर स्वीकार करें</string>
     <plurals name="vend_ring_minutes_to_accept"><item quantity="one">स्वीकार करने के लिए आपके पास %1$d मिनट है।</item><item quantity="other">स्वीकार करने के लिए आपके पास %1$d मिनट हैं।</item></plurals>
@@ -1185,4 +1187,6 @@
     <plurals name="vend_drops_done_n"><item quantity="one">%1$d पूरा</item><item quantity="other">%1$d पूरे</item></plurals>
     <plurals name="vend_count_card"><item quantity="one">आज %3$d डिलीवरी से %1$s को %2$s नकद लाना है। काम खत्म होने पर साथ में गिनें।</item><item quantity="other">आज %3$d डिलीवरी से %1$s को %2$s नकद लाना है। काम खत्म होने पर साथ में गिनें।</item></plurals>
     <string name="vend_counted_ok_named">आज रात %1$s के साथ गिना · सब पूरा है</string>
+    <string name="vend_cash_waiting">%1$s ने बताया कि आपको %2$s दिए</string>
+    <string name="vend_cash_waiting_sub">वे काउंटर पर इंतज़ार कर रहे हैं — साथ में गिन लें।</string>
 </resources>

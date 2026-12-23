@@ -43,7 +43,8 @@ class VendorTodayViewModel @Inject constructor(
     private val repo: VendorRepository,
     private val ops: VendorOpsApi,
     private val alerts: VendorAlertPrefsStore,
-    private val strings: com.neerly.mobile.core.util.Strings
+    private val strings: com.neerly.mobile.core.util.Strings,
+    private val team: com.neerly.mobile.feature.vendor.team.VendorTeamApi
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(VendorTodayUiState())
@@ -64,12 +65,14 @@ class VendorTodayViewModel @Inject constructor(
                     val status = async { runCatching { ops.businessStatus() }.getOrNull() }
                     val subs = async { runCatching { repo.subscriptionsToday() }.getOrDefault(emptyList()) }
                     val catalog = async { runCatching { repo.catalog() }.getOrDefault(emptyList()) }
+                    val cash = async { runCatching { team.cashToday() }.getOrDefault(emptyList()) }
                     VendorTodayUiState(
                         loading = false, dashboard = dash.await(),
                         pending = liveOffers(pending.await(), java.time.Instant.now()),
                         active = active.await().sortedByDescending { it.placedAt },
                         business = status.await(), subscriptions = subs.await(),
-                        soldOut = catalog.await().filter { it.status != "AVAILABLE" }
+                        soldOut = catalog.await().filter { it.status != "AVAILABLE" },
+                        cashToCount = cash.await().filter { it.driverDeclaredCash != null && it.confirmation == null }
                     )
                 }
             }.onSuccess { s ->
@@ -120,6 +123,8 @@ data class VendorTodayUiState(
     val business: VendorBusinessStatus? = null,
     val subscriptions: List<VendorSubscriptionTodayRow> = emptyList(),
     val soldOut: List<VendorProductRow> = emptyList(),
+    /** Drivers who recorded handing cash over that the shop hasn't counted — they're at the counter. */
+    val cashToCount: List<com.neerly.mobile.feature.vendor.team.CashToday> = emptyList(),
     val alertFor: String? = null,
     val working: Boolean = false,
     val error: String? = null

@@ -41,6 +41,7 @@ fun VendorTodayScreen(
     onCompliance: () -> Unit = {},
     onRunSheet: () -> Unit = {},
     onJars: () -> Unit = {},
+    onTeam: () -> Unit = {},
     vm: VendorTodayViewModel = hiltViewModel()
 ) {
     val s by vm.state.collectAsState()
@@ -85,9 +86,17 @@ fun VendorTodayScreen(
                 d.jarsLate.takeIf { it > 0 }?.let { stringResource(R.string.vend_n_late, it) }).joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink600)
         }
         val nothing = s.pending.isEmpty() && s.needDriver.isEmpty() && d.pendingEvents == 0 &&
-            s.subsWithoutDriver.isEmpty() && d.licencesToRenew == 0 && s.soldOut.isEmpty() && s.lateJars == 0
+            s.subsWithoutDriver.isEmpty() && d.licencesToRenew == 0 && s.soldOut.isEmpty() && s.lateJars == 0 && s.cashToCount.isEmpty()
         item { SectionLabel(stringResource(R.string.vend_needs_you_now)) }
         if (nothing) item { Notice(stringResource(R.string.vend_all_caught_up), Tone.Ok) }
+        // The driver recorded the hand-over and was told to wait at the counter till it's counted.
+        items(s.cashToCount, key = { "c" + it.driverId }) { c ->
+            val who = c.name?.trim()?.ifBlank { null } ?: stringResource(R.string.vend_driver)
+            BoondhCard(onClick = onTeam) {
+                InfoRow(stringResource(R.string.vend_cash_waiting, who, (c.driverDeclaredCash ?: c.cashExpected).rupees()),
+                    stringResource(R.string.vend_cash_waiting_sub))
+            }
+        }
         items(s.pending, key = { "p" + it.id }) { o ->
             BoondhCard(onClick = { onNewOrder(o.id) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

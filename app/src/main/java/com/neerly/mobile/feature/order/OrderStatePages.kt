@@ -320,6 +320,10 @@ fun EndedOrderPage(
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (delivered) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!reviewed) SecondaryButton(stringResource(R.string.cust_oh_rate), onRate, modifier = Modifier.weight(1f), color = NeerlyColors.Ink900)
+                // Feedback in but the tip didn't go through (or wasn't given): the review screen
+                // retries only the tip, so send them back there rather than leaving no way to tip.
+                else if (o.driverId != null && (o.tipAmount?.signum() ?: 0) == 0)
+                    SecondaryButton(stringResource(R.string.cust_oh_add_tip), onRate, modifier = Modifier.weight(1f), color = NeerlyColors.Ink900)
                 SecondaryButton(stringResource(R.string.cust_oh_invoice), onInvoice, modifier = Modifier.weight(1f), color = NeerlyColors.Ink900)
             }
             PrimaryButton(stringResource(R.string.cust_cxd_order_again), onOrderAgain)

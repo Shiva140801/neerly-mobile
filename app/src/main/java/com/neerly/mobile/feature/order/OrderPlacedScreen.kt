@@ -69,12 +69,15 @@ class OrderPlacedViewModel @Inject constructor(
 
     /**
      * Routing can fail moments after the order is placed (no shop serves it, or each one
-     * is excluded). Re-read for a short while so the page never says "on its way" for an
-     * order that already FAILED.
+     * is excluded), or minutes later when the shop declines. Re-read until a shop takes it
+     * (up to ~10 min), so the page never says "on its way" for an order that already FAILED.
      */
     fun watchBriefly(id: String) = viewModelScope.launch {
-        repeat(6) {
-            kotlinx.coroutines.delay(3_000)
+        // Quick checks first (no shop serves it at all), then every 10s for as long as a shop
+        // is still deciding: each one has minutes, and a decline passes it on or fails it —
+        // 18s of watching left "on its way" up for a declined order.
+        repeat(6 + 60) {
+            kotlinx.coroutines.delay(if (it < 6) 3_000 else 10_000)
             val o = runCatching { api.order(id) }.getOrNull() ?: return@repeat
             order.value = o
             if (o.status != "PLACED" && o.status != "VENDOR_ASSIGNED") return@launch

@@ -183,6 +183,11 @@ fun VendorNewOrderScreen(
     LaunchedEffect(Unit) { vm.watchWhileRinging() }
 
     val o = s.order
+    // Only Today opens the next offer. Left on "Declined" or "Withdrawn", the shop never saw
+    // the order that came in behind it (push may be late or off) — go back by itself.
+    if (s.stage == OfferStage.Declined || s.stage == OfferStage.Withdrawn) {
+        LaunchedEffect(s.stage) { kotlinx.coroutines.delay(4_000); onDone() }
+    }
     when (s.stage) {
         OfferStage.TimedOut -> TimedOut(o, s.missedThisWeek, onAlertSettings, onDone)
         OfferStage.Withdrawn -> BoondhPage(stringResource(R.string.vend_withdrawn_title),
@@ -215,7 +220,11 @@ private fun OfferRing(o: VendorOrderView?, left: Long?, s: NewOrderUiState, vm: 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 val secs = (left ?: windowSec.toLong()).coerceAtLeast(0)
                 val frac = (secs.toFloat() / windowSec).coerceIn(0f, 1f)
-                val clockCd = stringResource(R.string.vend_ring_left_cd, (secs / 60).toInt(), (secs % 60).toInt())
+                val mins = (secs / 60).toInt(); val rest = (secs % 60).toInt()
+                // "1 minute 11 seconds", not "1 minutes 11 seconds".
+                val clockCd = stringResource(R.string.vend_ring_left_cd,
+                    androidx.compose.ui.res.pluralStringResource(R.plurals.vend_ring_min_n, mins, mins),
+                    androidx.compose.ui.res.pluralStringResource(R.plurals.vend_ring_sec_n, rest, rest))
                 Box(Modifier.size(112.dp).semantics { contentDescription = clockCd }, contentAlignment = Alignment.Center) {
                     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                         val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 9.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)

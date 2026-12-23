@@ -65,27 +65,17 @@ private fun Drivers(s: VendorTeamUiState, onBack: () -> Unit, vm: VendorTeamView
         }
         // Cash still to count tonight first, then whoever is out, then the busiest — the
         // driver at the counter shouldn't be under a page of idle drivers.
+        // A driver who recorded the hand-over is waiting at the counter: their count goes on
+        // top, not under every driver in the list.
+        val counts = s.cash.filter { it.drops > 0 || it.confirmation != null }.sortedBy { it.confirmation != null }
+        val waiting = counts.filter { it.driverDeclaredCash != null && it.confirmation == null }
+        waiting.forEach { c -> item(key = "count-" + c.driverId) { CountCard(c, s, vm) } }
+        // Cash still to count tonight first, then whoever is out, then the busiest — the
+        // driver at the counter shouldn't be under a page of idle drivers.
         teamOrder(s.members, s.cash).forEach { d -> item(key = d.membershipId) { DriverRow(d, onRemove = { confirmRemove = d }) } }
         // Board VTeam: the evening count sits in one card under the list.
         // Still to count first; counted ones after.
-        val counts = s.cash.filter { it.drops > 0 || it.confirmation != null }.sortedBy { it.confirmation != null }
-        counts.forEach { c -> item(key = "count-" + c.driverId) {
-            val d = s.members.firstOrNull { it.driverId == c.driverId } ?: return@item
-            val first = (d.name ?: stringResource(R.string.vend_driver_lc)).substringBefore(' ')
-            Spacer(Modifier.height(8.dp))
-            BoondhCard(onClick = { vm.startCount(d.driverId) }) {
-                val done = c.confirmation
-                Text(when {
-                    done == null -> pluralStringResource(R.plurals.vend_count_card, c.drops, first, c.cashExpected.rupees(), c.drops)
-                    !done.shortfall -> stringResource(R.string.vend_counted_ok_named, first)
-                    done.emptiesShortfall > 0 -> first + " · " + pluralStringResource(R.plurals.vend_counted_short_jars, done.emptiesShortfall,
-                        shortDay(done.confirmedAt), done.cashShortfall.rupees(), done.emptiesShortfall)
-                    else -> first + " · " + stringResource(R.string.vend_counted_short, shortDay(done.confirmedAt), done.cashShortfall.rupees())
-                }, fontSize = 16.sp, lineHeight = 23.sp, color = if (done?.shortfall == true) NeerlyColors.Warn else NeerlyColors.Ink900)
-                Text((if (done == null) stringResource(R.string.vend_tonight_count_with, first) else stringResource(R.string.vend_count_again)) + " ›",
-                    fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.VendorPrimary)
-            }
-        } }
+        (counts - waiting.toSet()).forEach { c -> item(key = "count-" + c.driverId) { CountCard(c, s, vm) } }
     }
     confirmRemove?.let { d ->
         AlertDialog(onDismissRequest = { confirmRemove = null },
@@ -143,7 +133,8 @@ private fun Invite(i: InviteState, vm: VendorTeamViewModel) {
 
 @Composable
 private fun CashCount(c: CountState, vm: VendorTeamViewModel) {
-    val first = (c.row.name ?: stringResource(R.string.vend_driver)).substringBefore(' ')
+    val members by vm.state.collectAsState()
+    val first = callName(c.row.name, members.members.map { it.name }) ?: stringResource(R.string.vend_driver)
     val r = c.result
     BoondhPage(
         title = if (r != null) stringResource(if (r.shortfall) R.string.vend_saved_short else R.string.vend_all_there) else stringResource(R.string.vend_count_with, first),
@@ -266,4 +257,34 @@ internal fun teamOrder(members: List<TeamDriver>, cash: List<CashToday>): List<T
     fun toCount(d: TeamDriver) = byId[d.driverId]?.let { it.drops > 0 && it.confirmation == null && it.cashExpected.signum() > 0 } == true
     fun live(d: TeamDriver) = when (d.liveStatus) { "ON_DROP" -> 0; "ON_SHIFT" -> 1; else -> 2 }
     return members.sortedWith(compareBy<TeamDriver>({ !toCount(it) }, { live(it) }, { -it.dropsToday }, { it.name ?: "" }))
+}
+
+/**
+ * The name the shop calls a driver by: the first name, or the full name when another driver
+ * shares that first name — three "Ramesh" count cards can't be told apart.
+ */
+internal fun callName(name: String?, everyone: List<String?>): String? {
+    val n = name?.trim()?.ifBlank { null } ?: return null
+    val first = n.substringBefore(' ')
+    val same = everyone.count { it?.trim()?.substringBefore(' ')?.equals(first, ignoreCase = true) == true }
+    return if (same > 1) n else first
+}
+
+@Composable
+private fun CountCard(c: CashToday, s: VendorTeamUiState, vm: VendorTeamViewModel) {
+    val d = s.members.firstOrNull { it.driverId == c.driverId } ?: return
+    val first = callName(d.name, s.members.map { it.name }) ?: stringResource(R.string.vend_driver_lc)
+    Spacer(Modifier.height(8.dp))
+    BoondhCard(onClick = { vm.startCount(d.driverId) }) {
+        val done = c.confirmation
+        Text(when {
+            done == null -> pluralStringResource(R.plurals.vend_count_card, c.drops, first, c.cashExpected.rupees(), c.drops)
+            !done.shortfall -> stringResource(R.string.vend_counted_ok_named, first)
+            done.emptiesShortfall > 0 -> first + " · " + pluralStringResource(R.plurals.vend_counted_short_jars, done.emptiesShortfall,
+                shortDay(done.confirmedAt), done.cashShortfall.rupees(), done.emptiesShortfall)
+            else -> first + " · " + stringResource(R.string.vend_counted_short, shortDay(done.confirmedAt), done.cashShortfall.rupees())
+        }, fontSize = 16.sp, lineHeight = 23.sp, color = if (done?.shortfall == true) NeerlyColors.Warn else NeerlyColors.Ink900)
+        Text((if (done == null) stringResource(R.string.vend_tonight_count_with, first) else stringResource(R.string.vend_count_again)) + " ›",
+            fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.VendorPrimary)
+    }
 }

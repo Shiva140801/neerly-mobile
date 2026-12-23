@@ -769,7 +769,7 @@
     <string name="vend_step_docs_sub">%1$s · ఫోన్‌తో తీసిన స్పష్టమైన ఫోటో చాలు. మా వెరిఫికేషన్ టీమ్ మాత్రమే చూస్తుంది.</string>
     <string name="vend_step_door">ఇంటి వద్ద</string>
     <string name="vend_step_failed">డెలివరీ కాలేదు</string>
-    <string name="vend_step_left">షాప్ నుండి బయలుదేరింది</string>
+    <string name="vend_step_left">డ్రైవర్‌కు అప్పగించారు</string>
     <string name="vend_step_offered">మీకు పంపాం</string>
     <string name="vend_step_packed">ప్యాక్ అయింది</string>
     <string name="vend_step_placed">కస్టమర్ ఆర్డర్ చేశారు</string>
@@ -1175,7 +1175,9 @@
     <string name="vend_cp_under_review">తనిఖీలో ఉంది</string>
     <string name="vend_cp_not_accepted">అంగీకరించలేదు · %1$s</string>
     <string name="vend_cp_edit_details">ఇది ఏమిటో మార్చండి</string>
-    <string name="vend_ring_left_cd">అంగీకరించడానికి %1$d నిమిషాలు %2$d సెకన్లు మిగిలి ఉన్నాయి</string>
+    <string name="vend_ring_left_cd">అంగీకరించడానికి %1$s %2$s మిగిలి ఉన్నాయి</string>
+    <plurals name="vend_ring_min_n"><item quantity="one">%d నిమిషం</item><item quantity="other">%d నిమిషాలు</item></plurals>
+    <plurals name="vend_ring_sec_n"><item quantity="one">%d సెకను</item><item quantity="other">%d సెకన్లు</item></plurals>
     <string name="vend_ring_head_km">%1$s, %2$s కి.మీ. దూరం</string>
     <string name="vend_accept_order">ఆర్డర్ అంగీకరించండి</string>
     <plurals name="vend_ring_minutes_to_accept"><item quantity="one">అంగీకరించడానికి మీకు %1$d నిమిషం ఉంది.</item><item quantity="other">అంగీకరించడానికి మీకు %1$d నిమిషాలు ఉన్నాయి.</item></plurals>
@@ -1185,4 +1187,6 @@
     <plurals name="vend_drops_done_n"><item quantity="one">%1$d పూర్తయింది</item><item quantity="other">%1$d పూర్తయ్యాయి</item></plurals>
     <plurals name="vend_count_card"><item quantity="one">ఈ రోజు %3$d డెలివరీ నుండి %1$s %2$s నగదు తీసుకురావాలి. వారు పని ముగించాక కలిసి లెక్కించండి.</item><item quantity="other">ఈ రోజు %3$d డెలివరీల నుండి %1$s %2$s నగదు తీసుకురావాలి. వారు పని ముగించాక కలిసి లెక్కించండి.</item></plurals>
     <string name="vend_counted_ok_named">ఈ రాత్రి %1$sతో లెక్కించారు · అంతా సరిగ్గా ఉంది</string>
+    <string name="vend_cash_waiting">%1$s మీకు %2$s ఇచ్చామని చెప్పారు</string>
+    <string name="vend_cash_waiting_sub">వారు కౌంటర్ వద్ద వేచి ఉన్నారు — కలిసి లెక్కించండి.</string>
 </resources>

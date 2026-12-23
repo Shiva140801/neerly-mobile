@@ -332,6 +332,11 @@
         <item quantity="one">%d खाली जार वापस लाना है</item>
         <item quantity="other">%d खाली जार वापस लाने हैं</item>
     </plurals>
+    <string name="drv_swap_at_door">दरवाज़े पर बदलें: भरे जार के बदले उनका खाली जार लें</string>
+    <plurals name="drv_swap_take_empties">
+        <item quantity="one">बदले में %d खाली जार वापस लें</item>
+        <item quantity="other">बदले में %d खाली जार वापस लें</item>
+    </plurals>
     <plurals name="drv_space_empties">
         <item quantity="one">%d खाली जार की जगह</item>
         <item quantity="other">%d खाली जार की जगह</item>

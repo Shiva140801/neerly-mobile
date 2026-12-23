@@ -769,7 +769,7 @@
     <string name="vend_step_docs_sub">%1$s · A clear phone photo is enough. Only our verification team sees these.</string>
     <string name="vend_step_door">At the door</string>
     <string name="vend_step_failed">Couldn\'t be delivered</string>
-    <string name="vend_step_left">Left the shop</string>
+    <string name="vend_step_left">Given to the driver</string>
     <string name="vend_step_offered">Offered to you</string>
     <string name="vend_step_packed">Packed</string>
     <string name="vend_step_placed">Customer placed it</string>
@@ -1175,7 +1175,9 @@
     <string name="vend_cp_under_review">Under review</string>
     <string name="vend_cp_not_accepted">Not accepted · %1$s</string>
     <string name="vend_cp_edit_details">Edit what it is</string>
-    <string name="vend_ring_left_cd">%1$d minutes %2$d seconds left to accept</string>
+    <string name="vend_ring_left_cd">%1$s %2$s left to accept</string>
+    <plurals name="vend_ring_min_n"><item quantity="one">%d minute</item><item quantity="other">%d minutes</item></plurals>
+    <plurals name="vend_ring_sec_n"><item quantity="one">%d second</item><item quantity="other">%d seconds</item></plurals>
     <string name="vend_ring_head_km">%1$s, %2$s km away</string>
     <string name="vend_accept_order">Accept order</string>
     <plurals name="vend_ring_minutes_to_accept"><item quantity="one">You have %1$d minute to accept.</item><item quantity="other">You have %1$d minutes to accept.</item></plurals>
@@ -1185,4 +1187,6 @@
     <plurals name="vend_drops_done_n"><item quantity="one">%1$d done</item><item quantity="other">%1$d done</item></plurals>
     <plurals name="vend_count_card"><item quantity="one">%1$s should bring %2$s in cash from %3$d drop today. Count it together when they finish.</item><item quantity="other">%1$s should bring %2$s in cash from %3$d drops today. Count it together when they finish.</item></plurals>
     <string name="vend_counted_ok_named">Counted with %1$s tonight · all there</string>
+    <string name="vend_cash_waiting">%1$s says they handed you %2$s</string>
+    <string name="vend_cash_waiting_sub">They\'re waiting at the counter — count it together.</string>
 </resources>

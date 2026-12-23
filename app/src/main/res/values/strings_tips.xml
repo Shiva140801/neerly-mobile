@@ -18,4 +18,5 @@
     <string name="cust_nv_card">card</string>
     <string name="cust_wait_closed_slot">They\'ll answer once they\'re back — your slot is %1$s.</string>
     <string name="cust_placed_title_booked">Booked for %1$s</string>
+    <string name="cust_oh_add_tip">Add a tip</string>
 </resources>

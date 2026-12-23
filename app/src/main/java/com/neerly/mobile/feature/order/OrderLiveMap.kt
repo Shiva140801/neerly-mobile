@@ -233,7 +233,8 @@ private const val QUIET_MAP_STYLE = """[
 ]"""
 
 /** Space either side so the pin's tip sits at the marker anchor whatever the label's width. */
-private val PinBoxWidth = 200.dp
+// Wide enough for a first name beside the pin: at 200dp "Ramesh" was cut to "Rames".
+private val PinBoxWidth = 300.dp
 
 /** Navy teardrop with a house, "Home" chip to its left; anchored at the tip. */
 @Composable
@@ -273,7 +274,7 @@ private fun NameChip(text: String, modifier: Modifier) = Surface(
     color = Color.White, shape = RoundedCornerShape(NeerlyRadius.pill), shadowElevation = 2.dp, modifier = modifier
 ) {
     Text(text, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold,
-        color = NeerlyColors.Ink900, maxLines = 1)
+        color = NeerlyColors.Ink900, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 }
 
 /** "Arriving in 6 min · 1.2 km" — the line people actually look at. */

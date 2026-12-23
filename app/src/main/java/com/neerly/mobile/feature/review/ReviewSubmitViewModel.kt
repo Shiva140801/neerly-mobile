@@ -33,6 +33,8 @@ class ReviewSubmitViewModel @Inject constructor(
     val order = MutableStateFlow<com.neerly.mobile.data.dto.OrderTrackingResponse?>(null)
     fun loadOrder(orderId: String) {
         if (order.value?.orderId == orderId) return
+        // Back for the tip only ("Add a tip" on the order): the feedback is already in.
+        if (orderStore.isReviewed(orderId) && !_state.value.reviewed) _state.value = _state.value.copy(reviewed = true)
         viewModelScope.launch { order.value = runCatching { api.orderTracking(orderId) }.getOrNull() }
         viewModelScope.launch { hasJars.value = runCatching { api.order(orderId).items.any { it.returnable } }.getOrDefault(true) }
     }
