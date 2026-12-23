@@ -268,7 +268,7 @@ fun RedeliverScreen(
                         androidx.compose.material3.RadioButton(selected = on, onClick = null, enabled = a.served,
                             colors = androidx.compose.material3.RadioButtonDefaults.colors(selectedColor = NeerlyColors.CustomerPrimary, unselectedColor = NeerlyColors.Ink300))
                         androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(a.address.label.ifBlank { a.address.buildingName }, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                            Text(a.address.label.ifBlank { a.address.buildingName.ifBlank { a.address.street } }, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
                             Text(listOf(a.address.flatNumber, a.address.buildingName, a.address.street).filter { it.isNotBlank() }.joinToString(", ") + " · " + a.address.pincode,
                                 fontSize = 14.sp, color = NeerlyColors.Ink600)
                             val (line, colour) = when {

@@ -371,7 +371,7 @@ data class AddressFormUiState(
         locationCaptured &&
             label.isNotBlank() &&
             flatNumber.isNotBlank() &&
-            buildingName.isNotBlank() &&
+            // Building is optional: an independent house has none.
             street.isNotBlank() &&
             pincode.matches(Regex("^[1-9]\\d{5}$"))
 }

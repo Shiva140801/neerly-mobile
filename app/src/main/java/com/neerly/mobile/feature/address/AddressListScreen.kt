@@ -48,7 +48,7 @@ fun AddressListScreen(
                     TextButton(onClick = { onEdit(a.id) }, modifier = Modifier.heightIn(min = 44.dp)) {
                         Text(stringResource(R.string.cust_edit), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.Bold) }
                 }
-                Text(listOf("${a.flatNumber}, ${a.buildingName}", a.street, "${a.city} ${a.pincode}").filter { it.isNotBlank() }.joinToString(", ") +
+                Text(listOf(listOf(a.flatNumber, a.buildingName).filter { it.isNotBlank() }.joinToString(", "), a.street, "${a.city} ${a.pincode}").filter { it.isNotBlank() }.joinToString(", ") +
                     floorLine(a), fontSize = 14.sp, lineHeight = 20.sp, color = NeerlyColors.Ink700)
                 a.deliveryInstructions?.takeIf { it.isNotBlank() }?.let {
                     Text(stringResource(R.string.cust_addr_quote, it), fontSize = 14.sp, color = NeerlyColors.Ink900,
@@ -87,8 +87,8 @@ fun AddressListScreen(
             title = { Text(stringResource(R.string.cust_addr_remove_title, addressLabel(a.label))) },
             text = {
                 val plans = state.plansByAddress[a.id].orEmpty()
-                Text(if (plans.isEmpty()) stringResource(R.string.cust_addr_remove_body, a.flatNumber, a.buildingName)
-                     else stringResource(R.string.cust_addr_remove_body_plan, a.flatNumber, a.buildingName, plans.joinToString(", ")))
+                Text(if (plans.isEmpty()) stringResource(R.string.cust_addr_remove_body, a.flatNumber, a.buildingName.ifBlank { a.street })
+                     else stringResource(R.string.cust_addr_remove_body_plan, a.flatNumber, a.buildingName.ifBlank { a.street }, plans.joinToString(", ")))
             },
             confirmButton = { TextButton(onClick = { vm.delete(a.id); deleting = null }) { Text(stringResource(R.string.cust_remove), color = NeerlyColors.Err) } },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cust_keep_it)) } }

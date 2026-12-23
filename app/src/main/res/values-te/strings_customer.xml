@@ -4,12 +4,12 @@
     <string name="cust_add">జోడించండి</string>
     <string name="cust_add_address">చిరునామా జోడించండి</string>
     <string name="cust_addr_add_an">చిరునామా జోడించండి</string>
-    <string name="cust_addr_building">బిల్డింగ్ లేదా అపార్ట్‌మెంట్</string>
+    <string name="cust_addr_building">బిల్డింగ్ లేదా అపార్ట్‌మెంట్ (ఐచ్ఛికం)</string>
     <string name="cust_addr_city">నగరం</string>
     <string name="cust_addr_default">డిఫాల్ట్</string>
     <string name="cust_addr_default_failed">దాన్ని డిఫాల్ట్ చేయలేకపోయాం. మళ్ళీ ప్రయత్నించండి.</string>
     <string name="cust_addr_edit">చిరునామా మార్చండి</string>
-    <string name="cust_addr_fill_fields">ఫ్లాట్, బిల్డింగ్, వీధి, 6 అంకెల పిన్‌కోడ్ నింపండి.</string>
+    <string name="cust_addr_fill_fields">ఫ్లాట్, వీధి, 6 అంకెల పిన్‌కోడ్ నింపండి.</string>
     <string name="cust_addr_find_building">ముందు మీ బిల్డింగ్ కనుక్కోండి</string>
     <string name="cust_addr_find_building_body">ఇంట్లో ఉండి కింద నొక్కండి. వీధి, పిన్‌కోడ్ మేమే నింపుతాం.</string>
     <string name="cust_addr_finding">మీరు ఎక్కడున్నారో చూస్తున్నాం…</string>

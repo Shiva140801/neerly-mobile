@@ -4,12 +4,12 @@
     <string name="cust_add">Add</string>
     <string name="cust_add_address">Add address</string>
     <string name="cust_addr_add_an">Add an address</string>
-    <string name="cust_addr_building">Building or apartment</string>
+    <string name="cust_addr_building">Building or apartment (optional)</string>
     <string name="cust_addr_city">City</string>
     <string name="cust_addr_default">Default</string>
     <string name="cust_addr_default_failed">Couldn\'t make that the default. Try again.</string>
     <string name="cust_addr_edit">Edit address</string>
-    <string name="cust_addr_fill_fields">Fill in the flat, building, street and a 6-digit pincode.</string>
+    <string name="cust_addr_fill_fields">Fill in the flat, street and a 6-digit pincode.</string>
     <string name="cust_addr_find_building">First, find your building</string>
     <string name="cust_addr_find_building_body">Stand at home and tap below. We\'ll fill in the street and pincode.</string>
     <string name="cust_addr_finding">Finding you…</string>

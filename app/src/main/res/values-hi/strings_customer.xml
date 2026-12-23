@@ -4,12 +4,12 @@
     <string name="cust_add">जोड़ें</string>
     <string name="cust_add_address">पता जोड़ें</string>
     <string name="cust_addr_add_an">पता जोड़ें</string>
-    <string name="cust_addr_building">बिल्डिंग या अपार्टमेंट</string>
+    <string name="cust_addr_building">बिल्डिंग या अपार्टमेंट (वैकल्पिक)</string>
     <string name="cust_addr_city">शहर</string>
     <string name="cust_addr_default">डिफ़ॉल्ट</string>
     <string name="cust_addr_default_failed">उसे डिफ़ॉल्ट नहीं बना पाए. फिर कोशिश करें.</string>
     <string name="cust_addr_edit">पता बदलें</string>
-    <string name="cust_addr_fill_fields">फ़्लैट, बिल्डिंग, गली और 6 अंकों का पिनकोड भरें.</string>
+    <string name="cust_addr_fill_fields">फ़्लैट, गली और 6 अंकों का पिनकोड भरें.</string>
     <string name="cust_addr_find_building">पहले अपनी बिल्डिंग ढूँढें</string>
     <string name="cust_addr_find_building_body">घर पर रहकर नीचे टैप करें. गली और पिनकोड हम भर देंगे.</string>
     <string name="cust_addr_finding">आपकी जगह ढूँढ रहे हैं…</string>
