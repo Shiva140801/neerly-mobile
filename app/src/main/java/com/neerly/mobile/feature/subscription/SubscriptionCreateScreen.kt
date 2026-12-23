@@ -63,7 +63,7 @@ fun SubscriptionCreateScreen(
             items(s.vendors, key = { it.id }) { v ->
                 BoondhCard(onClick = { vm.pickVendor(v) }) {
                     InfoRow(v.businessName, listOfNotNull(v.avgRating?.let { "${it.setScale(1, java.math.RoundingMode.HALF_UP)} ★" },
-                        pluralStringResource(R.plurals.acct_new_orders_count, v.totalOrders.toInt(), v.totalOrders.toInt()), v.fssaiNumber?.let { stringResource(R.string.acct_new_fssai) }).joinToString(" · "))
+                        pluralStringResource(R.plurals.acct_new_orders_count, v.totalOrders.toInt(), v.totalOrders.toInt()), stringResource(R.string.acct_new_fssai).takeIf { v.fssaiVerified() }).joinToString(" · "))
                 }
             }
         }

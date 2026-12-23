@@ -130,7 +130,7 @@ fun VendorDetailScreen(
                             }
                             HorizontalDivider(color = NeerlyColors.Ink200)
                         }
-                        if (v?.fssaiNumber != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (v != null && v.fssaiNumber != null && v.fssaiVerified()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(androidx.compose.material.icons.Icons.Filled.Verified, contentDescription = null, tint = NeerlyColors.Ok, modifier = Modifier.size(20.dp))
                             Text(stringResource(R.string.cust_shop2_verified), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ok)
                             Text("· " + stringResource(R.string.cust_shop_fssai) + " " + v.fssaiNumber, fontSize = 14.sp, color = NeerlyColors.Ink600)

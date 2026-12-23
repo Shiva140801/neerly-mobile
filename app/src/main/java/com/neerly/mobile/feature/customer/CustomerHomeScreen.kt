@@ -267,7 +267,7 @@ private fun ShopRow(v: VendorCardResponse, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(v.businessName, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (closedNow) NeerlyColors.Ink600 else NeerlyColors.Ink900,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (v.fssaiNumber != null) Icon(androidx.compose.material.icons.Icons.Filled.Verified, stringResource(R.string.cust_fssai_verified),
+                if (v.fssaiVerified()) Icon(androidx.compose.material.icons.Icons.Filled.Verified, stringResource(R.string.cust_fssai_verified),
                     tint = NeerlyColors.Ok, modifier = Modifier.size(18.dp))
                 if ((v.reviewCount ?: 0) == 0 && v.totalOrders < 20) com.neerly.mobile.core.design.InkTag(stringResource(R.string.cust_home_new_tag))
             }

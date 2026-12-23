@@ -14,6 +14,8 @@ data class VendorCardResponse(
     val avgRating: BigDecimal?,
     val totalOrders: Long,
     val fssaiNumber: String?,
+    /** YYYY-MM-DD; past it the licence has lapsed and the shop is no longer "FSSAI verified". */
+    val fssaiExpiresAt: String? = null,
     val reviewCount: Int? = null,
     /** Straight-line km from the delivery point, when the app sent one. */
     val distanceKm: Double? = null,
@@ -35,6 +37,9 @@ data class VendorCardResponse(
     val takingOrders: Boolean get() = openState?.let { it == "OPEN" } ?: (isOpenNow ?: true)
     /** Shut for the day or longer — listed under the open shops with when it's back. */
     val closedForNow: Boolean get() = openState in setOf("HOLIDAY", "PAUSED", "CLOSED_TODAY")
+    /** A licence number on file that hasn't lapsed — the only time the app says "FSSAI verified". */
+    fun fssaiVerified(today: java.time.LocalDate = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"))): Boolean =
+        fssaiNumber != null && (fssaiExpiresAt?.let { runCatching { !java.time.LocalDate.parse(it).isBefore(today) }.getOrDefault(true) } ?: true)
 }
 
 /** The product-template block `ProductResponse` nests, per the backend JSON. */
