@@ -13,6 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -68,7 +75,7 @@ fun OtpScreen(
         )
         Spacer(Modifier.height(NeerlySpacing.x2))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.cust_otp_sent_to, phone), fontSize = 14.sp, color = NeerlyColors.Ink600,
+            Text(stringResource(R.string.cust_otp_sent_to, displayPhone(phone)), fontSize = 14.sp, color = NeerlyColors.Ink600,
                 modifier = Modifier.weight(1f, fill = false))
             TextButton(onClick = onEditNumber, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.core_otp_edit_number), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
@@ -78,41 +85,48 @@ fun OtpScreen(
 
         Spacer(Modifier.height(NeerlySpacing.x8))
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            repeat(6) { idx ->
-                val char = code.getOrNull(idx)?.toString().orEmpty()
-                val active = code.length == idx
-                Box(
-                    modifier = Modifier
-                        .size(width = 46.dp, height = 56.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (active) NeerlyColors.Paper else NeerlyColors.Ink50)
-                        .border(
-                            width = if (active) 2.dp else 1.dp,
-                            color = if (active) NeerlyColors.CustomerPrimary else NeerlyColors.Ink200,
-                            shape = RoundedCornerShape(12.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(char, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+        // The six boxes are the input: an invisible text field lies over them, so a tap anywhere
+        // on the boxes opens the number pad, and SMS auto-read / Firebase instant verification fill
+        // the same `code`. No second visible field repeating the digits.
+        val otpLabel = stringResource(R.string.cust_otp_placeholder)
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                repeat(6) { idx ->
+                    val char = code.getOrNull(idx)?.toString().orEmpty()
+                    val active = code.length == idx
+                    Box(
+                        modifier = Modifier
+                            .size(width = 46.dp, height = 56.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (active) NeerlyColors.Paper else NeerlyColors.Ink50)
+                            .border(
+                                width = if (active) 2.dp else 1.dp,
+                                color = if (active) NeerlyColors.CustomerPrimary else NeerlyColors.Ink200,
+                                shape = RoundedCornerShape(12.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(char, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                    }
                 }
             }
+            BasicTextField(
+                value = code,
+                onValueChange = { v -> v.filter(Char::isDigit).take(6).let { if (it != code) code = it } },
+                singleLine = true,
+                textStyle = TextStyle(color = Color.Transparent),
+                cursorBrush = SolidColor(Color.Transparent),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                modifier = Modifier
+                    .matchParentSize()
+                    .semantics { contentDescription = otpLabel }
+            )
         }
 
-        Spacer(Modifier.height(NeerlySpacing.x5))
-
-        // The code itself: typed, or filled by SMS auto-read / Firebase instant verification.
-        // It feeds the boxes above and Verify (Firebase Phone Auth in release, dev OTP in debug).
-        OutlinedTextField(
-            value = code,
-            onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) code = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.cust_otp_placeholder)) },
-            singleLine = true
-        )
+        Spacer(Modifier.height(NeerlySpacing.x3))
 
         if (readingSms && code.length < 6) {
             Spacer(Modifier.height(NeerlySpacing.x3))
@@ -172,4 +186,15 @@ fun OtpScreen(
                 fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
     }
+}
+
+/** "+919876543210" → "+91 98765 43210"; anything else is shown as given. */
+internal fun displayPhone(phone: String): String {
+    val digits = phone.filter(Char::isDigit)
+    val local = when {
+        digits.length == 12 && digits.startsWith("91") -> digits.substring(2)
+        digits.length == 10 -> digits
+        else -> return phone
+    }
+    return "+91 ${local.take(5)} ${local.drop(5)}"
 }

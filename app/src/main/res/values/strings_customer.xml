@@ -224,7 +224,7 @@
     <string name="cust_order">Order</string>
     <string name="cust_otp_dev_hint">Dev mode: 123456 always works (or check the backend log).</string>
     <string name="cust_otp_placeholder">6-digit code</string>
-    <string name="cust_otp_sent_to">Sent to %1$s · Change</string>
+    <string name="cust_otp_sent_to">Sent to %1$s</string>
     <string name="cust_otp_title">Enter the code we sent</string>
     <string name="cust_paid">Paid</string>
     <string name="cust_pay_at_door">Pay at the door</string>

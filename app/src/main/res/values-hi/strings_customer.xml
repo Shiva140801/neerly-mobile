@@ -224,7 +224,7 @@
     <string name="cust_order">ऑर्डर</string>
     <string name="cust_otp_dev_hint">डेव मोड: 123456 हमेशा चलता है (या बैकएंड लॉग देखें).</string>
     <string name="cust_otp_placeholder">6 अंकों का कोड</string>
-    <string name="cust_otp_sent_to">%1$s पर भेजा · बदलें</string>
+    <string name="cust_otp_sent_to">%1$s पर भेजा</string>
     <string name="cust_otp_title">हमारा भेजा कोड डालें</string>
     <string name="cust_paid">भुगतान हो गया</string>
     <string name="cust_pay_at_door">दरवाज़े पर भुगतान</string>
