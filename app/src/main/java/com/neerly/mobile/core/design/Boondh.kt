@@ -238,6 +238,17 @@ fun BigDecimal.rupees(): String {
 fun BigDecimal.rupeesWhole(): String = setScale(0, java.math.RoundingMode.HALF_UP).rupees()
 
 /** "Sat 7 Nov" from an ISO instant or date, in IST — day and month names in the app's language. */
+/**
+ * [shortDay], with the year when it isn't this one: a licence "valid till Fri 24 Dec" (2027)
+ * read as expiring today on 24 Dec 2026.
+ */
+fun shortDayYear(iso: String?): String {
+    if (iso.isNullOrBlank()) return ""
+    val date = runCatching { java.time.LocalDate.parse(iso.take(10)) }.getOrNull() ?: return shortDay(iso)
+    if (date.year == java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).year) return shortDay(iso)
+    return date.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM yyyy", com.neerly.mobile.core.util.AppLocale.locale))
+}
+
 fun shortDay(iso: String?): String {
     if (iso.isNullOrBlank()) return ""
     val fmt = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", com.neerly.mobile.core.util.AppLocale.locale)

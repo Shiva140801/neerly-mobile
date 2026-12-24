@@ -97,4 +97,31 @@ class CartViewModelTest {
         assertNull(store.snapshot.promoCode)
         assertEquals(BigDecimal.ZERO, store.snapshot.discount)
     }
+
+    // The cart said "20–30 min" (no-location default) while Home said 10–20: the location-less
+    // reply could land last and overwrite the real one.
+    @Test
+    fun eta_isTheShopsAnswerForTheAddress_neverTheNoLocationDefault() = runTest(dispatcher) {
+        val home = com.neerly.mobile.data.dto.AddressResponse(
+            id = "a1", label = "Home", flatNumber = "12B", buildingName = "Sai Residency",
+            street = "Road 3", landmark = null, city = "Hyderabad", pincode = "500032",
+            latitude = 17.44, longitude = 78.3489, deliveryInstructions = null, hasLift = true, floorNumber = 1,
+            securityContactName = null, securityContactPhone = null, isPrimary = true, isServiceable = true)
+        fun shop(lo: Int, hi: Int) = com.neerly.mobile.data.dto.VendorCardResponse(
+            id = "v1", businessName = "Sri Ganesh", tier = "TIER_1", status = "ACTIVE", businessCity = "Hyderabad",
+            businessPincode = "500032", avgRating = null, totalOrders = 0, fssaiNumber = null,
+            etaMinutesMin = lo, etaMinutesMax = hi)
+        coEvery { api.addresses() } coAnswers { kotlinx.coroutines.delay(100); listOf(home) }
+        coEvery { api.vendor("v1", null, null) } coAnswers { kotlinx.coroutines.delay(500); shop(20, 30) }
+        coEvery { api.vendor("v1", 17.44, 78.3489) } returns shop(10, 20)
+        coEvery { api.quoteOrder(any()) } throws java.io.IOException("offline")
+        val store = CartStore()
+        store.addItem("v1", "Sri Ganesh", CartItem("p1", "20L", BigDecimal("50"), 1, keepContainer = false))
+        store.setAddress("a1")
+        val cart = CartViewModel(store, api, mockk(relaxed = true), com.neerly.mobile.support.TestStrings)
+        advanceUntilIdle()
+        assertEquals(10, store.snapshot.etaMin)
+        assertEquals(20, store.snapshot.etaMax)
+        cart.hashCode()
+    }
 }

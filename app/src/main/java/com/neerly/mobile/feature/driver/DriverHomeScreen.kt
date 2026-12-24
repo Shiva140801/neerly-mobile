@@ -1137,7 +1137,8 @@ private fun RoundTab(s: DriverHomeUiState, onOpen: () -> Unit, onPastDrops: () -
                     when (line) {
                         is DoneLine.Row -> PastDropRow(line.drop, onOpen = { onPastDrop(line.drop.orderId) })
                         is DoneLine.Folded -> Text(stringResource(R.string.drv_round_done_more, line.count,
-                                clockOf(line.fromIso)?.substringBefore(' ') ?: "", clockOf(line.toIso)?.substringBefore(' ') ?: ""),
+                                // With AM/PM: "between 1:46 and 1:02" read backwards (1:46 AM to 1:02 PM).
+                                clockOf(line.fromIso) ?: "", clockOf(line.toIso) ?: ""),
                             fontSize = 15.sp, color = NeerlyColors.Ink700,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { showAllDone = true }.padding(vertical = 12.dp))
                     }

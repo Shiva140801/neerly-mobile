@@ -6,6 +6,14 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import com.neerly.mobile.core.design.rupees
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -96,9 +104,19 @@ internal fun LiveTrackingPage(
                 .onSizeChanged { sheetHeight = with(density) { it.height.toDp() } }
         ) {
             Column(Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 8.dp)) {
-                Box(Modifier.align(Alignment.CenterHorizontally).size(width = 36.dp, height = 4.dp)
-                    .background(NeerlyColors.Ink300, RoundedCornerShape(2.dp)))
-                Spacer(Modifier.height(16.dp))
+                // The handle used to be decoration: it looked draggable and did nothing. A tap or a
+                // drag now opens "Your order" — what's coming and what was paid, which the live
+                // page didn't show at all.
+                var showOrder by rememberSaveable { mutableStateOf(false) }
+                val toggleLabel = stringResource(R.string.cust_tr_your_order)
+                Box(Modifier.align(Alignment.CenterHorizontally).size(width = 96.dp, height = 24.dp)
+                    .clickable(role = Role.Button, onClickLabel = toggleLabel) { showOrder = !showOrder }
+                    .draggable(rememberDraggableState { d -> if (d < -6f) showOrder = true else if (d > 6f) showOrder = false },
+                        Orientation.Vertical),
+                    contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(width = 36.dp, height = 4.dp).background(NeerlyColors.Ink300, RoundedCornerShape(2.dp)))
+                }
+                Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(if (atDoor) R.string.cust_lt_label_door else R.string.cust_lt_label_on_way).uppercase(),
@@ -119,6 +137,19 @@ internal fun LiveTrackingPage(
                 }
                 Spacer(Modifier.height(16.dp))
                 CodeCard(atDoor, name, code, codeRequesting, onRequestCode)
+                if (showOrder) {
+                    Spacer(Modifier.height(14.dp))
+                    Text(stringResource(R.string.cust_tr_your_order), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                        color = NeerlyColors.Ink600, modifier = Modifier.padding(bottom = 6.dp))
+                    order.items.forEach { line ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                            Text(stringResource(R.string.cust_qty_item, line.quantity, line.productName), Modifier.weight(1f),
+                                fontSize = 15.sp, color = NeerlyColors.Ink900)
+                            Text((line.unitPrice * java.math.BigDecimal(line.quantity)).rupees(), fontSize = 15.sp, color = NeerlyColors.Ink900)
+                        }
+                    }
+                    Text(orderMoneyLine(order), fontSize = 14.sp, color = NeerlyColors.Ink600, modifier = Modifier.padding(top = 4.dp))
+                }
                 Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     if (code != null) {

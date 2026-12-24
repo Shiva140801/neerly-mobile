@@ -79,6 +79,8 @@
     <string name="vend_bank_sub">Payouts land every Monday, for the Monday–Sunday before. Jar deposits stay separate until each jar comes back.</string>
     <string name="vend_bank_unchecked_note">Payouts go here. Boondh hasn\'t sent a test deposit to it yet, so double-check the number — a wrong one bounces the payout.</string>
     <string name="vend_bill_delivery">Delivery</string>
+    <string name="vend_bill_busy">Busy-hour charge</string>
+    <string name="vend_bill_offer_note">The customer got %1$s off with a Boondh offer. Boondh pays you that, not the customer.</string>
     <string name="vend_bill_earn">You earn</string>
     <string name="vend_bill_fee_gst">Boondh fee + GST</string>
     <string name="vend_bill_fee_rate">Boondh fee · %1$s%%</string>
@@ -408,7 +410,7 @@
     <string name="vend_ifsc">IFSC</string>
     <string name="vend_in_next_payout">in next payout</string>
     <string name="vend_in_shop_at_homes">%1$d in shop · %2$d at homes</string>
-    <string name="vend_in_stock">%1$d in stock</string>
+    <string name="vend_in_stock">%1$d jars in shop</string>
     <string name="vend_invite_sub">Drivers sign up themselves in the Boondh Driver app. Once they have, add them here with their mobile number.</string>
     <string name="vend_jar">Jar</string>
     <string name="vend_jar_back_within">Jar must come back within</string>
@@ -509,6 +511,9 @@
     <string name="vend_next_holiday">Next: %1$s</string>
     <string name="vend_next_payout">In your next payout.</string>
     <string name="vend_next_payout_label">Next payout</string>
+    <string name="vend_taken_at_door">Cash and UPI you took at the door</string>
+    <string name="vend_share_less_door">Your share %1$s, less %2$s you took at the door</string>
+    <string name="vend_owe_boondh">You hold %1$s more than your share from cash orders. It comes off your next payouts.</string>
     <string name="vend_next_sell">Next · what you sell</string>
     <string name="vend_no_claims">No claims</string>
     <string name="vend_no_claims_sub">Start one from a collected pickup that has the driver\'s photo.</string>

@@ -79,6 +79,8 @@
     <string name="vend_bank_sub">हर सोमवार, पिछले सोमवार–रविवार का भुगतान आता है। हर जार लौटने तक उसकी जमा राशि अलग रहती है।</string>
     <string name="vend_bank_unchecked_note">भुगतान यहीं आएगा। Boondh ने अभी टेस्ट जमा नहीं भेजा, इसलिए नंबर दोबारा जाँचें — गलत नंबर पर भुगतान लौट आता है।</string>
     <string name="vend_bill_delivery">डिलीवरी</string>
+    <string name="vend_bill_busy">व्यस्त समय शुल्क</string>
+    <string name="vend_bill_offer_note">ग्राहक को Boondh के ऑफ़र से %1$s की छूट मिली। यह रकम आपको Boondh देगा, ग्राहक नहीं।</string>
     <string name="vend_bill_earn">आपकी कमाई</string>
     <string name="vend_bill_fee_gst">Boondh शुल्क + GST</string>
     <string name="vend_bill_fee_rate">Boondh शुल्क · %1$s%%</string>
@@ -408,7 +410,7 @@
     <string name="vend_ifsc">IFSC</string>
     <string name="vend_in_next_payout">अगले भुगतान में</string>
     <string name="vend_in_shop_at_homes">%1$d दुकान में · %2$d घरों पर</string>
-    <string name="vend_in_stock">%1$d स्टॉक में</string>
+    <string name="vend_in_stock">%1$d जार दुकान में</string>
     <string name="vend_invite_sub">ड्राइवर Boondh Driver ऐप में खुद साइन अप करते हैं। फिर उनके मोबाइल नंबर से यहाँ जोड़ें।</string>
     <string name="vend_jar">जार</string>
     <string name="vend_jar_back_within">जार इतने समय में लौटना चाहिए</string>
@@ -509,6 +511,9 @@
     <string name="vend_next_holiday">अगली: %1$s</string>
     <string name="vend_next_payout">आपके अगले भुगतान में।</string>
     <string name="vend_next_payout_label">अगला भुगतान</string>
+    <string name="vend_taken_at_door">दरवाज़े पर आपको मिला नकद और UPI</string>
+    <string name="vend_share_less_door">आपका हिस्सा %1$s, दरवाज़े पर मिले %2$s घटाकर</string>
+    <string name="vend_owe_boondh">नकद ऑर्डरों से आपके पास आपके हिस्से से %1$s ज़्यादा हैं। यह आपके अगले भुगतानों से कटेगा।</string>
     <string name="vend_next_sell">आगे · आप क्या बेचते हैं</string>
     <string name="vend_no_claims">कोई दावा नहीं</string>
     <string name="vend_no_claims_sub">ड्राइवर की फ़ोटो वाले पिकअप से शुरू करें।</string>

@@ -108,7 +108,10 @@ data class EarningsSummary(
     val week: EarningsBucket,
     val month: EarningsBucket,
     val nextPayoutAt: String?,
-    val nextPayoutAmount: BigDecimal?
+    val nextPayoutAmount: BigDecimal?,
+    /** Share of unpaid orders, and the cash/UPI taken at the door on them (payout = share − door). */
+    val unpaidShare: BigDecimal? = null,
+    val takenAtDoor: BigDecimal? = null
 )
 
 /** Platform fee and the GST on it are the only deductions the backend makes. */

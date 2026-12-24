@@ -103,7 +103,7 @@ fun VendorTodayScreen(
                     Text(stringResource(R.string.vend_new_order_from, o.customerFirstName), Modifier.weight(1f), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
                     AcceptClock(o.acceptDeadlineAt)
                 }
-                val km = o.distanceKm?.let { stringResource(R.string.vend_km, it.stripTrailingZeros().toPlainString()) }
+                val km = o.distanceKm?.let { stringResource(R.string.vend_km, com.neerly.mobile.core.util.kmNumber(it)) }
                 Text(listOfNotNull(o.itemsLine.ifBlank { null }, km,
                     stringResource(R.string.vend_you_earn_x, o.yourEarning.rupees())).joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink700)
             }
@@ -116,7 +116,7 @@ fun VendorTodayScreen(
         }
         items(s.needDriver, key = { "d" + it.id }) { o ->
             BoondhCard(onClick = { onOpen(o.id) }) {
-                Pill(stringResource(if (o.status == "PREPARING") R.string.vend_status_packed_needs_driver else R.string.vend_accepted_pack), Tone.Bad)
+                Pill(stringResource(if (o.status == "PREPARING") R.string.vend_status_packed_needs_driver else R.string.vend_accepted_pack), Tone.Warn)
                 InfoRow(stringResource(R.string.vend_name_order, o.customerFirstName, o.orderNumber), o.itemsLine)
             }
         }

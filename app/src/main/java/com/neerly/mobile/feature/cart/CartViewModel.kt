@@ -138,15 +138,21 @@ class CartViewModel @Inject constructor(
     /** Null until the server has priced this basket for the chosen address. */
     val quote: StateFlow<com.neerly.mobile.data.dto.OrderQuoteResponse?> = _quote.asStateFlow()
     private var quoteJob: kotlinx.coroutines.Job? = null
+    private var etaJob: kotlinx.coroutines.Job? = null
+    private var addressesLoaded = false
 
     init {
         viewModelScope.launch {
             runCatching { api.addresses() }.onSuccess { list ->
                 _addresses.value = list
+                addressesLoaded = true
                 if (store.snapshot.addressId == null || list.none { it.id == store.snapshot.addressId }) {
                     store.setAddress((list.firstOrNull { it.isPrimary } ?: list.firstOrNull())?.id)
                 }
                 // Coordinates are known now — estimate for the real address, not the default distance.
+                refreshEta(store.snapshot.vendorId, store.snapshot.addressId)
+            }.onFailure {
+                addressesLoaded = true
                 refreshEta(store.snapshot.vendorId, store.snapshot.addressId)
             }
         }
@@ -162,7 +168,12 @@ class CartViewModel @Inject constructor(
 
     private fun refreshEta(vendorId: String?, addressId: String?) {
         vendorId ?: return
-        viewModelScope.launch {
+        // Before the address list arrives there are no coordinates, and the shop's answer is
+        // its default distance ("20–30 min"). That reply could land after the real one and
+        // overwrite it, so the cart said 20–30 while Home and the shop page said 10–20.
+        if (!addressesLoaded && addressId != null) return
+        etaJob?.cancel()
+        etaJob = viewModelScope.launch {
             val a = _addresses.value.firstOrNull { it.id == addressId }
             runCatching { api.vendor(vendorId, a?.latitude, a?.longitude) }
                 .onSuccess { v ->

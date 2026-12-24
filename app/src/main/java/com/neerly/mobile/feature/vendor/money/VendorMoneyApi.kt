@@ -32,7 +32,9 @@ data class VendorPayout(
     /** The account this payout went to, as recorded when it was made — not today's account. */
     val bankAccountId: String? = null,
     val bankName: String? = null,
-    val accountMasked: String? = null
+    val accountMasked: String? = null,
+    /** Cash and UPI the shop took at the door on cash orders — in hand already, so not sent. */
+    val takenAtDoorTotal: BigDecimal = BigDecimal.ZERO
 ) {
     val stuck: Boolean get() = status == "FAILED" || status == "ON_HOLD"
 }

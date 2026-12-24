@@ -336,7 +336,7 @@ fun EditProfileScreen(onBack: () -> Unit, onChangePhone: () -> Unit, onDelete: (
         } }
         item { BoondhCard {
             InfoRow(stringResource(R.string.acct_details_mobile), me!!.phoneMask)
-            TextButton(onClick = onChangePhone, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 44.dp)) {
+            TextButton(onClick = onChangePhone, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp).heightIn(min = 44.dp)) {
                 Text(stringResource(R.string.acct_details_change_number), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold) }
             Text(stringResource(R.string.acct_details_change_note), fontSize = 13.sp, color = NeerlyColors.Ink600)
         } }
@@ -346,7 +346,7 @@ fun EditProfileScreen(onBack: () -> Unit, onChangePhone: () -> Unit, onDelete: (
             me!!.email?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.acct_details_invoices_email, it) }
                 ?: stringResource(R.string.acct_details_invoices_app)) }
         msg?.let { m -> item { Notice(m, Tone.Bad) } }
-        item { TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 44.dp)) {
+        item { TextButton(onClick = onDelete, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp).heightIn(min = 44.dp)) {
             Text(stringResource(R.string.acct_delete_cta), color = NeerlyColors.Err, fontWeight = FontWeight.SemiBold) } }
     }
 }
@@ -541,7 +541,7 @@ fun DeleteAccountScreen(
                 OutlinedTextField(code, { v -> code = v.filter(Char::isDigit).take(6) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                     placeholder = { Text(stringResource(R.string.acct_del_code_ph)) }, modifier = Modifier.fillMaxWidth())
-                TextButton(onClick = { vm.sendCode(resend = true) }, enabled = !busy, contentPadding = PaddingValues(0.dp)) {
+                TextButton(onClick = { vm.sendCode(resend = true) }, enabled = !busy, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp)) {
                     Text(stringResource(R.string.acct_del_resend), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold) }
             }
         }

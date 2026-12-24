@@ -4,7 +4,6 @@ import com.neerly.mobile.data.api.NeerlyApi
 import com.neerly.mobile.data.dto.RefreshRequest
 import com.squareup.moshi.Moshi
 import dagger.Lazy
-import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Request
 import okhttp3.Response
@@ -63,26 +62,24 @@ class TokenAuthenticator @Inject constructor(
         val deviceId = tokens.deviceId()
         val wanted = tokens.activeRole
         val newAccess = runCatching {
-            runBlocking {
-                val pair = apiLazy.get().refresh(RefreshRequest(refreshToken = refresh, deviceId = deviceId))
-                tokens.updateAfterRefresh(
-                    accessToken = pair.accessToken,
-                    refreshToken = pair.refreshToken,
-                    accessExpiresAt = pair.accessExpiresAt,
-                    refreshExpiresAt = pair.refreshExpiresAt,
-                    activeRole = pair.activeRole
-                )
-                // A session from before the server remembered switches comes back in the
-                // sign-in role: switch straight back to the one on screen, or every driver /
-                // shop call 403s ("Your session expired").
-                if (wanted != null && pair.activeRole != null && pair.activeRole != wanted) {
-                    runCatching {
-                        val sw = apiLazy.get().switchRole(com.neerly.mobile.data.dto.SwitchRoleRequest(wanted, pair.refreshToken, deviceId))
-                        tokens.updateAfterSwitch(sw.accessToken, sw.accessExpiresAt, sw.activeRole, sw.grantedRoles ?: tokens.grantedRoles)
-                        sw.accessToken
-                    }.getOrDefault(pair.accessToken)
-                } else pair.accessToken
-            }
+            val pair = apiLazy.get().refreshNow(RefreshRequest(refreshToken = refresh, deviceId = deviceId)).bodyOrThrow()
+            tokens.updateAfterRefresh(
+                accessToken = pair.accessToken,
+                refreshToken = pair.refreshToken,
+                accessExpiresAt = pair.accessExpiresAt,
+                refreshExpiresAt = pair.refreshExpiresAt,
+                activeRole = pair.activeRole
+            )
+            // A session from before the server remembered switches comes back in the
+            // sign-in role: switch straight back to the one on screen, or every driver /
+            // shop call 403s ("Your session expired").
+            if (wanted != null && pair.activeRole != null && pair.activeRole != wanted) {
+                runCatching {
+                    val sw = apiLazy.get().switchRoleNow(com.neerly.mobile.data.dto.SwitchRoleRequest(wanted, pair.refreshToken, deviceId)).bodyOrThrow()
+                    tokens.updateAfterSwitch(sw.accessToken, sw.accessExpiresAt, sw.activeRole, sw.grantedRoles ?: tokens.grantedRoles)
+                    sw.accessToken
+                }.getOrDefault(pair.accessToken)
+            } else pair.accessToken
         }.getOrNull() ?: run {
             // Refresh failed — the server has ended this session. Clear it and tell the UI,
             // so every role lands on sign-in instead of a screen of "Try again".
@@ -95,4 +92,11 @@ class TokenAuthenticator @Inject constructor(
             .header("Authorization", "Bearer $newAccess")
             .build()
     }
+}
+
+/** Synchronous Retrofit call: the body, or an exception for an HTTP error / empty body. */
+private fun <T> retrofit2.Call<T>.bodyOrThrow(): T {
+    val r = execute()
+    if (!r.isSuccessful) throw retrofit2.HttpException(r)
+    return r.body() ?: throw IllegalStateException("empty body")
 }

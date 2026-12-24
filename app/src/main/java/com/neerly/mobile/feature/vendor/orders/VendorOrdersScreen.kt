@@ -136,7 +136,8 @@ private fun OrderRow(o: VendorOrderView, onClick: () -> Unit) {
         when {
             o.status == "VENDOR_ASSIGNED" -> AcceptClock(o.acceptDeadlineAt)
             o.status == "CANCELLED" -> Pill(if (o.tripPay.signum() > 0) stringResource(R.string.vend_cancelled_trip_paid, o.tripPay.rupees()) else stringResource(R.string.vend_cancelled), Tone.Neutral)
-            o.status in setOf("VENDOR_ACCEPTED", "PREPARING") && o.driverId == null -> Pill(stringResource(R.string.vend_needs_driver), Tone.Bad)
+            o.status in setOf("VENDOR_ACCEPTED", "PREPARING") && o.driverId == null -> Pill(stringResource(R.string.vend_needs_driver), Tone.Warn) // a to-do, not a fault: amber, as on the order page
+            o.status == "FAILED" -> Pill(com.neerly.mobile.feature.vendor.dashboard.statusWord(o.status), Tone.Warn)
             o.status == "DELIVERED" -> Pill(stringResource(R.string.vend_delivered), Tone.Ok)
             else -> Pill(com.neerly.mobile.feature.vendor.dashboard.statusWord(o.status), Tone.Info)
         }

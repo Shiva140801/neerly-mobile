@@ -248,7 +248,7 @@ private fun OfferRing(o: VendorOrderView?, left: Long?, s: NewOrderUiState, vm: 
                     if (o != null) {
                         val what = if (o.jarsGoingOut > 0) pluralStringResource(R.plurals.vend_n_jars, o.jarsGoingOut, o.jarsGoingOut)
                             else { val n = o.items.sumOf { it.quantity }; pluralStringResource(R.plurals.vend_n_items, n, n) }
-                        Text(o.distanceKm?.let { stringResource(R.string.vend_ring_head_km, what, it.stripTrailingZeros().toPlainString()) } ?: what,
+                        Text(o.distanceKm?.let { stringResource(R.string.vend_ring_head_km, what, com.neerly.mobile.core.util.kmNumber(it)) } ?: what,
                             fontFamily = FontFamily.Serif, fontSize = 24.sp, lineHeight = 29.sp, color = Color.White)
                     }
                     val mins = (windowSec + 59) / 60
@@ -283,17 +283,18 @@ private fun RingBill(o: VendorOrderView) {
         Text(o.customerFirstName, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
         val area = (com.neerly.mobile.feature.driver.splitAddress(o.deliveryAddress).second ?: o.deliveryAddress).replace(Regex("[,\\s]*\\d{6}$"), "")
         val sub = listOfNotNull(area.ifBlank { null },
-            o.distanceKm?.let { stringResource(R.string.vend_km, it.stripTrailingZeros().toPlainString()) },
+            o.distanceKm?.let { stringResource(R.string.vend_km, com.neerly.mobile.core.util.kmNumber(it)) },
             o.customerOrderCount?.takeIf { it > 0 }?.let { n -> if (n == 1) stringResource(R.string.vend_first_order_with_you)
                 else stringResource(R.string.vend_nth_order_with_you, orderOrdinal(n)) })
         Text(sub.joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink600)
         bookedLine(o)?.let { Text(it, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900) }
         secondTryLine(o)?.let { Text(it, fontSize = 14.sp, color = NeerlyColors.Ink700) }
         DashedRule()
-        val (_, delivery, boondhCut) = vendorBill(o)
+        val bill = vendorBill(o)
         o.items.forEach { RingLeader(stringResource(R.string.vend_bill_line, it.quantity, it.productName), (it.unitPrice * it.quantity.toBigDecimal()).rupees()) }
-        if (delivery.signum() > 0) RingLeader(stringResource(R.string.vend_bill_delivery), delivery.rupees())
-        if (boondhCut.signum() > 0) RingLeader(stringResource(R.string.vend_bill_fee_gst), stringResource(R.string.vend_minus, boondhCut.rupees()), muted = true)
+        if (bill.delivery.signum() > 0) RingLeader(stringResource(R.string.vend_bill_delivery), bill.delivery.rupees())
+        if (bill.busyHour.signum() > 0) RingLeader(stringResource(R.string.vend_bill_busy), bill.busyHour.rupees())
+        if (bill.boondhCut.signum() > 0) RingLeader(stringResource(R.string.vend_bill_fee_gst), stringResource(R.string.vend_minus, bill.boondhCut.rupees()), muted = true)
         DashedRule()
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Text(stringResource(R.string.vend_bill_earn), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900, modifier = Modifier.weight(1f))
@@ -303,6 +304,7 @@ private fun RingBill(o: VendorOrderView) {
             o.emptiesExpected?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.vend_collect_empties, it, it) },
             stringResource(if (o.paidOnline) R.string.vend_paid_online else R.string.vend_cash_door))
         Spacer(Modifier.height(6.dp))
+        if (bill.offer.signum() > 0) Text(stringResource(R.string.vend_bill_offer_note, bill.offer.rupees()), fontSize = 14.sp, color = NeerlyColors.Ink700)
         Text(foot.joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink600)
     }
 }
@@ -328,11 +330,24 @@ private fun DashedRule() {
     }
 }
 
-/** The shop's sale (deposit excluded), the delivery part of it, and Boondh's fee + GST. */
-internal fun vendorBill(o: VendorOrderView): Triple<java.math.BigDecimal, java.math.BigDecimal, java.math.BigDecimal> {
+/**
+ * The shop's sale (deposit excluded, Boondh's promo added back), its delivery and busy-hour
+ * parts, and Boondh's fee + GST. The surge used to be lumped into "Delivery" (₹25 + ₹42.50
+ * read as ₹67.50 delivery), and a promo made the fee line look bigger than it was.
+ */
+internal data class VendorBill(
+    val sale: java.math.BigDecimal,
+    val delivery: java.math.BigDecimal,
+    val boondhCut: java.math.BigDecimal,
+    val busyHour: java.math.BigDecimal = java.math.BigDecimal.ZERO,
+    val offer: java.math.BigDecimal = java.math.BigDecimal.ZERO
+)
+
+internal fun vendorBill(o: VendorOrderView): VendorBill {
     val items = o.items.fold(java.math.BigDecimal.ZERO) { acc, it -> acc + it.unitPrice * it.quantity.toBigDecimal() }
-    val sale = o.orderValue - o.depositTotal
-    return Triple(sale, sale - items, sale - o.yourEarning)
+    val sale = o.orderValue - o.depositTotal + o.discount
+    val delivery = o.deliveryFee ?: (sale - items - o.surgeSurcharge)
+    return VendorBill(sale, delivery, sale - o.yourEarning, o.surgeSurcharge, o.discount)
 }
 
 @Composable
@@ -341,8 +356,9 @@ internal fun BillCard(o: VendorOrderView, earning: VendorOrderEarning? = null) {
         o.items.forEach { InfoRow(stringResource(R.string.vend_bill_line, it.quantity, it.productName), null, (it.unitPrice * it.quantity.toBigDecimal()).rupees()) }
         // The jar deposit is in the customer's total but is Boondh's to hold, not the shop's
         // sale — leaving it in made the fee line read "−₹623" on a ₹195 order.
-        val (sale, delivery, boondhCut) = vendorBill(o)
+        val (sale, delivery, boondhCut, busyHour, offer) = vendorBill(o)
         if (delivery.signum() > 0) InfoRow(stringResource(R.string.vend_bill_delivery), trailing = delivery.rupees())
+        if (busyHour.signum() > 0) InfoRow(stringResource(R.string.vend_bill_busy), trailing = busyHour.rupees())
         HorizontalDivider(color = NeerlyColors.Ink200)
         InfoRow(stringResource(R.string.vend_bill_sale), trailing = sale.rupees())
         if (earning != null) {
@@ -358,6 +374,7 @@ internal fun BillCard(o: VendorOrderView, earning: VendorOrderEarning? = null) {
             stringResource(if (o.paidOnline) R.string.vend_paid_online else R.string.vend_cash_door),
             o.depositTotal.takeIf { it.signum() > 0 }?.let { stringResource(R.string.vend_deposit_held, it.rupees()) })
         Text(jars.joinToString(" · "), fontSize = 13.sp, color = NeerlyColors.Ink600)
+        if (offer.signum() > 0) Text(stringResource(R.string.vend_bill_offer_note, offer.rupees()), fontSize = 13.sp, color = NeerlyColors.Ink700)
     }
 }
 
@@ -393,7 +410,7 @@ private fun Decline(s: NewOrderUiState, vm: VendorNewOrderViewModel, onCatalog: 
         o?.let { item {
             val parts = listOfNotNull(it.orderNumber,
                 it.jarsGoingOut.takeIf { j -> j > 0 }?.let { j -> pluralStringResource(R.plurals.vend_n_jars, j, j) },
-                it.distanceKm?.let { d -> stringResource(R.string.vend_km_away, d.stripTrailingZeros().toPlainString()) })
+                it.distanceKm?.let { d -> stringResource(R.string.vend_km_away, com.neerly.mobile.core.util.kmNumber(d)) })
             Text(stringResource(R.string.vend_decline_head, parts.joinToString(" · ")),
                 fontSize = 13.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink600) } }
         DeclineReason.entries.forEach { r -> item(key = r.name) {

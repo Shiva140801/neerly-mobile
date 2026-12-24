@@ -526,6 +526,7 @@
     <string name="cust_slot_note_filling">నిండుతోంది</string>
     <string name="cust_slot_note_full">నిండిపోయింది</string>
     <string name="cust_slot_note_passed">సమయం దాటింది</string>
+    <string name="cust_slot_note_too_late">బుకింగ్ సమయం అయిపోయింది</string>
     <string name="cust_slot_note_closed">షాప్ మూసి ఉంది</string>
     <string name="cust_slot_note_closed_for">షాప్ మూసి ఉంది · %1$s</string>
     <string name="cust_slot_note_shuts">షాప్ %1$sకి మూస్తారు</string>
@@ -802,6 +803,7 @@
     <string name="cust_ps_each">ఒక్కొక్కటి %1$s</string>
     <string name="cust_ps_bill_item">%1$d × %2$s</string>
     <string name="cust_ps_jar_deposit">జార్ డిపాజిట్</string>
+    <string name="cust_ps_delivery_in_cart">డెలివరీ ఛార్జీ కార్ట్‌లో కలుస్తుంది.</string>
     <string name="cust_ps_pay_today_line">ఈరోజు మీరు కట్టేది</string>
     <string name="cust_ps_close">మూసివేయండి</string>
     <string name="cust_oos_tomorrow">రేపు</string>

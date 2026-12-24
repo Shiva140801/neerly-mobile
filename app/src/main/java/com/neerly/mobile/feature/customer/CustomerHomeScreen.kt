@@ -277,7 +277,7 @@ private fun ShopRow(v: VendorCardResponse, onClick: () -> Unit) {
             }
             val eta = if (v.etaMinutesMin != null && v.etaMinutesMax != null && !closedNow)
                 stringResource(R.string.cust_home_eta, v.etaMinutesMin, v.etaMinutesMax) else null
-            val km = v.distanceKm?.let { stringResource(R.string.cust_home_km, String.format(java.util.Locale.ROOT, "%.1f", it)) }
+            val km = v.distanceKm?.let { stringResource(R.string.cust_home_km, com.neerly.mobile.core.util.kmNumber(it)) }
             Text(listOfNotNull(rating, eta, km).joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink600, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (closedNow) {

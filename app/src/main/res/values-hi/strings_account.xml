@@ -89,7 +89,7 @@
     <string name="acct_refunds_go_source">रिफ़ंड उसी तरीक़े से वापस जाते हैं जिससे भुगतान किया।</string>
     <string name="acct_refunds_change_dest">रिफ़ंड कहाँ जाए, बदलें</string>
     <string name="acct_refunds_empty">कोई रिफ़ंड नहीं</string>
-    <string name="acct_refunds_empty_body">रद्द ऑर्डर और लौटाए जार के पैसे यहाँ दिखेंगे।</string>
+    <string name="acct_refunds_empty_body">वॉलेट से चुकाए गए ऑर्डर का पैसा तुरंत वॉलेट में लौट आता है — वहीं देखें। UPI या कार्ड पर लौटने वाला पैसा यहाँ दिखेगा।</string>
     <string name="acct_refunds_on_way">रास्ते में</string>
     <string name="acct_refunds_attention">ध्यान दें</string>
     <string name="acct_refunds_done">हो गया</string>

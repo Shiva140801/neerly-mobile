@@ -78,7 +78,7 @@ internal fun PastDropRow(d: PastDrop, onOpen: () -> Unit, showPay: Boolean = fal
             Text(extras.joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink700, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text(clockOf(d.endedAt)?.substringBefore(' ') ?: "", fontSize = 15.sp, color = NeerlyColors.Ink700)
+            Text(clockOf(d.endedAt) ?: "", fontSize = 15.sp, color = NeerlyColors.Ink700)
             if (showPay) Text(d.yourPay.rupees(), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
         }
     }

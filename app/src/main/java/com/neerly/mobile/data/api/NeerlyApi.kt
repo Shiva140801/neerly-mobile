@@ -97,6 +97,18 @@ interface NeerlyApi {
     @POST("api/v1/auth/switch-role")
     suspend fun switchRole(@Body body: SwitchRoleRequest): SwitchRoleResponse
 
+    /**
+     * The token refresher's own calls, run on the thread that got the 401 (Call.execute).
+     * The suspend versions are queued on OkHttp's dispatcher — at most 5 calls to one host —
+     * and when 5 calls 401 together they hold every slot while waiting for the refresh, which
+     * then never starts: the whole app froze on loading spinners until it was killed.
+     */
+    @POST("api/v1/auth/refresh")
+    fun refreshNow(@Body body: RefreshRequest): retrofit2.Call<TokenPair>
+
+    @POST("api/v1/auth/switch-role")
+    fun switchRoleNow(@Body body: SwitchRoleRequest): retrofit2.Call<SwitchRoleResponse>
+
     @POST("api/v1/auth/logout")
     suspend fun logout(@Body body: LogoutRequest)
 

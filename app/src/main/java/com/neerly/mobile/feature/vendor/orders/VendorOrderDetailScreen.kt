@@ -44,12 +44,12 @@ fun VendorOrderDetailScreen(onBack: () -> Unit, vm: VendorOrderDetailViewModel =
                 o.status == "CANCELLED" -> stringResource(R.string.vend_status_cancelled_customer)
                 s.needsDriver && o.status == "PREPARING" -> stringResource(R.string.vend_status_packed_needs_driver)
                 else -> statusWord(o.status)
-            }, when (o.status) { "DELIVERED" -> Tone.Ok; "CANCELLED", "FAILED" -> Tone.Neutral; else -> if (s.needsDriver) Tone.Bad else Tone.Info })
+            }, when (o.status) { "DELIVERED" -> Tone.Ok; "CANCELLED", "FAILED" -> Tone.Neutral; else -> if (s.needsDriver) Tone.Warn else Tone.Info })
         }
         item {
             BoondhCard {
                 Text(o.customerFirstName, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
-                val km = o.distanceKm?.let { stringResource(R.string.vend_km, it.stripTrailingZeros().toPlainString()) }
+                val km = o.distanceKm?.let { stringResource(R.string.vend_km, com.neerly.mobile.core.util.kmNumber(it)) }
                 Text(listOfNotNull(o.deliveryAddress.ifBlank { null }, km)
                     .joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink600)
                 if (o.customerPhoneMask.isNotBlank()) Text(o.customerPhoneMask, fontSize = 13.sp, color = NeerlyColors.Ink600)

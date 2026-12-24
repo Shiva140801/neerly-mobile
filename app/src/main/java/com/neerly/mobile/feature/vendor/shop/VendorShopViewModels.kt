@@ -56,7 +56,10 @@ class ShopTabViewModel @Inject constructor(
                 val docs = async { runCatching { repo.complianceDocs() }.getOrDefault(emptyList()) }
                 val team = async { runCatching { repo.team() }.getOrDefault(emptyList()) }
                 val today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).toString()
-                val renew = docs.await().mapNotNull { d -> daysUntil(d.expiresDate)?.let { d to it } }
+                // The latest copy of each document, as Settings does: an older, replaced licence
+                // read "FSSAI licence lapsed 98 days ago" under one renewed until 2027.
+                val renew = docs.await().groupBy { it.docType }.values.map { v -> v.maxBy { it.uploadedAt } }
+                    .mapNotNull { d -> daysUntil(d.expiresDate)?.let { d to it } }
                     .filter { (d, _) -> d.status in setOf("APPROVED", "EXPIRED") }
                     .minByOrNull { it.second }
                 ShopTabUiState(

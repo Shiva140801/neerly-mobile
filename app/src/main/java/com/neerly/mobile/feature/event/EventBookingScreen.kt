@@ -126,7 +126,7 @@ fun EventBookingScreen(
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)) { append(askBy.format(dayFmt)) }
                 append(ask.substringAfter("\u0001")); append(" ")
             }, fontSize = 14.sp, lineHeight = 20.sp, color = NeerlyColors.Ink600)
-            TextButton(onClick = onTerms, contentPadding = PaddingValues(0.dp)) {
+            TextButton(onClick = onTerms, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp)) {
                 Text(stringResource(R.string.cust_ev_terms), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }

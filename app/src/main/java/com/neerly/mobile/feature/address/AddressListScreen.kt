@@ -61,9 +61,9 @@ fun AddressListScreen(
                     else -> Text(androidx.compose.ui.res.pluralStringResource(R.plurals.cust_addr_suppliers_here, n, n), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ok)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (!a.isPrimary) TextButton(onClick = { vm.setPrimary(a.id) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+                    if (!a.isPrimary) TextButton(onClick = { vm.setPrimary(a.id) }, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp).heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.cust_addr_make_default), color = NeerlyColors.CustomerPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
-                    TextButton(onClick = { deleting = a }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+                    TextButton(onClick = { deleting = a }, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp).heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.cust_remove), color = NeerlyColors.Err, fontSize = 14.sp) }
                 }
             }

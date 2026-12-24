@@ -156,16 +156,21 @@ object SlotPickerLogic {
         data object Filling : Note
         data object Full : Note
         data object Passed : Note
+        /** Not started yet, but inside the shop's booking notice (an hour): 5 PM at 4:15. */
+        data object TooLate : Note
         data class ShopClosed(val label: String?) : Note
         data class Shuts(val at: LocalTime) : Note
         data class Opens(val at: LocalTime) : Note
     }
 
-    fun noteOf(day: SlotDayDto, slot: SlotOptionDto): Note = when (slot.state) {
+    fun noteOf(day: SlotDayDto, slot: SlotOptionDto,
+               now: java.time.LocalDateTime = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Kolkata"))): Note = when (slot.state) {
         "OPEN" -> Note.Room
         "FILLING" -> Note.Filling
         "FULL" -> Note.Full
-        "PASSED" -> Note.Passed
+        // At 4:15 PM the 5–9 PM window said "Passed" — it closes to bookings an hour before it starts.
+        "PASSED" -> if (runCatching { java.time.LocalDate.parse(day.date).atTime(time(slot.start)).isAfter(now) }.getOrDefault(false))
+            Note.TooLate else Note.Passed
         else -> {
             val closes = day.closesAt?.let(::time)
             val opens = day.opensAt?.let(::time)
@@ -229,8 +234,10 @@ fun SlotDayTiles(days: List<SlotDayDto>, selected: Int, onPick: (Int) -> Unit) {
     val weekday = DateTimeFormatter.ofPattern("EEE", AppLocale.locale)
     val dayMonth = DateTimeFormatter.ofPattern("EEE d MMM", AppLocale.locale)
     val today = stringResource(R.string.cust_slot_today)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        itemsIndexed(days) { i, d ->
+    // A few days share the row edge to edge; a long list scrolls (it left a ragged gap on the right).
+    val fits = days.size in 1..5
+    @Composable
+    fun Tile(i: Int, d: SlotDayDto, mod: Modifier) {
             val on = i == selected
             val closed = !d.open
             val date = LocalDate.parse(d.date)
@@ -239,7 +246,7 @@ fun SlotDayTiles(days: List<SlotDayDto>, selected: Int, onPick: (Int) -> Unit) {
                 else -> SlotPickerLogic.shortDayClose(d)?.let { stringResource(R.string.cust_slot_tag_till, it.format(hourFmt)) } ?: ""
             }
             Column(
-                Modifier.widthIn(min = 64.dp).heightIn(min = 72.dp)
+                mod.then(if (fits) Modifier else Modifier.widthIn(min = 64.dp)).heightIn(min = 72.dp)
                     .background(if (on) NeerlyColors.Ink900 else if (closed) NeerlyColors.Ink100 else NeerlyColors.Paper, RoundedCornerShape(14.dp))
                     .then(if (on) Modifier else Modifier.border(BorderStroke(1.dp, NeerlyColors.Ink200), RoundedCornerShape(14.dp)))
                     .clickable(role = Role.Tab) { onPick(i) }
@@ -253,7 +260,11 @@ fun SlotDayTiles(days: List<SlotDayDto>, selected: Int, onPick: (Int) -> Unit) {
                 Text(date.dayOfMonth.toString(), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = fg)
                 Text(tag, fontSize = 11.sp, color = when { on -> NeerlyColors.Ink200; closed -> NeerlyColors.Err; else -> NeerlyColors.Ink600 })
             }
-        }
+    }
+    if (fits) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        days.forEachIndexed { i, d -> Tile(i, d, Modifier.weight(1f)) }
+    } else LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        itemsIndexed(days) { i, d -> Tile(i, d, Modifier) }
     }
 }
 
@@ -266,6 +277,7 @@ fun SlotWindowRow(day: SlotDayDto, slot: SlotOptionDto, picked: Boolean, onPick:
         SlotPickerLogic.Note.Filling -> stringResource(R.string.cust_slot_note_filling)
         SlotPickerLogic.Note.Full -> stringResource(R.string.cust_slot_note_full)
         SlotPickerLogic.Note.Passed -> stringResource(R.string.cust_slot_note_passed)
+        SlotPickerLogic.Note.TooLate -> stringResource(R.string.cust_slot_note_too_late)
         is SlotPickerLogic.Note.ShopClosed -> n.label?.let { stringResource(R.string.cust_slot_note_closed_for, it) } ?: stringResource(R.string.cust_slot_note_closed)
         is SlotPickerLogic.Note.Shuts -> stringResource(R.string.cust_slot_note_shuts, n.at.format(hourFmt))
         is SlotPickerLogic.Note.Opens -> stringResource(R.string.cust_slot_note_opens, n.at.format(hourFmt))

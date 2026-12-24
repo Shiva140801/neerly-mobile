@@ -141,7 +141,7 @@ fun WithdrawScreen(onBack: () -> Unit, onJars: () -> Unit, vm: WithdrawViewModel
 
         Text(stringResource(R.string.acct_withdraw_timing, cfg.refundDaysMin, cfg.refundDaysMax),
             fontSize = 13.sp, lineHeight = 19.sp, color = NeerlyColors.Ink600)
-        TextButton(onClick = onJars, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.acct_withdraw_see_jars), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold) }
+        TextButton(onClick = onJars, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp)) { Text(stringResource(R.string.acct_withdraw_see_jars), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold) }
 
     }
     }

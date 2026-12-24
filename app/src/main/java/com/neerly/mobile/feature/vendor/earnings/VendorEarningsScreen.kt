@@ -76,8 +76,17 @@ private fun Overview(state: VendorEarningsUiState, onBack: (() -> Unit)?, vm: Ve
                 Text(listOfNotNull(stringResource(R.string.vend_next_payout_label), s.nextPayoutAt?.let(::shortDay),
                     period?.let { stringResource(R.string.vend_for_so_far, it) })
                     .joinToString(" · "), fontSize = 13.sp, color = Boondh.MutedOnNavy)
-                Text((s.nextPayoutAmount ?: state.unpaid?.unpaidNet)?.rupees() ?: "—", fontFamily = FontFamily.Serif,
+                val next = s.nextPayoutAmount ?: state.unpaid?.unpaidNet
+                Text(next?.max(java.math.BigDecimal.ZERO)?.rupees() ?: "—", fontFamily = FontFamily.Serif,
                     fontSize = 34.sp, color = NeerlyColors.Paper)
+                // Cash orders: the shop already holds that money, so the payout is its share less it.
+                s.takenAtDoor?.takeIf { it.signum() > 0 }?.let { door ->
+                    Text(stringResource(R.string.vend_share_less_door, (s.unpaidShare ?: next ?: java.math.BigDecimal.ZERO).rupees(), door.rupees()),
+                        fontSize = 13.sp, color = Boondh.MutedOnNavy)
+                }
+                next?.takeIf { it.signum() < 0 }?.let { owe ->
+                    Text(stringResource(R.string.vend_owe_boondh, owe.negate().rupees()), fontSize = 13.sp, color = NeerlyColors.Paper)
+                }
                 state.unpaid?.let { Text(pluralStringResource(R.plurals.vend_orders_not_paid, it.unpaidCount.toInt(), it.unpaidCount.toInt()), fontSize = 13.sp, color = Boondh.MutedOnNavy) }
             }
         }
@@ -198,6 +207,8 @@ private fun PayoutDetail(p: VendorPayout, bankLabel: String?, error: String?, on
                 InfoRow(periodText(p.periodStart, p.periodEnd), trailing = p.grossTotal.rupees())
                 InfoRow(stringResource(R.string.vend_boondh_fee), trailing = "−" + p.commissionTotal.rupees(), trailingColor = NeerlyColors.Ink600)
                 InfoRow(stringResource(R.string.vend_gst_fee), trailing = "−" + p.taxTotal.rupees(), trailingColor = NeerlyColors.Ink600)
+                if (p.takenAtDoorTotal.signum() > 0)
+                    InfoRow(stringResource(R.string.vend_taken_at_door), trailing = "−" + p.takenAtDoorTotal.rupees(), trailingColor = NeerlyColors.Ink600)
                 HorizontalDivider(color = NeerlyColors.Ink200)
                 InfoRow(stringResource(if (p.status == "COMPLETED") R.string.vend_sent_to_bank else R.string.vend_to_send), trailing = p.netTotal.rupees())
             }

@@ -84,11 +84,11 @@ fun LazyListScope.docsChecklist(s: VendorComplianceUiState, onEdit: (String) -> 
                 val d = s.latest[k.type]
                 val (sub, trail, color) = when (d?.status) {
                     null -> Triple(k.hint?.let { stringResource(it) }, stringResource(R.string.vend_add), NeerlyColors.CustomerPrimary)
-                    "APPROVED" -> Triple(listOfNotNull(d.docNumber, d.expiresDate?.let { stringResource(R.string.vend_valid_till, shortDay(it)) }).joinToString(" · ")
+                    "APPROVED" -> Triple(listOfNotNull(d.docNumber, d.expiresDate?.let { stringResource(R.string.vend_valid_till, com.neerly.mobile.core.design.shortDayYear(it)) }).joinToString(" · ")
                         .ifBlank { stringResource(R.string.vend_approved) }, stringResource(R.string.vend_approved), NeerlyColors.Ok)
                     "SUBMITTED", "PENDING", "UNDER_REVIEW" -> Triple(stringResource(R.string.vend_sent_checking, shortDay(d.uploadedAt)), stringResource(R.string.vend_checking), NeerlyColors.Warn)
                     "REJECTED" -> Triple(d.rejectionReason ?: stringResource(R.string.vend_needs_fixing), stringResource(R.string.vend_fix), NeerlyColors.Err)
-                    "EXPIRED" -> Triple(stringResource(R.string.vend_lapsed_on, shortDay(d.expiresDate)), stringResource(R.string.vend_renew), NeerlyColors.Err)
+                    "EXPIRED" -> Triple(stringResource(R.string.vend_lapsed_on, com.neerly.mobile.core.design.shortDayYear(d.expiresDate)), stringResource(R.string.vend_renew), NeerlyColors.Err)
                     else -> Triple(d.status.lowercase(), stringResource(R.string.vend_change), NeerlyColors.CustomerPrimary)
                 }
                 val name = stringResource(k.label)

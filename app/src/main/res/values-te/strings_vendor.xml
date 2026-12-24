@@ -79,6 +79,8 @@
     <string name="vend_bank_sub">ప్రతి సోమవారం, ముందు వారం సోమవారం–ఆదివారం డబ్బు వస్తుంది. ప్రతి జార్ తిరిగి వచ్చే వరకు జార్ డిపాజిట్లు వేరుగా ఉంటాయి.</string>
     <string name="vend_bank_unchecked_note">చెల్లింపులు ఇక్కడికి వస్తాయి. Boondh ఇంకా టెస్ట్ డిపాజిట్ పంపలేదు, కాబట్టి నంబర్ మళ్ళీ చూసుకోండి — తప్పైతే చెల్లింపు తిరిగి వస్తుంది.</string>
     <string name="vend_bill_delivery">డెలివరీ</string>
+    <string name="vend_bill_busy">రద్దీ సమయ ఛార్జ్</string>
+    <string name="vend_bill_offer_note">కస్టమర్‌కు Boondh ఆఫర్‌తో %1$s తగ్గింది. ఆ మొత్తాన్ని మీకు Boondh ఇస్తుంది, కస్టమర్ కాదు.</string>
     <string name="vend_bill_earn">మీ సంపాదన</string>
     <string name="vend_bill_fee_gst">Boondh ఫీజు + GST</string>
     <string name="vend_bill_fee_rate">Boondh ఫీజు · %1$s%%</string>
@@ -408,7 +410,7 @@
     <string name="vend_ifsc">IFSC</string>
     <string name="vend_in_next_payout">తదుపరి చెల్లింపులో</string>
     <string name="vend_in_shop_at_homes">%1$d షాప్‌లో · %2$d ఇళ్ళలో</string>
-    <string name="vend_in_stock">%1$d స్టాక్‌లో</string>
+    <string name="vend_in_stock">%1$d జార్లు షాప్‌లో</string>
     <string name="vend_invite_sub">డ్రైవర్లు Boondh Driver యాప్‌లో స్వయంగా సైన్ అప్ అవుతారు. అయ్యాక, వారి మొబైల్ నంబర్‌తో ఇక్కడ జోడించండి.</string>
     <string name="vend_jar">జార్</string>
     <string name="vend_jar_back_within">జార్ ఈ గడువులో తిరిగి రావాలి</string>
@@ -509,6 +511,9 @@
     <string name="vend_next_holiday">తదుపరి: %1$s</string>
     <string name="vend_next_payout">మీ తదుపరి చెల్లింపులో వస్తుంది.</string>
     <string name="vend_next_payout_label">తదుపరి చెల్లింపు</string>
+    <string name="vend_taken_at_door">ఇంటి వద్ద మీరు తీసుకున్న నగదు, UPI</string>
+    <string name="vend_share_less_door">మీ వాటా %1$s, ఇంటి వద్ద తీసుకున్న %2$s తీసివేసి</string>
+    <string name="vend_owe_boondh">నగదు ఆర్డర్ల వల్ల మీ వాటా కంటే %1$s ఎక్కువ మీ దగ్గర ఉంది. అది మీ తదుపరి చెల్లింపుల నుండి తగ్గుతుంది.</string>
     <string name="vend_next_sell">తర్వాత · మీరు అమ్మేవి</string>
     <string name="vend_no_claims">క్లెయిమ్‌లు లేవు</string>
     <string name="vend_no_claims_sub">డ్రైవర్ ఫోటో ఉన్న పికప్ నుండి మొదలుపెట్టండి.</string>

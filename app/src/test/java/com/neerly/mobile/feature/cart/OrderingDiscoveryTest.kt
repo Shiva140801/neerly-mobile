@@ -60,6 +60,15 @@ class OrderingDiscoveryTest {
         assertEquals(2, SlotPickerLogic.initialDay(all, DeliverySlot(LocalDate.of(2026, 11, 8), LocalTime.of(6, 0), LocalTime.of(9, 0))))
     }
 
+    // 4:15 PM: the 5–9 PM window is shut to bookings (an hour's notice) but hasn't started.
+    @Test fun noteOf_insideTheBookingNotice_isTooLate_notPassed() {
+        val day = SlotDayDto("2026-12-24", true, opensAt = "06:00", closesAt = "21:00", slots = listOf(
+            slot("06:00", "09:00", "PASSED"), slot("17:00", "21:00", "PASSED")))
+        val at = java.time.LocalDateTime.of(2026, 12, 24, 16, 15)
+        assertEquals(SlotPickerLogic.Note.Passed, SlotPickerLogic.noteOf(day, day.slots[0], at))
+        assertEquals(SlotPickerLogic.Note.TooLate, SlotPickerLogic.noteOf(day, day.slots[1], at))
+    }
+
     @Test fun noteOf_saysWhyAWindowIsShut() {
         assertEquals(SlotPickerLogic.Note.Shuts(LocalTime.of(13, 0)), SlotPickerLogic.noteOf(sunday, sunday.slots[2]))
         assertEquals(SlotPickerLogic.Note.ShopClosed("Diwali"), SlotPickerLogic.noteOf(diwali, diwali.slots[0]))

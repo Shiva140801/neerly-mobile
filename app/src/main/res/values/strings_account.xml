@@ -89,7 +89,7 @@
     <string name="acct_refunds_go_source">Refunds go back to how you paid.</string>
     <string name="acct_refunds_change_dest">Change where refunds go</string>
     <string name="acct_refunds_empty">No refunds</string>
-    <string name="acct_refunds_empty_body">Money back from cancelled orders and returned jars shows up here.</string>
+    <string name="acct_refunds_empty_body">Money for orders paid from your wallet goes straight back into the wallet — see it there. Refunds to UPI or card show up here.</string>
     <string name="acct_refunds_on_way">On the way</string>
     <string name="acct_refunds_attention">Needs attention</string>
     <string name="acct_refunds_done">Done</string>

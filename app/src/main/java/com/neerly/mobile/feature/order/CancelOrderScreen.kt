@@ -217,7 +217,7 @@ fun CancelOrderScreen(onBack: () -> Unit, onRefunds: () -> Unit, onRefundSetting
                     HorizontalDivider(color = NeerlyColors.Ink200)
                     InfoRow(stringResource(R.string.cust_cx_back_to_you), trailing = q.refund.rupees(), trailingColor = NeerlyColors.Ok)
                     Text(stringResource(R.string.cust_cx_goes_to, destination), fontSize = 13.sp, color = NeerlyColors.Ink600)
-                    if (o.paymentMethod != "WALLET") TextButton(onClick = onRefundSetting, contentPadding = PaddingValues(0.dp)) {
+                    if (o.paymentMethod != "WALLET") TextButton(onClick = onRefundSetting, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp)) {
                         Text(stringResource(R.string.cust_cx_change_dest), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold)
                     }
                 }
@@ -256,7 +256,7 @@ fun CancelOrderScreen(onBack: () -> Unit, onRefunds: () -> Unit, onRefundSetting
                     HorizontalDivider(color = NeerlyColors.Ink200)
                     InfoRow(stringResource(R.string.cust_cx_back_to_you), trailing = q.refund.rupees(), trailingColor = NeerlyColors.Ok)
                     Text(stringResource(R.string.cust_cx_goes_to, destination), fontSize = 13.sp, color = NeerlyColors.Ink600)
-                    if (o.paymentMethod != "WALLET") TextButton(onClick = onRefundSetting, contentPadding = PaddingValues(0.dp)) {
+                    if (o.paymentMethod != "WALLET") TextButton(onClick = onRefundSetting, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp)) {
                         Text(stringResource(R.string.cust_cx_change_dest), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.SemiBold)
                     }
                 }

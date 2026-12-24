@@ -176,13 +176,15 @@ fun VendorDetailScreen(
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(listOfNotNull(p.brand, p.name).joinToString(" · "), fontSize = 17.sp, fontWeight = FontWeight.Bold,
                                             color = if (soldOut) NeerlyColors.Ink600 else NeerlyColors.Ink900)
-                                        Text(when {
+                                        // No line at all when there is nothing to say (an empty line left a gap above the price).
+                                        val sub = when {
                                             soldOut -> stringResource(R.string.cust_shop_sold_out)
                                             !p.description.isNullOrBlank() -> p.description
                                             p.allowTransferAndReturn -> stringResource(R.string.cust_shop_swap)
                                             p.depositAmount != null -> stringResource(R.string.cust_shop_deposit, p.depositAmount.asRupees())
                                             else -> ""
-                                        }, fontSize = 14.sp, color = if (soldOut) NeerlyColors.Err else NeerlyColors.Ink600,
+                                        }
+                                        if (sub.isNotEmpty()) Text(sub, fontSize = 14.sp, color = if (soldOut) NeerlyColors.Err else NeerlyColors.Ink600,
                                             fontWeight = if (soldOut) FontWeight.SemiBold else FontWeight.Normal)
                                         if (!soldOut) Text(p.price.asRupees(), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
                                     }

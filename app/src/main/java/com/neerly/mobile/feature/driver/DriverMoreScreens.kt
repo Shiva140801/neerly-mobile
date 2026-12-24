@@ -51,7 +51,7 @@ private val SOS_RED = Color(0xFF9E2F22)
  * TalkBack users get a regular click action that opens the SOS screen, where they hold again.
  */
 @Composable
-fun SosHoldButton(onSend: () -> Unit, modifier: Modifier = Modifier, label: String = stringResource(R.string.drv_sos_hold_label)) {
+fun SosHoldButton(onSend: () -> Unit, modifier: Modifier = Modifier, label: String = stringResource(R.string.drv_sos_hold_short)) { // the button adds " · SOS" ("Hold 3 s for SOS · SOS")
     val sosCd = stringResource(R.string.drv_sos_cd)
     val sendLabel = stringResource(R.string.drv_sos_send)
     var holding by remember { mutableStateOf(false) }

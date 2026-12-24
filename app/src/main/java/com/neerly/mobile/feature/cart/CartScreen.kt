@@ -113,11 +113,11 @@ fun CartScreen(
                 currentReason = promo.error,
                 onQuote = { vm.quotePromo(it, isFirstOrder = false) },
                 onRemove = { vm.removePromo() }
-            ) else TextButton(onClick = { showPromo = true }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+            ) else TextButton(onClick = { showPromo = true }, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp).heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.cust_cart2_have_promo), color = NeerlyColors.CustomerPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
         }
-        item { TextButton(onClick = { vm.clearCart() }, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+        item { TextButton(onClick = { vm.clearCart() }, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp).heightIn(min = 48.dp)) {
             Text(stringResource(R.string.cust_cart_empty_action), color = NeerlyColors.Err, fontSize = 15.sp) } }
     }
     if (picking) AddressSheet(addresses, cart.addressId,
@@ -206,7 +206,7 @@ private fun AddressSheet(list: List<com.neerly.mobile.data.dto.AddressResponse>,
                     }
                 }
             }
-            TextButton(onClick = onAdd, contentPadding = PaddingValues(0.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = onAdd, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp).heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.cust_cart2_add_new), color = NeerlyColors.CustomerPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
         }

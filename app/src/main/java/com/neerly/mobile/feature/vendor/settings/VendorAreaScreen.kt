@@ -136,10 +136,12 @@ fun VendorAreaScreen(onBack: () -> Unit, vm: VendorAreaViewModel = hiltViewModel
             if (s.pincodes.isEmpty()) Text(stringResource(R.string.vend_add_one_pincode), fontSize = 13.sp, color = NeerlyColors.Warn)
         }
         item {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Bottom-aligned and as tall as the box: the field's floating label sits above it, and
+            // the button was centred on the label too — shorter and higher than the box.
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = s.draft, onValueChange = vm::type, label = { Text(stringResource(R.string.vend_add_pincode)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
-                SecondaryButton(stringResource(R.string.vend_add), vm::add, enabled = s.draftValid, modifier = Modifier.width(96.dp))
+                SecondaryButton(stringResource(R.string.vend_add), vm::add, enabled = s.draftValid, modifier = Modifier.width(96.dp).height(56.dp))
             }
         }
         item { SectionLabel(stringResource(R.string.vend_how_far)) }

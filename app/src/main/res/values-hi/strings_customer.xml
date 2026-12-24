@@ -526,6 +526,7 @@
     <string name="cust_slot_note_filling">भर रहा है</string>
     <string name="cust_slot_note_full">भर गया</string>
     <string name="cust_slot_note_passed">समय निकल गया</string>
+    <string name="cust_slot_note_too_late">बुकिंग का समय निकल गया</string>
     <string name="cust_slot_note_closed">दुकान बंद</string>
     <string name="cust_slot_note_closed_for">दुकान बंद · %1$s</string>
     <string name="cust_slot_note_shuts">दुकान %1$s बंद होती है</string>
@@ -802,6 +803,7 @@
     <string name="cust_ps_each">%1$s प्रति नग</string>
     <string name="cust_ps_bill_item">%1$d × %2$s</string>
     <string name="cust_ps_jar_deposit">जार जमा</string>
+    <string name="cust_ps_delivery_in_cart">डिलीवरी का शुल्क कार्ट में जुड़ेगा।</string>
     <string name="cust_ps_pay_today_line">आज आप देंगे</string>
     <string name="cust_ps_close">बंद करें</string>
     <string name="cust_oos_tomorrow">कल</string>

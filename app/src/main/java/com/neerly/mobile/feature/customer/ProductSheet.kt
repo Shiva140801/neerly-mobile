@@ -723,6 +723,8 @@ private fun BillCard(qty: Int, price: BigDecimal, waterTotal: BigDecimal, deposi
             Text(payToday.asRupees(), fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, fontSize = 24.sp,
                 fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
         }
+        // The cart then showed ₹75 against this ₹50: the trip is charged per order, not per jar.
+        Text(stringResource(R.string.cust_ps_delivery_in_cart), fontSize = 13.sp, color = NeerlyColors.Ink600)
     }
 }
 

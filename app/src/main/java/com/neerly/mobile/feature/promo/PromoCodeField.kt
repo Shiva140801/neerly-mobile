@@ -63,18 +63,22 @@ fun PromoCodeField(
                 }
             }
         } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Button as tall as the field beside it (it was a 40dp pill next to a 56dp box).
+            Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = code,
                     onValueChange = { code = it.uppercase() },
                     modifier = Modifier.weight(1f),
                     placeholder = { Text(stringResource(R.string.cust_promo_enter)) },
-                    singleLine = true
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
                 )
                 Spacer(Modifier.width(NeerlySpacing.x2))
                 Button(
                     onClick = { if (code.isNotBlank()) onQuote(code.trim()) },
                     enabled = code.isNotBlank(),
+                    modifier = Modifier.fillMaxHeight(),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = NeerlyColors.CustomerPrimary)
                 ) { Text(stringResource(R.string.cust_apply)) }
             }

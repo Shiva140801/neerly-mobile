@@ -89,7 +89,7 @@
     <string name="acct_refunds_go_source">రీఫండ్‌లు మీరు చెల్లించిన విధానానికే వెళ్తాయి.</string>
     <string name="acct_refunds_change_dest">రీఫండ్ ఎక్కడికి వెళ్ళాలో మార్చండి</string>
     <string name="acct_refunds_empty">రీఫండ్‌లు లేవు</string>
-    <string name="acct_refunds_empty_body">రద్దైన ఆర్డర్లు, తిరిగి ఇచ్చిన జార్ల డబ్బు ఇక్కడ కనిపిస్తుంది.</string>
+    <string name="acct_refunds_empty_body">వాలెట్ నుండి చెల్లించిన ఆర్డర్ల డబ్బు వెంటనే వాలెట్‌కే తిరిగి వస్తుంది — అక్కడ చూడండి. UPI లేదా కార్డ్‌కు తిరిగి వచ్చే డబ్బు ఇక్కడ కనిపిస్తుంది.</string>
     <string name="acct_refunds_on_way">దారిలో ఉంది</string>
     <string name="acct_refunds_attention">చూడాల్సి ఉంది</string>
     <string name="acct_refunds_done">పూర్తయింది</string>

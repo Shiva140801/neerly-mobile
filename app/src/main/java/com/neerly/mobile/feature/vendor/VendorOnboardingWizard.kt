@@ -113,6 +113,7 @@ private fun ShopStep(s: VendorSetupUiState, vm: VendorOnboardingViewModel) {
                     // Board VShopPin: drag the map until the pin sits on the shop door.
                     com.neerly.mobile.core.maps.PinPicker(
                         target = com.google.android.gms.maps.model.LatLng(f.lat ?: SHOP_PIN_START_LAT, f.lng ?: SHOP_PIN_START_LNG),
+                        zoom = if (f.lat != null) 17f else 12f,
                         onSettled = vm::pinMoved,
                         description = stringResource(R.string.vend_map_desc),
                         pinColor = NeerlyColors.VendorPrimary
@@ -362,6 +363,7 @@ private fun Field(label: String, value: String, keyboard: KeyboardType = Keyboar
         label = { Text(label) }, keyboardOptions = KeyboardOptions(keyboardType = keyboard, capitalization = caps))
 }
 
-// Where the shop map opens before a fix: Hyderabad city centre.
-private const val SHOP_PIN_START_LAT = 17.4239
-private const val SHOP_PIN_START_LNG = 78.4738
+// Where the shop map opens before a fix: Hyderabad city centre, on land (17.4239, 78.4738
+// was the middle of Hussain Sagar — the map showed only water).
+private const val SHOP_PIN_START_LAT = 17.3850
+private const val SHOP_PIN_START_LNG = 78.4867

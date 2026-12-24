@@ -573,7 +573,13 @@ fun NeerlyNavHost(nav: NavHostController, cartStore: CartStore, tokenStore: Toke
                 onBack = { nav.popBackStack() },
                 onRerouted = { id -> nav.navigate(Routes.orderTracking(id)) { popUpTo(Routes.OrderTracking) { inclusive = true } } },
                 onPickLaterSlot = { nav.navigate(Routes.Cart); nav.navigate(Routes.SlotPicker) },
-                onDrop = { nav.popBackStack(Routes.OrderTracking, inclusive = true) }
+                // From the order-placed screen there is no tracking page underneath, and the pop
+                // did nothing — "Drop this order" looked dead. Home is where dropping it lands.
+                onDrop = {
+                    if (!nav.popBackStack(Routes.OrderTracking, inclusive = true)) {
+                        nav.navigate(Routes.CustomerHome) { popUpTo(Routes.CustomerHome) { inclusive = true }; launchSingleTop = true }
+                    }
+                }
             )
         }
         composable(Routes.Redeliver) {

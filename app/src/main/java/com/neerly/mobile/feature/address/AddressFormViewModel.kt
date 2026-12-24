@@ -313,8 +313,10 @@ data class MatchRow(val match: PlaceMatch, val savedAs: String? = null, val serv
 
 // Hussain Sagar / Hyderabad city centre — sane fallback pin that passes the
 // backend's India-bounds lat/lng validation until the Maps picker is wired.
-private const val HYDERABAD_LAT = 17.4239
-private const val HYDERABAD_LNG = 78.4738
+// Before the customer has a spot: the city, on land. This was the middle of Hussain Sagar —
+// at street zoom the map showed only water, with the pin on the lake.
+private const val HYDERABAD_LAT = 17.3850
+private const val HYDERABAD_LNG = 78.4867
 
 data class AddressFormUiState(
     val editing: Boolean = false,

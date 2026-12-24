@@ -79,7 +79,12 @@ data class VendorOrderView(
     /** What the customer gave as the reason, when they cancelled (board VCustCancelled). */
     val cancelReason: String? = null,
     /** Status history, detail view only. */
-    val timeline: List<VendorOrderStep> = emptyList()
+    val timeline: List<VendorOrderStep> = emptyList(),
+    /** The bill's parts (null from an older backend: delivery is then what's left after the items). */
+    val deliveryFee: BigDecimal? = null,
+    val surgeSurcharge: BigDecimal = BigDecimal.ZERO,
+    /** Promo money off — Boondh's offer; the shop's sale and earning don't lose it. */
+    val discount: BigDecimal = BigDecimal.ZERO
 ) {
     val paidOnline get() = paymentStatus != "COD"
     val itemsLine get() = items.joinToString(", ") { "${it.quantity} × ${it.productName}" }

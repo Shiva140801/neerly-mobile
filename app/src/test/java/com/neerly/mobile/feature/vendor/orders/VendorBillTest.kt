@@ -18,6 +18,31 @@ class VendorBillTest {
         assertEquals(BigDecimal("25"), delivery)
         assertEquals(BigDecimal("23.01"), cut)
     }
+
+    // Order 0136 as Sri Ganesh saw it: ₹85 jar + ₹25 delivery + ₹42.50 busy-hour = ₹152.50.
+    @Test fun busyHourChargeIsItsOwnLine_notPartOfDelivery() {
+        val o = VendorOrderView(id = "o", orderNumber = "NEE-0136", status = "VENDOR_ASSIGNED", placedAt = "2026-12-24T10:23:25Z",
+            items = listOf(VendorOrderLine(productId = "p", productName = "Mineral Plus 20L Jar", quantity = 1, unitPrice = BigDecimal("85"))),
+            orderValue = BigDecimal("152.50"), yourEarning = BigDecimal("134.50"),
+            deliveryFee = BigDecimal("25.00"), surgeSurcharge = BigDecimal("42.50"))
+        val bill = vendorBill(o)
+        assertEquals(BigDecimal("25.00"), bill.delivery)
+        assertEquals(BigDecimal("42.50"), bill.busyHour)
+        assertEquals(BigDecimal("152.50"), bill.sale)
+    }
+
+    // ₹80 jar + ₹25 delivery, ₹50 off with a Boondh code: the customer pays ₹55, the shop's sale is still ₹105.
+    @Test fun boondhOfferIsAddedBackToTheShopsSale() {
+        val o = VendorOrderView(id = "o", orderNumber = "NEE-2", status = "VENDOR_ACCEPTED", placedAt = "2026-12-24T10:00:00Z",
+            items = listOf(VendorOrderLine(productId = "p", productName = "20L Jar", quantity = 1, unitPrice = BigDecimal("80"))),
+            orderValue = BigDecimal("55"), yourEarning = BigDecimal("92.61"),
+            deliveryFee = BigDecimal("25"), discount = BigDecimal("50"))
+        val bill = vendorBill(o)
+        assertEquals(BigDecimal("105"), bill.sale)
+        assertEquals(BigDecimal("25"), bill.delivery)
+        assertEquals(BigDecimal("12.39"), bill.boondhCut)
+        assertEquals(BigDecimal("50"), bill.offer)
+    }
 }
 
 class LiveOffersTest {

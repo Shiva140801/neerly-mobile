@@ -15,6 +15,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
@@ -113,7 +114,7 @@ internal fun feedGlyphOf(category: String): String = when (category.uppercase())
     "JARS", "DEPOSIT" -> "CLOCK"
     "WALLET", "PAYMENT", "REFUND" -> "MONEY"
     "SAFETY", "SECURITY" -> "ALERT"
-    else -> "PERSON"   // order, shop and driver updates: whoever it's from
+    else -> "PERSON"   // order, shop and driver updates
 }
 
 @Composable
@@ -128,8 +129,9 @@ private fun FeedRow(item: FeedItem, last: Boolean, onOpen: () -> Unit) {
             else -> NeerlyColors.WarnSoft
         }, CircleShape).align(Alignment.Top), contentAlignment = Alignment.Center) {
             when (glyph) {
-                FeedGlyph.PERSON -> Text((item.subject ?: item.body).trim().take(1).uppercase(), fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                    fontWeight = FontWeight.Bold, fontSize = 20.sp, color = NeerlyColors.Warn)
+                // Was the headline's first letter — "D" for "Delivered…", "Y" for "Your shop…":
+                // a letter that named no one. Order updates get the delivery van.
+                FeedGlyph.PERSON -> Icon(androidx.compose.material.icons.Icons.Outlined.LocalShipping, null, tint = NeerlyColors.Warn)
                 FeedGlyph.CLOCK -> Icon(androidx.compose.material.icons.Icons.Outlined.Schedule, null, tint = NeerlyColors.Warn)
                 FeedGlyph.REPEAT -> Icon(androidx.compose.material.icons.Icons.Filled.Autorenew, null, tint = NeerlyColors.CustomerPrimary)
                 FeedGlyph.MONEY -> Icon(androidx.compose.material.icons.Icons.Filled.Check, null, tint = NeerlyColors.Ok)

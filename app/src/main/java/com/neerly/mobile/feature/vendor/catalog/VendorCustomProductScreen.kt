@@ -175,7 +175,7 @@ fun VendorCustomProductScreen(
                     label = { Text(stringResource(R.string.vend_cp_name)) }, singleLine = true,
                     shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
                 if (f.name.isNotBlank() && suggested != null && f.name != suggested) {
-                    TextButton(onClick = { vm.update { copy(name = "") } }, contentPadding = PaddingValues(0.dp)) {
+                    TextButton(onClick = { vm.update { copy(name = "") } }, contentPadding = PaddingValues(0.dp), modifier = Modifier.widthIn(min = 1.dp)) {
                         Text(stringResource(R.string.vend_cp_use_suggested, suggested), color = NeerlyColors.VendorPrimary, fontSize = 13.sp)
                     }
                 }

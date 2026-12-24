@@ -95,6 +95,8 @@ fun AddressFormScreen(
                 if (com.neerly.mobile.core.maps.pinPickerAvailable) {
                     com.neerly.mobile.core.maps.PinPicker(
                         target = com.google.android.gms.maps.model.LatLng(s.latitude, s.longitude),
+                        // No spot yet: a city view to find the area in, not one street of the default.
+                        zoom = if (s.locationCaptured || s.editing) 17f else 12f,
                         onSettled = vm::pinMoved,
                         description = stringResource(R.string.cust_addr_map_desc),
                         pinColor = NeerlyColors.CustomerPrimary

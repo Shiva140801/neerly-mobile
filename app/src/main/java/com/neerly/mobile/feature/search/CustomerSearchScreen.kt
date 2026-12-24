@@ -388,7 +388,7 @@ private fun ProductGroupRow(group: SearchProductGroup, query: String, onOpenVend
 /** "4.6 ★ · 1.2 km" — only the parts the server knows. */
 internal fun offerDetail(o: com.neerly.mobile.data.dto.SearchOffer, km: (String) -> String = { "$it km" }): String = listOfNotNull(
     o.rating?.let { "${it.setScale(1, java.math.RoundingMode.HALF_UP)} ★" },
-    o.distanceKm?.let { km(it.setScale(1, java.math.RoundingMode.HALF_UP).toPlainString()) }
+    o.distanceKm?.let { km(com.neerly.mobile.core.util.kmNumber(it)) }
 ).joinToString(" · ")
 
 /** Board Search supplier row: serif initials, the name, "4.7 ★ · 2.1 km". */
@@ -403,7 +403,7 @@ private fun VendorResultRow(vendor: SearchVendorHit, query: String, onClick: () 
             val bits = listOfNotNull(
                 vendor.rating?.let { "${it.setScale(1, java.math.RoundingMode.HALF_UP)} ★" },
                 vendor.etaMinutesMin?.let { lo -> stringResource(R.string.cust_home_eta, lo, vendor.etaMinutesMax ?: lo) },
-                vendor.distanceKm?.let { kmFmt.replace("%s", it.setScale(1, java.math.RoundingMode.HALF_UP).toPlainString()) }
+                vendor.distanceKm?.let { kmFmt.replace("%s", com.neerly.mobile.core.util.kmNumber(it)) }
             ).joinToString(" · ")
             Text(bits.ifBlank { stringResource(R.string.cust_search_tap_stock) }, fontSize = 15.sp, color = NeerlyColors.Ink600)
         }
