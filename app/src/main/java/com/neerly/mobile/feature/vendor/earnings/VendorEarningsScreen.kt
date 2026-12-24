@@ -127,13 +127,20 @@ private fun Overview(state: VendorEarningsUiState, onBack: (() -> Unit)?, vm: Ve
                     fontSize = 13.sp, color = NeerlyColors.Ink600)
             }
         }
+        if (state.fineLines.isNotEmpty()) item {
+            BoondhCard {
+                InfoRow(pluralStringResource(R.plurals.vend_fines_n, state.fineLines.size, state.fineLines.size),
+                    trailing = "−" + state.fineTotal.abs().rupees(), trailingColor = NeerlyColors.Err)
+                Text(stringResource(R.string.vend_fines_note), fontSize = 13.sp, color = NeerlyColors.Ink600)
+            }
+        }
         if (state.lines.isNotEmpty()) {
             item { SectionLabel(stringResource(R.string.vend_recent)) }
             state.lines.take(15).forEach { l -> item(key = l.id) {
-                InfoRow(stringResource(if (l.isTripPay) R.string.vend_trip_pay_line else R.string.vend_order_word),
+                InfoRow(stringResource(when { l.isTripPay -> R.string.vend_trip_pay_line; l.isFine -> R.string.vend_fine_line; else -> R.string.vend_order_word }),
                     listOfNotNull(shortDay(l.deliveryDate), stringResource(if (l.paidOut) R.string.vend_paid_out else R.string.vend_in_next_payout)).joinToString(" · "),
-                    (if (l.isTripPay) "+" else "") + l.netPayable.rupees(),
-                    if (l.isTripPay) NeerlyColors.Ok else NeerlyColors.Ink900)
+                    when { l.isTripPay -> "+" + l.netPayable.rupees(); l.isFine -> "−" + l.netPayable.abs().rupees(); else -> l.netPayable.rupees() },
+                    when { l.isTripPay -> NeerlyColors.Ok; l.isFine -> NeerlyColors.Err; else -> NeerlyColors.Ink900 })
             } }
         }
     }

@@ -98,6 +98,45 @@ class VendorOrderDetailViewModel @Inject constructor(
         }
     }
 
+    /** PRD v2 §14.3 — open the warning: the server says what it costs before anything happens. */
+    fun openCancel() {
+        _state.value = _state.value.copy(working = true, error = null, note = null)
+        viewModelScope.launch {
+            runCatching { ops.cancelQuote(orderId) }
+                .onSuccess { q ->
+                    _state.value = if (q.allowed) _state.value.copy(working = false, cancelQuote = q, cancelReason = null, cancelNote = "")
+                    else _state.value.copy(working = false, error = q.reason ?: strings.get(R.string.vend_err_cancel))
+                }
+                .onFailure { _state.value = _state.value.copy(working = false,
+                    error = it.userMessage(context = "cancel quote", fallback = strings.get(R.string.vend_err_cancel))) }
+        }
+    }
+
+    fun toastShown() { _state.value = _state.value.copy(toast = null) }
+    fun closeCancel() { _state.value = _state.value.copy(cancelQuote = null) }
+    fun pickCancelReason(r: ShopCancelReason) { _state.value = _state.value.copy(cancelReason = r) }
+    fun typeCancelNote(t: String) { _state.value = _state.value.copy(cancelNote = t.take(300)) }
+
+    fun confirmCancel() {
+        val r = _state.value.cancelReason ?: return
+        _state.value = _state.value.copy(working = true, error = null)
+        viewModelScope.launch {
+            runCatching { ops.cancel(orderId, ShopCancelBody(r.code, _state.value.cancelNote.trim().ifBlank { null })) }
+                .onSuccess { res ->
+                    val until = res.pausedUntil?.let { com.neerly.mobile.core.design.shortDay(it) }
+                    _state.value = _state.value.copy(working = false, cancelQuote = null,
+                        toast = if (until != null) strings.get(R.string.vend_cancel_done_paused, until) else strings.get(R.string.vend_cancel_done))
+                    load()
+                }
+                .onFailure { e ->
+                    val err = com.neerly.mobile.feature.driver.ServerError.of(e)
+                    _state.value = _state.value.copy(working = false, cancelQuote = null,
+                        error = err?.message ?: e.userMessage(context = "shop cancel", fallback = strings.get(R.string.vend_err_cancel)))
+                    load()
+                }
+        }
+    }
+
     private fun act(fallback: String, call: suspend () -> Unit) {
         _state.value = _state.value.copy(working = true, error = null)
         viewModelScope.launch {
@@ -117,8 +156,16 @@ data class VendorOrderDetailUiState(
     val pickedDriver: String? = null,
     val working: Boolean = false,
     val note: String? = null,
-    val error: String? = null
+    val error: String? = null,
+    /** The cancel warning is open (PRD v2 §14.3). */
+    val cancelQuote: ShopCancelQuote? = null,
+    val cancelReason: ShopCancelReason? = null,
+    val cancelNote: String = "",
+    /** Shown once as a toast, then cleared. */
+    val toast: String? = null
 ) {
+    /** Accepted and still in the shop: the only time the shop itself may cancel. */
+    val canCancel get() = order?.status in setOf("VENDOR_ACCEPTED", "PREPARING")
     val needsDriver get() = order?.let { it.driverId == null && it.status in setOf("VENDOR_ACCEPTED", "PREPARING") } == true
     /** Drivers who can go now first: on shift, then off; someone mid-drop last. */
     val driversByReadiness get() = team.sortedBy { when (it.liveStatus) { "ON_SHIFT" -> 0; "OFF" -> 1; else -> 2 } }

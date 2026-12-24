@@ -129,4 +129,7 @@ data class VendorEarningsUiState(
     /** Trip pay for orders cancelled after pickup, kept apart from water sales. */
     val tripPayLines: List<EarningLine> get() = lines.filter { it.isTripPay }
     val tripPayTotal: BigDecimal get() = tripPayLines.fold(BigDecimal.ZERO) { a, l -> a + l.netPayable }
+    /** Fines for cancelling after accepting, shown on their own (amounts are negative). */
+    val fineLines: List<EarningLine> get() = lines.filter { it.isFine }
+    val fineTotal: BigDecimal get() = fineLines.fold(BigDecimal.ZERO) { a, l -> a + l.netPayable }
 }

@@ -62,6 +62,8 @@ data class EarningLine(
     val entryType: String = "ORDER"
 ) {
     val isTripPay: Boolean get() = entryType == "LATE_CANCEL_TRIP"
+    /** Negative: the shop cancelled an order after accepting it (PRD v2 §14.3). */
+    val isFine: Boolean get() = entryType == "SHOP_CANCEL_FINE"
 }
 
 @JsonClass(generateAdapter = true)

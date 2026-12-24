@@ -1204,4 +1204,33 @@
     <string name="vend_deliver_window">%1$s, %2$s కి అందించాలి</string>
     <string name="vend_second_try">%1$s కి రెండో ప్రయత్నం — మొదటిసారి అందలేదు, అందుకే దాని జార్లు మీ దగ్గరికి తిరిగొచ్చాయి.</string>
     <string name="vend_second_try_short">రెండో ప్రయత్నం</string>
+    <string name="vend_cancel_order_cta">ఈ ఆర్డర్ రద్దు చేయండి</string>
+    <string name="vend_cancel_title">అంగీకరించిన ఆర్డర్ రద్దు చేయాలా?</string>
+    <string name="vend_cancel_fine_body">అంగీకరించిన ఆర్డర్ రద్దు చేస్తే %1$s జరిమానా, మీ షాప్‌పై ఒక స్ట్రైక్ పడుతుంది. జరిమానా క్షమాపణగా కస్టమర్‌కు వెళ్తుంది, మీ తదుపరి చెల్లింపులో తగ్గుతుంది.</string>
+    <string name="vend_cancel_refund_paid">కస్టమర్‌కు వారి %1$s తిరిగి వస్తాయి.</string>
+    <string name="vend_cancel_refund_cash">కస్టమర్ ఇంకా చెల్లించలేదు, కాబట్టి ఏమీ తిరిగి వెళ్లదు.</string>
+    <string name="vend_cancel_strike_count">%3$d రోజుల్లో ఇది %2$d లో స్ట్రైక్ %1$d అవుతుంది.</string>
+    <string name="vend_cancel_strike_pause">ఇది %2$d లో స్ట్రైక్ %1$d: మీ షాప్ %3$d రోజులు ఆర్డర్లు తీసుకోదు.</string>
+    <string name="vend_cancel_why">ఎందుకు రద్దు చేస్తున్నారు?</string>
+    <string name="vend_cancel_r_product">సరుకు అందుబాటులో లేదు</string>
+    <string name="vend_cancel_r_staff">సిబ్బంది సమస్య</string>
+    <string name="vend_cancel_r_emergency">అత్యవసర పరిస్థితి</string>
+    <string name="vend_cancel_r_other">ఇతర</string>
+    <string name="vend_cancel_note">మరింత చెప్పండి (ఐచ్ఛికం)</string>
+    <string name="vend_cancel_keep">ఆర్డర్ ఉంచండి</string>
+    <string name="vend_cancel_confirm">ఆర్డర్ రద్దు చేయండి</string>
+    <string name="vend_cancelling">రద్దు అవుతోంది…</string>
+    <string name="vend_cancel_done">ఆర్డర్ రద్దయింది. కస్టమర్‌కు డబ్బు తిరిగి ఇచ్చాం.</string>
+    <string name="vend_cancel_done_paused">ఆర్డర్ రద్దయింది. కస్టమర్‌కు డబ్బు తిరిగి ఇచ్చాం. మీ షాప్ %1$s వరకు ఆగింది.</string>
+    <string name="vend_err_cancel">ఆర్డర్ రద్దు కాలేదు. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="vend_status_cancelled_shop">మీరు రద్దు చేశారు</string>
+    <string name="vend_your_reason">మీ కారణం</string>
+    <string name="vend_shop_cancel_fine">మీ జరిమానా</string>
+    <string name="vend_shop_cancel_fine_sub">కస్టమర్‌కు, తదుపరి చెల్లింపులో తగ్గుతుంది</string>
+    <string name="vend_fine_line">జరిమానా · మీరు ఆర్డర్ రద్దు చేశారు</string>
+    <string name="vend_fines_note">అంగీకరించాక రద్దు చేసినందుకు కస్టమర్‌కు ఇచ్చారు. ఇది మీ తదుపరి చెల్లింపులో తగ్గుతుంది.</string>
+    <plurals name="vend_fines_n">
+        <item quantity="one">జరిమానా · %1$d రద్దు చేసిన ఆర్డర్</item>
+        <item quantity="other">జరిమానా · %1$d రద్దు చేసిన ఆర్డర్లు</item>
+    </plurals>
 </resources>

@@ -78,6 +78,9 @@ data class VendorOrderView(
     val customerOrderCount: Int? = null,
     /** What the customer gave as the reason, when they cancelled (board VCustCancelled). */
     val cancelReason: String? = null,
+    /** Set when the shop itself cancelled after accepting: its reason code and the fine it paid. */
+    val shopCancelReason: String? = null,
+    val shopCancelFine: BigDecimal = BigDecimal.ZERO,
     /** Status history, detail view only. */
     val timeline: List<VendorOrderStep> = emptyList(),
     /** The bill's parts (null from an older backend: delivery is then what's left after the items). */
@@ -124,6 +127,46 @@ interface VendorOpsApi {
     @GET("api/v1/vendor/earnings/orders/{id}") suspend fun earning(@Path("id") id: String): VendorOrderEarning
     @GET("api/v1/vendor/team") suspend fun team(): List<VendorTeamLive>
     @GET("api/v1/vendor/business/status") suspend fun businessStatus(): VendorBusinessStatus
+    /** PRD v2 §14.3: the warning before cancelling an accepted order — fine, refund, strikes. */
+    @GET("api/v1/vendor/orders/{id}/cancel-quote") suspend fun cancelQuote(@Path("id") id: String): ShopCancelQuote
+    @retrofit2.http.POST("api/v1/vendor/orders/{id}/cancel") suspend fun cancel(@Path("id") id: String, @retrofit2.http.Body body: ShopCancelBody): ShopCancelResult
+}
+
+@JsonClass(generateAdapter = true)
+data class ShopCancelQuote(
+    val allowed: Boolean,
+    val reason: String? = null,
+    val fine: BigDecimal = BigDecimal.ZERO,
+    val refund: BigDecimal = BigDecimal.ZERO,
+    val paymentMethod: String = "",
+    val strikes: Int = 0,
+    val strikeLimit: Int = 0,
+    val strikeWindowDays: Int = 30,
+    val pauseDays: Int = 0,
+    val pausesShop: Boolean = false
+)
+
+@JsonClass(generateAdapter = true)
+data class ShopCancelBody(val reason: String, val note: String? = null)
+
+@JsonClass(generateAdapter = true)
+data class ShopCancelResult(
+    val orderId: String,
+    val status: String,
+    val fine: BigDecimal = BigDecimal.ZERO,
+    val refund: BigDecimal = BigDecimal.ZERO,
+    val strikes: Int = 0,
+    val strikeLimit: Int = 0,
+    val pausedUntil: String? = null
+)
+
+/** The four reasons the UX flow offers, in its order. */
+enum class ShopCancelReason(val code: String, @androidx.annotation.StringRes val label: Int) {
+    PRODUCT("PRODUCT_UNAVAILABLE", R.string.vend_cancel_r_product),
+    STAFF("STAFF_ISSUE", R.string.vend_cancel_r_staff),
+    EMERGENCY("EMERGENCY", R.string.vend_cancel_r_emergency),
+    OTHER("OTHER", R.string.vend_cancel_r_other);
+    companion object { fun of(code: String?) = entries.firstOrNull { it.code == code } }
 }
 
 @Module

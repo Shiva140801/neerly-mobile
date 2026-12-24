@@ -4,6 +4,7 @@ import com.neerly.mobile.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +23,9 @@ fun VendorOrderDetailScreen(onBack: () -> Unit, vm: VendorOrderDetailViewModel =
     val s by vm.state.collectAsState()
     val o = s.order
     com.neerly.mobile.core.design.OnReturn(vm::load)
+    // UX: "Order cancelled. Customer refunded." as a toast — the page itself scrolls back to the top.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(s.toast) { s.toast?.let { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_LONG).show(); vm.toastShown() } }
     com.neerly.mobile.core.util.LivePoll(o != null && o.status !in setOf("DELIVERED", "CANCELLED", "FAILED"), com.neerly.mobile.data.config.LocalAppConfig.current.liveRefreshMs) { vm.load() }
     com.neerly.mobile.core.util.OnLiveChange({ it.orderId == null || it.orderId == o?.id }) { vm.load() }
     BoondhPage(
@@ -41,6 +45,7 @@ fun VendorOrderDetailScreen(onBack: () -> Unit, vm: VendorOrderDetailViewModel =
         if (o == null) { item { LoadState(s.loading, s.error, vm::load) }; return@BoondhPage }
         item {
             Pill(when {
+                o.status == "CANCELLED" && o.shopCancelReason != null -> stringResource(R.string.vend_status_cancelled_shop)
                 o.status == "CANCELLED" -> stringResource(R.string.vend_status_cancelled_customer)
                 s.needsDriver && o.status == "PREPARING" -> stringResource(R.string.vend_status_packed_needs_driver)
                 else -> statusWord(o.status)
@@ -62,7 +67,9 @@ fun VendorOrderDetailScreen(onBack: () -> Unit, vm: VendorOrderDetailViewModel =
                 o.notes?.let { Text(stringResource(R.string.vend_note, it), fontSize = 14.sp, color = NeerlyColors.Ink700) }
             }
         }
-        if (o.status == "CANCELLED") item { CancelledCard(o) } else item { BillCard(o, s.earning) }
+        // Two cards in one item: give them the page's own gap.
+        if (o.status == "CANCELLED") item { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { CancelledCard(o) } }
+        else item { BillCard(o, s.earning) }
         if (o.timeline.isNotEmpty()) item { TimelineCard(o.timeline) }
         if (o.status == "DELIVERED" && s.earning != null) item {
             Text(stringResource(if (s.earning!!.paidOut) R.string.vend_paid_out_bank else R.string.vend_next_payout), fontSize = 13.sp, color = NeerlyColors.Ink600)
@@ -109,7 +116,66 @@ fun VendorOrderDetailScreen(onBack: () -> Unit, vm: VendorOrderDetailViewModel =
                 else -> Unit
             }
         }
+        // UX "Cancel after acceptance": accepted, not yet left — the warning says what it costs.
+        if (s.canCancel) {
+            if (s.needsDriver) s.error?.let { item { Notice(it, Tone.Bad) } }
+            item {
+                TextButton(onClick = vm::openCancel, enabled = !s.working, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.vend_cancel_order_cta), color = NeerlyColors.Err, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
     }
+    s.cancelQuote?.let { q ->
+        ShopCancelDialog(q, s.cancelReason, s.cancelNote, s.working,
+            onReason = vm::pickCancelReason, onNote = vm::typeCancelNote, onKeep = vm::closeCancel, onConfirm = vm::confirmCancel)
+    }
+}
+
+/** UX "Cancel after acceptance flow" steps 39–41: the penalty, the reason picker, confirm. */
+@Composable
+internal fun ShopCancelDialog(
+    q: ShopCancelQuote, picked: ShopCancelReason?, note: String, working: Boolean,
+    onReason: (ShopCancelReason) -> Unit, onNote: (String) -> Unit, onKeep: () -> Unit, onConfirm: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = { if (!working) onKeep() },
+        title = { Text(stringResource(R.string.vend_cancel_title)) },
+        text = {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.vend_cancel_fine_body, q.fine.rupees()), fontSize = 15.sp, color = NeerlyColors.Ink900)
+                Text(if (q.refund.signum() > 0) stringResource(R.string.vend_cancel_refund_paid, q.refund.rupees())
+                    else stringResource(R.string.vend_cancel_refund_cash), fontSize = 14.sp, color = NeerlyColors.Ink700)
+                if (q.strikeLimit > 0) Notice(
+                    if (q.pausesShop) stringResource(R.string.vend_cancel_strike_pause, q.strikes + 1, q.strikeLimit, q.pauseDays)
+                    else stringResource(R.string.vend_cancel_strike_count, q.strikes + 1, q.strikeLimit, q.strikeWindowDays),
+                    if (q.pausesShop) Tone.Bad else Tone.Warn)
+                Text(stringResource(R.string.vend_cancel_why), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
+                ShopCancelReason.entries.forEach { r ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .selectable(selected = picked == r, role = Role.RadioButton, enabled = !working) { onReason(r) },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = picked == r, onClick = null, enabled = !working)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(r.label), fontSize = 15.sp, color = NeerlyColors.Ink900)
+                    }
+                }
+                if (picked != null) OutlinedTextField(value = note, onValueChange = onNote, enabled = !working,
+                    label = { Text(stringResource(R.string.vend_cancel_note)) }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = picked != null && !working, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(if (working) R.string.vend_cancelling else R.string.vend_cancel_confirm),
+                    color = if (picked != null && !working) NeerlyColors.Err else NeerlyColors.Ink500, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onKeep, enabled = !working, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.vend_cancel_keep), color = NeerlyColors.VendorPrimary, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    )
 }
 
 /** Seconds until a locked code reopens, ticking once a second while shown. */
@@ -157,6 +223,7 @@ internal fun stepFallback(status: String) = status.lowercase().replace('_', ' ')
 /** V21 — what happened to the money when the customer cancelled. */
 @Composable
 private fun CancelledCard(o: VendorOrderView) {
+    if (o.shopCancelReason != null) { ShopCancelledCard(o); return }
     o.cancelReason?.let { r -> BoondhCard {
         SectionLabel(stringResource(R.string.vend_reason_they_gave))
         Text("“$r”", fontSize = 16.sp, color = NeerlyColors.Ink900)
@@ -174,6 +241,25 @@ private fun CancelledCard(o: VendorOrderView) {
     }
 }
 
+
+/** The shop cancelled after accepting: its reason, the stock back, the refund and the fine. */
+@Composable
+private fun ShopCancelledCard(o: VendorOrderView) {
+    BoondhCard {
+        SectionLabel(stringResource(R.string.vend_your_reason))
+        Text(ShopCancelReason.of(o.shopCancelReason)?.let { stringResource(it.label) } ?: stepFallback(o.shopCancelReason.orEmpty()),
+            fontSize = 16.sp, color = NeerlyColors.Ink900)
+    }
+    BoondhCard {
+        SectionLabel(stringResource(R.string.vend_stock_back_itself))
+        o.items.forEach { InfoRow(stringResource(R.string.vend_bill_line, it.quantity, it.productName), stringResource(R.string.vend_back_on_shelf)) }
+        HorizontalDivider(color = NeerlyColors.Ink200)
+        InfoRow(stringResource(R.string.vend_customer_paid), trailing = if (o.paidOnline) o.orderValue.rupees() else stringResource(R.string.vend_nothing_cash))
+        if (o.paidOnline) InfoRow(stringResource(R.string.vend_refunded_customer), stringResource(R.string.vend_refunded_customer_sub), o.orderValue.rupees())
+        if (o.shopCancelFine.signum() > 0) InfoRow(stringResource(R.string.vend_shop_cancel_fine), stringResource(R.string.vend_shop_cancel_fine_sub),
+            "−" + o.shopCancelFine.rupees(), NeerlyColors.Err)
+    }
+}
 
 /** Driver board D26: the code locked after wrong tries — the owner confirms after calling the customer. */
 @androidx.compose.runtime.Composable

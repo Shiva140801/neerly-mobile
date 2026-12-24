@@ -1204,4 +1204,33 @@
     <string name="vend_deliver_window">%1$s, %2$s पहुँचाना है</string>
     <string name="vend_second_try">%1$s की दूसरी कोशिश — पहली बार डिलीवरी नहीं हो पाई, इसलिए उसके जार आपके पास वापस हैं।</string>
     <string name="vend_second_try_short">दूसरी कोशिश</string>
+    <string name="vend_cancel_order_cta">यह ऑर्डर रद्द करें</string>
+    <string name="vend_cancel_title">स्वीकार किया ऑर्डर रद्द करें?</string>
+    <string name="vend_cancel_fine_body">स्वीकार किया ऑर्डर रद्द करने पर %1$s जुर्माना और आपकी दुकान पर एक स्ट्राइक लगती है। जुर्माना माफ़ी के तौर पर ग्राहक को जाता है और आपके अगले भुगतान से कटता है।</string>
+    <string name="vend_cancel_refund_paid">ग्राहक को उनके %1$s वापस मिलेंगे।</string>
+    <string name="vend_cancel_refund_cash">ग्राहक ने अभी कुछ नहीं चुकाया, इसलिए कुछ वापस नहीं जाएगा।</string>
+    <string name="vend_cancel_strike_count">%3$d दिनों में यह %2$d में से स्ट्राइक %1$d होगी।</string>
+    <string name="vend_cancel_strike_pause">यह %2$d में से स्ट्राइक %1$d है: आपकी दुकान %3$d दिनों तक ऑर्डर नहीं लेगी।</string>
+    <string name="vend_cancel_why">आप क्यों रद्द कर रहे हैं?</string>
+    <string name="vend_cancel_r_product">सामान उपलब्ध नहीं</string>
+    <string name="vend_cancel_r_staff">स्टाफ़ की समस्या</string>
+    <string name="vend_cancel_r_emergency">आपात स्थिति</string>
+    <string name="vend_cancel_r_other">अन्य</string>
+    <string name="vend_cancel_note">और बताएँ (ज़रूरी नहीं)</string>
+    <string name="vend_cancel_keep">ऑर्डर रखें</string>
+    <string name="vend_cancel_confirm">ऑर्डर रद्द करें</string>
+    <string name="vend_cancelling">रद्द हो रहा है…</string>
+    <string name="vend_cancel_done">ऑर्डर रद्द हुआ। ग्राहक को पैसे वापस किए गए।</string>
+    <string name="vend_cancel_done_paused">ऑर्डर रद्द हुआ। ग्राहक को पैसे वापस किए गए। आपकी दुकान %1$s तक रुकी है।</string>
+    <string name="vend_err_cancel">ऑर्डर रद्द नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="vend_status_cancelled_shop">आपने रद्द किया</string>
+    <string name="vend_your_reason">आपका कारण</string>
+    <string name="vend_shop_cancel_fine">आपका जुर्माना</string>
+    <string name="vend_shop_cancel_fine_sub">ग्राहक को, अगले भुगतान से कटेगा</string>
+    <string name="vend_fine_line">जुर्माना · आपने ऑर्डर रद्द किया</string>
+    <string name="vend_fines_note">स्वीकार करने के बाद रद्द करने पर ग्राहक को दिया गया। यह आपके अगले भुगतान से कटता है।</string>
+    <plurals name="vend_fines_n">
+        <item quantity="one">जुर्माना · %1$d रद्द ऑर्डर</item>
+        <item quantity="other">जुर्माना · %1$d रद्द ऑर्डर</item>
+    </plurals>
 </resources>

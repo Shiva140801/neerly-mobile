@@ -1204,4 +1204,33 @@
     <string name="vend_deliver_window">Deliver %1$s, %2$s</string>
     <string name="vend_second_try">Second try of %1$s — the first drop didn\'t go through, so its jars are back with you.</string>
     <string name="vend_second_try_short">Second try</string>
+    <string name="vend_cancel_order_cta">Cancel this order</string>
+    <string name="vend_cancel_title">Cancel an accepted order?</string>
+    <string name="vend_cancel_fine_body">Cancelling an accepted order costs a %1$s fine and a strike against your shop. The fine goes to the customer as an apology and comes off your next payout.</string>
+    <string name="vend_cancel_refund_paid">The customer gets their %1$s back.</string>
+    <string name="vend_cancel_refund_cash">The customer hasn\'t paid yet, so nothing goes back.</string>
+    <string name="vend_cancel_strike_count">This will be strike %1$d of %2$d in %3$d days.</string>
+    <string name="vend_cancel_strike_pause">This is strike %1$d of %2$d: your shop stops taking orders for %3$d days.</string>
+    <string name="vend_cancel_why">Why are you cancelling?</string>
+    <string name="vend_cancel_r_product">Product unavailable</string>
+    <string name="vend_cancel_r_staff">Staff issue</string>
+    <string name="vend_cancel_r_emergency">Emergency</string>
+    <string name="vend_cancel_r_other">Other</string>
+    <string name="vend_cancel_note">Tell us more (optional)</string>
+    <string name="vend_cancel_keep">Keep the order</string>
+    <string name="vend_cancel_confirm">Cancel order</string>
+    <string name="vend_cancelling">Cancelling…</string>
+    <string name="vend_cancel_done">Order cancelled. Customer refunded.</string>
+    <string name="vend_cancel_done_paused">Order cancelled. Customer refunded. Your shop is paused until %1$s.</string>
+    <string name="vend_err_cancel">Couldn\'t cancel the order. Try again.</string>
+    <string name="vend_status_cancelled_shop">You cancelled</string>
+    <string name="vend_your_reason">Your reason</string>
+    <string name="vend_shop_cancel_fine">Your fine</string>
+    <string name="vend_shop_cancel_fine_sub">to the customer, off your next payout</string>
+    <string name="vend_fine_line">Fine · you cancelled an order</string>
+    <string name="vend_fines_note">Paid to the customer when you cancelled after accepting. It comes off your next payout.</string>
+    <plurals name="vend_fines_n">
+        <item quantity="one">Fines · %1$d cancelled order</item>
+        <item quantity="other">Fines · %1$d cancelled orders</item>
+    </plurals>
 </resources>
