@@ -152,6 +152,7 @@ class DriverHomeViewModelTest {
         every { fix.hasAccuracy() } returns false
         every { ticker.freshFix() } returns fix
         every { ticker.isParked() } returns false
+        every { ticker.headingOf(fix) } returns null   // no bearing and nothing sent before it
         every { ticker.batteryPct() } returns 80
         coEvery { repo.ping(any(), any(), any(), any(), any(), any(), any()) } returns Unit
 

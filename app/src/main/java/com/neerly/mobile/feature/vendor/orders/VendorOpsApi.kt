@@ -52,6 +52,11 @@ data class VendorOrderView(
     val yourEarning: BigDecimal = BigDecimal.ZERO,
     val paymentStatus: String = "",
     val slotRequested: String = "",
+    /** The booked window (ISO instants); null for a right-now order. */
+    val slotStart: String? = null,
+    val slotEnd: String? = null,
+    /** Set on a second try of a failed drop: the first order's number. */
+    val redeliveryOfNumber: String? = null,
     val notes: String? = null,
     val status: String,
     val placedAt: String,

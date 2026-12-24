@@ -134,13 +134,13 @@ class DriverHomeViewModel @Inject constructor(
                     runCatching {
                         repo.ping(
                             latitude = fix.latitude, longitude = fix.longitude,
-                            headingDeg = if (fix.hasBearing()) fix.bearing.toDouble() else null,
+                            headingDeg = ticker.headingOf(fix),
                             speedMps = if (fix.hasSpeed()) fix.speed.toDouble() else null,
                             accuracyM = if (fix.hasAccuracy()) fix.accuracy.toDouble() else null,
                             batteryPct = ticker.batteryPct(),
                             orderId = _state.value.activeAssignment?.orderId
                         )
-                    }
+                    }.onSuccess { ticker.markSent(fix) }
                 }
                 delay(if (ticker.isParked()) DriverLocationTicker.PARKED_SEND_MS else DriverLocationTicker.ACTIVE_SEND_MS)
             }

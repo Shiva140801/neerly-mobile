@@ -1194,4 +1194,9 @@
     <string name="vend_blocked_pill">ఆర్డర్లు తీసుకోవడం లేదు</string>
     <string name="vend_blocked_fssai_body">మీ FSSAI లైసెన్స్ %1$sన ముగిసింది, అందుకే Boondh కొత్త ఆర్డర్లను ఆపింది. కొత్త లైసెన్స్ పంపండి — Boondh ఆమోదించగానే ఆర్డర్లు మళ్లీ వస్తాయి. మీరు ఇప్పటికే తీసుకున్న ఆర్డర్లు వెళ్తాయి.</string>
     <string name="vend_blocked_renew">కొత్త లైసెన్స్ పంపండి</string>
+    <string name="vend_day_today">ఈ రోజు</string>
+    <string name="vend_day_tomorrow">రేపు</string>
+    <string name="vend_deliver_window">%1$s, %2$s కి అందించాలి</string>
+    <string name="vend_second_try">%1$s కి రెండో ప్రయత్నం — మొదటిసారి అందలేదు, అందుకే దాని జార్లు మీ దగ్గరికి తిరిగొచ్చాయి.</string>
+    <string name="vend_second_try_short">రెండో ప్రయత్నం</string>
 </resources>

@@ -287,6 +287,8 @@ private fun RingBill(o: VendorOrderView) {
             o.customerOrderCount?.takeIf { it > 0 }?.let { n -> if (n == 1) stringResource(R.string.vend_first_order_with_you)
                 else stringResource(R.string.vend_nth_order_with_you, orderOrdinal(n)) })
         Text(sub.joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink600)
+        bookedLine(o)?.let { Text(it, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900) }
+        secondTryLine(o)?.let { Text(it, fontSize = 14.sp, color = NeerlyColors.Ink700) }
         DashedRule()
         val (_, delivery, boondhCut) = vendorBill(o)
         o.items.forEach { RingLeader(stringResource(R.string.vend_bill_line, it.quantity, it.productName), (it.unitPrice * it.quantity.toBigDecimal()).rupees()) }

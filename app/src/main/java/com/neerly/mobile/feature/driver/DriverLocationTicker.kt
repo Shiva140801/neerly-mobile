@@ -58,20 +58,43 @@ class DriverLocationTicker @Inject constructor(
         callback?.let { fused.removeLocationUpdates(it) }
         callback = null
         last = null
+        lastSent = null
+        lastLegM = null
     }
 
     /** The freshest fix, or null when we have none young enough to trust. */
     fun freshFix(): Location? =
         last?.takeIf { System.currentTimeMillis() - it.time <= FIX_MAX_AGE_MS }
 
+    /** The fix last put on the wire — what "has he moved?" and the fallback heading compare against. */
+    @Volatile
+    private var lastSent: Location? = null
+    /** How far he went between the last two sends — the cadence is decided right after a send. */
+    @Volatile
+    private var lastLegM: Float? = null
+
+    fun markSent(fix: Location) {
+        lastLegM = lastSent?.let { fix.distanceTo(it) }
+        lastSent = fix
+    }
+
     /**
-     * True when the vehicle reads as stationary. Android sometimes reports
-     * speed 0/absent while moving, so this is only used to slow the cadence,
-     * never to stop sending.
+     * True when the vehicle reads as stationary. Only slows the cadence, never stops sending.
+     * A fix with no speed used to count as parked, so a phone that doesn't report speed sent
+     * every 30 s on the move: the customer's marker jumped half a kilometre at a time.
      */
     fun isParked(): Boolean {
         val fix = freshFix() ?: return false
-        return !fix.hasSpeed() || fix.speed < PARKED_SPEED_MPS
+        // Measured over the last leg, not fix-to-itself: right after a send those are the same fix.
+        val moved = listOfNotNull(lastLegM, lastSent?.let { fix.distanceTo(it) }).maxOrNull()
+        return parked(if (fix.hasSpeed()) fix.speed else null, moved)
+    }
+
+    /** The phone's bearing, or — when it gives none — the direction from the last sent fix. */
+    fun headingOf(fix: Location): Double? = when {
+        fix.hasBearing() -> fix.bearing.toDouble()
+        else -> lastSent?.takeIf { fix.distanceTo(it) >= HEADING_MIN_MOVE_M }
+            ?.let { ((it.bearingTo(fix) + 360f) % 360f).toDouble() }
     }
 
     fun batteryPct(): Int? =
@@ -83,6 +106,17 @@ class DriverLocationTicker @Inject constructor(
         const val UPDATE_INTERVAL_MS = 5_000L
         const val FIX_MAX_AGE_MS = 30_000L
         const val PARKED_SPEED_MPS = 0.42f // ~1.5 km/h
+        /** Further than this since the last send means moving, whatever the speed reading says. */
+        const val MOVED_M = 15f
+        /** Below this, two fixes are GPS jitter, not a direction. */
+        const val HEADING_MIN_MOVE_M = 10f
+
+        /** [speed] null when the phone gave none; [movedM] null before the first send. */
+        fun parked(speed: Float?, movedM: Float?): Boolean = when {
+            movedM != null && movedM > MOVED_M -> false
+            speed != null -> speed < PARKED_SPEED_MPS
+            else -> movedM != null   // no speed, hasn't moved: parked; nothing to compare yet: not
+        }
 
         /** Send cadences — 10 s on the move (per ARCHITECTURE.md), 30 s when parked. */
         const val ACTIVE_SEND_MS = 10_000L

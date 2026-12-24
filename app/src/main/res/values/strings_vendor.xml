@@ -1194,4 +1194,9 @@
     <string name="vend_blocked_pill">Not taking orders</string>
     <string name="vend_blocked_fssai_body">Your FSSAI licence ran out on %1$s, so Boondh has stopped new orders. Send the renewed licence — orders start again once Boondh approves it. Orders you already took still go out.</string>
     <string name="vend_blocked_renew">Send renewed licence</string>
+    <string name="vend_day_today">today</string>
+    <string name="vend_day_tomorrow">tomorrow</string>
+    <string name="vend_deliver_window">Deliver %1$s, %2$s</string>
+    <string name="vend_second_try">Second try of %1$s — the first drop didn\'t go through, so its jars are back with you.</string>
+    <string name="vend_second_try_short">Second try</string>
 </resources>

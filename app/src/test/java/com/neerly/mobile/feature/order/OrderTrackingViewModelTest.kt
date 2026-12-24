@@ -144,6 +144,31 @@ class OrderTrackingViewModelTest {
     }
 
     @Test
+    fun pollingStoppedByFailures_resumesWhenSignalReturns() = runTest(dispatcher) {
+        val online = MutableStateFlow(true)
+        every { connectivity.isOnline } returns online
+        coEvery { repo.order(any()) } throws RuntimeException("no signal")
+        val t = vm()
+        advanceUntilIdle()   // three failures in a row: the loop gives up
+        coVerify(exactly = OrderTrackingViewModel.MAX_CONSECUTIVE_FAILURES) { repo.order(any()) }
+
+        coEvery { repo.order(any()) } returns order("DELIVERED")
+        online.value = false; runCurrent()
+        online.value = true; runCurrent()
+        assertEquals("DELIVERED", t.state.value.order?.status)
+    }
+
+    @Test
+    fun refresh_afterPollingStopped_restartsIt() = runTest(dispatcher) {
+        coEvery { repo.order(any()) } throws RuntimeException("no signal")
+        val t = vm()
+        advanceUntilIdle()
+        coEvery { repo.order(any()) } returns order("DELIVERED")
+        t.refresh(); advanceUntilIdle()
+        assertEquals("DELIVERED", t.state.value.order?.status)
+    }
+
+    @Test
     fun init_fetchFailure_setsError() = runTest(dispatcher) {
         coEvery { repo.order(any()) } throws RuntimeException("down")
         val tracking = vm()

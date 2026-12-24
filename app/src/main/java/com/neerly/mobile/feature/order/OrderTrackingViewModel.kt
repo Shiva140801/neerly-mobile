@@ -49,7 +49,22 @@ class OrderTrackingViewModel @Inject constructor(
 
     private var pollJob: Job? = null
 
-    init { startPolling() }
+    init {
+        startPolling()
+        // Polling gives up after a few failures in a row (no signal in a lift or a basement).
+        // It used to stay given up: the map froze on "last seen" for the rest of the drop
+        // unless the customer left and reopened the screen. Signal back → pick it up again.
+        viewModelScope.launch {
+            connectivity.isOnline.collect { online -> if (online) resumePolling() }
+        }
+    }
+
+    /** Start the loop again if it stopped early; a no-op while it runs or once the order is over. */
+    private fun resumePolling() {
+        if (pollJob?.isActive == true) return
+        if (_state.value.order?.status in TERMINAL) return
+        startPolling()
+    }
 
     /**
      * A new code when this device lost the original (reinstall, another phone). The old
@@ -107,7 +122,8 @@ class OrderTrackingViewModel @Inject constructor(
 
     fun refresh() {
         connectivity.refresh()
-        viewModelScope.launch { runCatching { fetchOnce() } }
+        if (pollJob?.isActive == true || _state.value.order?.status in TERMINAL) viewModelScope.launch { runCatching { fetchOnce() } }
+        else startPolling()   // the loop had stopped: a pull or a return to the screen restarts it
     }
 
     private suspend fun fetchOnce() {

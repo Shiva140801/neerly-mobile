@@ -131,6 +131,8 @@ private fun OrderRow(o: VendorOrderView, onClick: () -> Unit) {
             Text(o.orderValue.rupees(), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900)
         }
         Text(o.itemsLine.ifBlank { stringResource(R.string.vend_no_items) }, fontSize = 14.sp, color = NeerlyColors.Ink700)
+        listOfNotNull(bookedLine(o), o.redeliveryOfNumber?.let { stringResource(R.string.vend_second_try_short) }).takeIf { it.isNotEmpty() }
+            ?.let { Text(it.joinToString(" · "), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = NeerlyColors.Ink900) }
         when {
             o.status == "VENDOR_ASSIGNED" -> AcceptClock(o.acceptDeadlineAt)
             o.status == "CANCELLED" -> Pill(if (o.tripPay.signum() > 0) stringResource(R.string.vend_cancelled_trip_paid, o.tripPay.rupees()) else stringResource(R.string.vend_cancelled), Tone.Neutral)

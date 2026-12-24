@@ -53,6 +53,8 @@ fun VendorOrderDetailScreen(onBack: () -> Unit, vm: VendorOrderDetailViewModel =
                 Text(listOfNotNull(o.deliveryAddress.ifBlank { null }, km)
                     .joinToString(" · "), fontSize = 14.sp, color = NeerlyColors.Ink600)
                 if (o.customerPhoneMask.isNotBlank()) Text(o.customerPhoneMask, fontSize = 13.sp, color = NeerlyColors.Ink600)
+                bookedLine(o)?.let { Text(it, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = NeerlyColors.Ink900) }
+                secondTryLine(o)?.let { Text(it, fontSize = 14.sp, color = NeerlyColors.Ink700) }
                 if (o.customerPhone != null || o.driverPhone != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CallButton(o.customerPhone, stringResource(R.string.vend_call_customer), color = NeerlyColors.VendorPrimary)
                     CallButton(o.driverPhone, stringResource(R.string.vend_call_driver), color = NeerlyColors.VendorPrimary)
