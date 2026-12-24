@@ -439,7 +439,7 @@
     <string name="vend_km_from_shop">दुकान से %1$s किमी</string>
     <string name="vend_km_n">%1$d किमी</string>
     <string name="vend_landmark_opt">पहचान की जगह · वैकल्पिक</string>
-    <string name="vend_lapse_note">खत्म होने पर नया जाँचे जाने तक आपकी दुकान छिपी रहेगी। नवीनीकरण मिलते ही अपलोड करें।</string>
+    <string name="vend_lapse_note">जिस दिन यह ख़त्म होगा, उस दिन से Boondh के नया लाइसेंस मंज़ूर करने तक आपकी दुकान नए ऑर्डर नहीं लेगी। नवीनीकरण मिलते ही अपलोड करें।</string>
     <string name="vend_lapsed_on">%1$s को खत्म</string>
     <string name="vend_last_before_first">आखिरी दिन पहले दिन से पहले नहीं हो सकता।</string>
     <string name="vend_last_changed">आखिरी बदलाव %1$s</string>
@@ -1191,4 +1191,7 @@
     <string name="vend_cash_waiting_sub">वे काउंटर पर इंतज़ार कर रहे हैं — साथ में गिन लें।</string>
     <string name="vend_declined_sub_none">पास की कोई और दुकान इसे नहीं ले सकी, इसलिए ग्राहक आगे क्या करना है चुनेंगे। आपका कारण हमें सही ऑर्डर भेजने में मदद करता है।</string>
     <string name="vend_declined_sub_looking">हम पास की दूसरी दुकान ढूँढ रहे हैं। आपका कारण हमें सही ऑर्डर भेजने में मदद करता है।</string>
+    <string name="vend_blocked_pill">ऑर्डर नहीं ले रहे</string>
+    <string name="vend_blocked_fssai_body">आपका FSSAI लाइसेंस %1$s को ख़त्म हो गया, इसलिए Boondh ने नए ऑर्डर रोक दिए हैं। नया लाइसेंस भेजें — Boondh के मंज़ूर करते ही ऑर्डर फिर आने लगेंगे। जो ऑर्डर आप ले चुके हैं, वे जाएँगे।</string>
+    <string name="vend_blocked_renew">नया लाइसेंस भेजें</string>
 </resources>

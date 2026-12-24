@@ -120,7 +120,7 @@ fun DriverHomeScreen(
         Box(Modifier.weight(1f)) {
             when (tab) {
                 DriverTab.Tasks -> TasksTab(state, vm, onSos, onOpenSos, onAskLocation = { locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
-                    onPastDrops = onPastDrops, onVehicle = onVehicle)
+                    onPastDrops = onPastDrops, onVehicle = onVehicle, onDocuments = onDocuments)
                 DriverTab.Round -> RoundTab(state, onOpen = { tab = DriverTab.Tasks }, onPastDrops = { onPastDrops(null) }, onPastDrop = onPastDrop)
                 DriverTab.Money -> MoneyTab(state, onCodReconcile, onDay = { onPastDrops(it) })
                 DriverTab.Me -> DriverMeContent(onDuty = state.isOnDuty, onEndDuty = vm::askEndShift, onVehicle = onVehicle,
@@ -170,7 +170,7 @@ private fun EndDutyDialog(c: EndCheck, s: DriverHomeUiState, vm: DriverHomeViewM
 
 @Composable
 private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () -> Unit, onOpenSos: () -> Unit, onAskLocation: () -> Unit,
-                     onPastDrops: (String?) -> Unit, onVehicle: () -> Unit = {}) {
+                     onPastDrops: (String?) -> Unit, onVehicle: () -> Unit = {}, onDocuments: () -> Unit = {}) {
     val job = s.activeAssignment
     when {
         s.loading -> LoadState(true, null, {})
@@ -181,7 +181,7 @@ private fun TasksTab(s: DriverHomeUiState, vm: DriverHomeViewModel, onSos: () ->
         s.offer != null -> OfferScreen(s, vm)
         s.missed != null -> MissedScreen(s.missed, vm::dismissMissed)
         s.choosingShop -> ChooseShopScreen(s, vm)
-        !s.isOnDuty -> OffDutyScreen(s, vm, onPastDrops, onVehicle)
+        !s.isOnDuty -> OffDutyScreen(s, vm, onPastDrops, onVehicle, onDocuments)
         s.gps != null -> GpsProblemScreen(s.gps, onAskLocation, onSos)
         s.onBreak -> OnBreakScreen(s, vm, onOpenSos)
         job != null && s.step == DropStep.LOAD -> PickupScreen(job, s, vm, onOpenSos)
@@ -199,7 +199,8 @@ internal fun showsHandOver(s: DriverHomeUiState): Boolean =
 
 /** D01 / board DOff — off duty: greeting, Start duty inline, yesterday, the vehicle. */
 @Composable
-private fun OffDutyScreen(s: DriverHomeUiState, vm: DriverHomeViewModel, onPastDrops: (String?) -> Unit, onVehicle: () -> Unit) {
+private fun OffDutyScreen(s: DriverHomeUiState, vm: DriverHomeViewModel, onPastDrops: (String?) -> Unit, onVehicle: () -> Unit,
+                          onDocuments: () -> Unit = {}) {
     val ist = java.time.ZoneId.of("Asia/Kolkata")
     val now = remember { java.time.LocalTime.now(ist) }
     // The app's language, so a Telugu or Hindi page doesn't carry an English "AM".
@@ -227,6 +228,9 @@ private fun OffDutyScreen(s: DriverHomeUiState, vm: DriverHomeViewModel, onPastD
                 }
             }
             s.error?.let { item { Notice(it, Tone.Bad) } }
+            if (s.papersNeeded) item {
+                SecondaryButton(stringResource(R.string.drv_my_papers), onDocuments, modifier = BIG)
+            }
             // The server closed the last shift by itself (idle / too long) — say so for half a day.
             if (showAutoEnded(s.lastShift)) item { Notice(autoEndedNote(s.lastShift!!), Tone.Info) }
             item {

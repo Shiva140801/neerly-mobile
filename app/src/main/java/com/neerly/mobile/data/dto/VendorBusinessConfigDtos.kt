@@ -29,7 +29,11 @@ data class AddVendorHolidayRequest(val date: String, val label: String? = null)
 data class VendorBusinessStatus(
     val isOpen: Boolean,
     val pausedUntil: String?,
-    val pausedReason: String?
+    val pausedReason: String?,
+    /** Boondh, not the shop, stopped new orders. "FSSAI_LAPSED": licence past its expiry date. */
+    val blockedReason: String? = null,
+    /** YYYY-MM-DD the lapsed licence ran out, with blockedReason FSSAI_LAPSED. */
+    val fssaiExpiredOn: String? = null
 )
 
 @JsonClass(generateAdapter = true)

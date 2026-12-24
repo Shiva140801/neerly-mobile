@@ -22,7 +22,7 @@ data class VendorCardResponse(
     val etaMinutesMin: Int? = null,
     val etaMinutesMax: Int? = null,
     val isOpenNow: Boolean? = null,
-    /** OPEN | AFTER_HOURS | CLOSED_TODAY | HOLIDAY | PAUSED (boards Home, VendorClosed). */
+    /** OPEN | AFTER_HOURS | CLOSED_TODAY | HOLIDAY | PAUSED | BLOCKED (boards Home, VendorClosed). BLOCKED: Boondh stopped new orders (lapsed licence), no back-on time. */
     val openState: String? = null,
     /** The shop's own words for a holiday or pause ("Diwali"). */
     val closedLabel: String? = null,
@@ -36,10 +36,13 @@ data class VendorCardResponse(
     /** Taking orders right now; an older server without openState falls back to isOpenNow. */
     val takingOrders: Boolean get() = openState?.let { it == "OPEN" } ?: (isOpenNow ?: true)
     /** Shut for the day or longer — listed under the open shops with when it's back. */
-    val closedForNow: Boolean get() = openState in setOf("HOLIDAY", "PAUSED", "CLOSED_TODAY")
-    /** A licence number on file that hasn't lapsed — the only time the app says "FSSAI verified". */
+    val closedForNow: Boolean get() = openState in setOf("HOLIDAY", "PAUSED", "CLOSED_TODAY", "BLOCKED")
+    /**
+     * A licence number on file that hasn't lapsed — the only time the app says "FSSAI verified".
+     * Lapsed from the expiry day itself, the day the server stops the shop's orders (PRD v2 §6.4).
+     */
     fun fssaiVerified(today: java.time.LocalDate = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"))): Boolean =
-        fssaiNumber != null && (fssaiExpiresAt?.let { runCatching { !java.time.LocalDate.parse(it).isBefore(today) }.getOrDefault(true) } ?: true)
+        fssaiNumber != null && (fssaiExpiresAt?.let { runCatching { today.isBefore(java.time.LocalDate.parse(it)) }.getOrDefault(true) } ?: true)
 }
 
 /** The product-template block `ProductResponse` nests, per the backend JSON. */

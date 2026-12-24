@@ -439,7 +439,7 @@
     <string name="vend_km_from_shop">%1$s km from the shop</string>
     <string name="vend_km_n">%1$d km</string>
     <string name="vend_landmark_opt">Landmark · optional</string>
-    <string name="vend_lapse_note">If it lapses, your shop is hidden until the new one is checked. Upload the renewal as soon as it\'s issued.</string>
+    <string name="vend_lapse_note">From the day it lapses, your shop takes no new orders until Boondh approves the new one. Upload the renewal as soon as it\'s issued.</string>
     <string name="vend_lapsed_on">Lapsed %1$s</string>
     <string name="vend_last_before_first">The last day can\'t be before the first.</string>
     <string name="vend_last_changed">Last changed %1$s</string>
@@ -1191,4 +1191,7 @@
     <string name="vend_cash_waiting_sub">They\'re waiting at the counter — count it together.</string>
     <string name="vend_declined_sub_none">No other shop nearby could take it, so the customer will choose what to do next. Your reason helps us send you the right orders.</string>
     <string name="vend_declined_sub_looking">We\'re looking for another shop nearby. Your reason helps us send you the right orders.</string>
+    <string name="vend_blocked_pill">Not taking orders</string>
+    <string name="vend_blocked_fssai_body">Your FSSAI licence ran out on %1$s, so Boondh has stopped new orders. Send the renewed licence — orders start again once Boondh approves it. Orders you already took still go out.</string>
+    <string name="vend_blocked_renew">Send renewed licence</string>
 </resources>

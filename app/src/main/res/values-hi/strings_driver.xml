@@ -551,4 +551,6 @@
     <string name="drv_change">बदलें</string>
     <string name="drv_location_only_on_duty">आपकी लोकेशन सिर्फ़ ड्यूटी के दौरान दुकान के साथ शेयर होती है।</string>
     <string name="drv_check_item">देखें कि सामान सही है और पैक बंद है</string>
+    <string name="drv_err_papers_needed">ड्यूटी शुरू करने से पहले Boondh को आपका ड्राइविंग लाइसेंस, आधार और गाड़ी का रजिस्ट्रेशन (आरसी) जाँचना होगा। उन्हें भेजें, या Boondh की जाँच पूरी होने तक रुकें।</string>
+    <string name="drv_my_papers">मेरे काग़ज़</string>
 </resources>

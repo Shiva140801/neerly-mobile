@@ -72,7 +72,7 @@ fun VendorTodayScreen(
         bottomBar = { VendorTabBar(VendorTab.Today, onSelectTab, ordersBadge = s.pending.size) }
     ) {
         if (d == null) { item { LoadState(s.loading, s.error, { vm.refresh() }) }; return@BoondhPage }
-        item { PausePill(s, onPause = { pauseOpen = true }, onResume = vm::resume) }
+        item { PausePill(s, onPause = { pauseOpen = true }, onResume = vm::resume, onCompliance = onCompliance) }
         s.error?.let { item { Notice(it, Tone.Bad) } }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -158,8 +158,20 @@ fun VendorTodayScreen(
 }
 
 @Composable
-private fun PausePill(s: VendorTodayUiState, onPause: () -> Unit, onResume: () -> Unit) {
+private fun PausePill(s: VendorTodayUiState, onPause: () -> Unit, onResume: () -> Unit, onCompliance: () -> Unit) {
     val b = s.business
+    // Boondh stopped new orders (lapsed FSSAI): pausing or resuming can't change that, renewing can.
+    if (b?.blockedReason == "FSSAI_LAPSED") {
+        BoondhCard {
+            Pill(stringResource(R.string.vend_blocked_pill), Tone.Bad)
+            Text(stringResource(R.string.vend_blocked_fssai_body, b.fssaiExpiredOn?.let(::shortDay) ?: ""),
+                fontSize = 13.sp, color = NeerlyColors.Ink600, modifier = Modifier.padding(top = 6.dp))
+            TextButton(onClick = onCompliance, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.vend_blocked_renew), color = NeerlyColors.CustomerPrimary, fontWeight = FontWeight.Bold)
+            }
+        }
+        return
+    }
     val open = b?.isOpen != false
     val until = b?.pausedUntil?.let { runCatching { pauseEndLabel(it) }.getOrNull() }
     BoondhCard {
@@ -198,3 +210,8 @@ internal fun statusWord(status: String): String = when (status) {
     "FAILED" -> stringResource(R.string.vend_sw_failed)
     else -> status.lowercase().replace('_', ' ')
 }
+
+/** "17 Sep" from YYYY-MM-DD, in the app's language; the raw text if it doesn't parse. */
+internal fun shortDay(iso: String): String = runCatching {
+    java.time.LocalDate.parse(iso).format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.getDefault()))
+}.getOrDefault(iso)

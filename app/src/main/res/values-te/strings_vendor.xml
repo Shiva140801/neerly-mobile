@@ -439,7 +439,7 @@
     <string name="vend_km_from_shop">షాప్ నుండి %1$s కి.మీ.</string>
     <string name="vend_km_n">%1$d కి.మీ.</string>
     <string name="vend_landmark_opt">గుర్తు · ఐచ్ఛికం</string>
-    <string name="vend_lapse_note">గడువు ముగిస్తే, కొత్తది తనిఖీ అయ్యే వరకు మీ షాప్ కనిపించదు. రెన్యూవల్ రాగానే అప్‌లోడ్ చేయండి.</string>
+    <string name="vend_lapse_note">గడువు ముగిసిన రోజు నుంచి, Boondh కొత్తదాన్ని ఆమోదించే వరకు మీ షాప్ కొత్త ఆర్డర్లు తీసుకోదు. రెన్యూవల్ రాగానే అప్‌లోడ్ చేయండి.</string>
     <string name="vend_lapsed_on">%1$s న గడువు ముగిసింది</string>
     <string name="vend_last_before_first">చివరి రోజు మొదటి రోజు కంటే ముందు ఉండకూడదు.</string>
     <string name="vend_last_changed">చివరిగా మార్చింది %1$s</string>
@@ -1191,4 +1191,7 @@
     <string name="vend_cash_waiting_sub">వారు కౌంటర్ వద్ద వేచి ఉన్నారు — కలిసి లెక్కించండి.</string>
     <string name="vend_declined_sub_none">దగ్గర్లోని వేరే షాప్ ఏదీ దీన్ని తీసుకోలేకపోయింది, కాబట్టి కస్టమర్ తర్వాత ఏం చేయాలో ఎంచుకుంటారు. మీ కారణం మీకు సరైన ఆర్డర్లు పంపడానికి సహాయపడుతుంది.</string>
     <string name="vend_declined_sub_looking">దగ్గర్లోని వేరే షాప్ కోసం చూస్తున్నాం. మీ కారణం మీకు సరైన ఆర్డర్లు పంపడానికి సహాయపడుతుంది.</string>
+    <string name="vend_blocked_pill">ఆర్డర్లు తీసుకోవడం లేదు</string>
+    <string name="vend_blocked_fssai_body">మీ FSSAI లైసెన్స్ %1$sన ముగిసింది, అందుకే Boondh కొత్త ఆర్డర్లను ఆపింది. కొత్త లైసెన్స్ పంపండి — Boondh ఆమోదించగానే ఆర్డర్లు మళ్లీ వస్తాయి. మీరు ఇప్పటికే తీసుకున్న ఆర్డర్లు వెళ్తాయి.</string>
+    <string name="vend_blocked_renew">కొత్త లైసెన్స్ పంపండి</string>
 </resources>

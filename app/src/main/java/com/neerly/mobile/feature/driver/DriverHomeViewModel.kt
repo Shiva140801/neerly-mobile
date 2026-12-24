@@ -225,11 +225,18 @@ class DriverHomeViewModel @Inject constructor(
         val shops = _state.value.shops
         if (shopId == null && shops.size > 1) { _state.value = _state.value.copy(choosingShop = true); return }
         val target = shopId ?: shops.singleOrNull()?.shopId
-        _state.value = _state.value.copy(starting = true, choosingShop = false, error = null)
+        _state.value = _state.value.copy(starting = true, choosingShop = false, error = null, papersNeeded = false)
         viewModelScope.launch {
             runCatching { if (target != null) ops.startShiftFor(target) else repo.startShift() }
                 .onSuccess { _state.value = _state.value.copy(starting = false, shift = it); refresh() }
                 .onFailure { e ->
+                    // A 403 here isn't a dead session (the generic copy says "sign in again"):
+                    // it's papers Boondh hasn't approved, so point at them.
+                    if (ServerError.of(e)?.code == "DRIVER_NOT_VERIFIED") {
+                        _state.value = _state.value.copy(starting = false, papersNeeded = true,
+                            error = strings.get(R.string.drv_err_papers_needed))
+                        return@onFailure
+                    }
                     val ambiguous = (e as? HttpException)?.code() == 422
                     _state.value = _state.value.copy(starting = false,
                         choosingShop = ambiguous && shops.size > 1,
@@ -557,6 +564,8 @@ data class DriverHomeUiState(
     val shift: DriverShiftResponse? = null,
     val assignments: List<DriverAssignment> = emptyList(),
     val error: String? = null,
+    /** Start duty was refused because Boondh hasn't approved the driver's papers yet. */
+    val papersNeeded: Boolean = false,
     val offer: DriverOffer? = null,
     val offerShownAtMs: Long = 0,
     val offerBusy: Boolean = false,

@@ -252,6 +252,18 @@ class DriverHomeViewModelTest {
     }
 
     @Test
+    fun startShift_papersNotVerified_pointsAtPapersNotSignIn() = runTest(dispatcher) {
+        coEvery { repo.currentShift() } returns null
+        coEvery { repo.startShift() } throws retrofit2.HttpException(retrofit2.Response.error<Unit>(403,
+            """{"error":{"code":"DRIVER_NOT_VERIFIED","message":"x"}}""".toResponseBody(null)))
+        val vm = vm(); advanceUntilIdle()
+        vm.startShift(); advanceUntilIdle()
+        assertTrue(vm.state.value.papersNeeded)
+        assertEquals(com.neerly.mobile.support.TestStrings.get(com.neerly.mobile.R.string.drv_err_papers_needed), vm.state.value.error)
+        assertFalse(vm.state.value.starting)
+    }
+
+    @Test
     fun startShift_noShopListYet_fallsBackToThePlainStart() = runTest(dispatcher) {
         coEvery { repo.currentShift() } returns null
         coEvery { repo.startShift() } returns activeShift()
